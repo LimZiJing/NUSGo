@@ -182,7 +182,7 @@
 .personal-waypoint-list-search .search-field {
   min-height: 39px;
   border-radius: 11px;
-  background: var(--surface-card);
+  background: var(--surface);
 }
 
 .personal-waypoint-list-search input {
@@ -190,7 +190,7 @@
   border: 1px solid var(--border-card);
   border-radius: 11px;
   color: var(--text-primary);
-  background: var(--surface-card);
+  background: var(--surface);
 }
 
 .personal-waypoint-list-filter-note {
@@ -279,39 +279,6 @@
   background: var(--surface-card);
 }
 
-.personal-waypoint-list-actions-trigger svg { width: 18px; height: 18px; }
-
-.personal-waypoint-list-actions-trigger:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.personal-waypoint-list-actions-menu {
-  position: absolute;
-  z-index: 20;
-  inset-block-start: calc(100% + 5px);
-  inset-inline-end: 0;
-  width: 170px;
-  padding: 4px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-md);
-  line-height: normal;
-}
-
-.personal-waypoint-row-actions .button.icon-button {
-  width: 36px;
-  min-width: 36px;
-  min-height: 36px;
-}
-
-.personal-waypoint-directions {
-  min-height: 36px;
-  padding: 4px 8px;
-  white-space: nowrap;
-}
-
 .personal-waypoint-remove { color: var(--text-error-strong); }
 
 .personal-waypoint-list-empty {
@@ -324,6 +291,38 @@
 
 .personal-waypoint-list-empty p { margin: 0; }
 
+/* Grouped collection. A group is one card; its heading carries the name, one count and the shared
+   disclosure chevron, and the rows inside are separated by a subtle rule rather than by their own
+   borders, so nesting stays shallow instead of boxing every row. */
+.personal-waypoint-groups {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.personal-waypoint-category-group {
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+}
+
+.personal-waypoint-category-group > .disclosure-header {
+  padding-inline: var(--space-3);
+}
+
+.personal-waypoint-category-group > div > .personal-waypoint-list-rows {
+  max-height: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Expand all / Collapse all are secondary utilities, not competing calls to action. */
+.personal-waypoint-groups-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+/* Form fields: each control owns its label, so the label can float inside the field.
+   Taken from main, because the form component is main's. */
 .personal-waypoint-field {
   --personal-waypoint-control-height: 48px;
   position: relative;
@@ -568,7 +567,6 @@
 }
 .personal-waypoint-location .button { flex: 0 0 auto; margin-left: auto; }
 .personal-waypoint-save-note { color: var(--text-muted); font-size: var(--font-size-xs); }
-
 .personal-waypoint-appearance {
   display: grid;
   gap: var(--space-2);
@@ -589,7 +587,7 @@
 
 .personal-waypoint-appearance-trigger {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control-height-lg);
   padding: 0;
   border: 0;
   color: var(--text-primary);

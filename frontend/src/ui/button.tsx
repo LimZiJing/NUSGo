@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, KeyboardEventHandler, MouseEventHandler, ReactNode, Ref } from 'react'
+import type { ButtonHTMLAttributes, KeyboardEventHandler, MouseEventHandler, PointerEventHandler, ReactNode, Ref } from 'react'
 import { joinClassNames } from './class-names'
 
 export type ControlSize = 'sm' | 'lg'
@@ -108,7 +108,7 @@ export function Button({
       {...nativeProps}
       ref={ref}
       className={joinClassNames('button', className)}
-      type={type}
+      type="button"
       data-variant={variant}
       data-size={size}
       data-content-layout={children == null ? 'label' : 'custom'}

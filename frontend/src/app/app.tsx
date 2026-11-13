@@ -140,8 +140,13 @@ function App() {
   const [session, setSession] = useState<NavigationSession | null>(null)
   const [morePage, setMorePage] = useState<MorePanelPage>('closed')
   const [moreSheetDetent, setMoreSheetDetent] = useState<MobileSheetDetent>('partial')
+  // True while the edit-mode command bar is showing and the pending list owns the screen.
+  const [personalWaypointsEditing, setPersonalWaypointsEditing] = useState(false)
+  const [pendingEditDiscard, setPendingEditDiscard] = useState(false)
+  const [personalWaypointEditRevision, setPersonalWaypointEditRevision] = useState(0)
+  // The outcome of the last confirmed list edit, shown in the popup with its revision.
+  const [personalWaypointEditMessage, setPersonalWaypointEditMessage] = useState<string | null>(null)
   const [selectedSettingsSection, setSelectedSettingsSection] = useState<SettingsSectionId | null>(null)
-  const [isEditingPersonalWaypoints, setIsEditingPersonalWaypoints] = useState(false)
   const [hasPersonalWaypointSearchFilter, setHasPersonalWaypointSearchFilter] = useState(false)
   const [personalWaypointEditReturnPage, setPersonalWaypointEditReturnPage] = useState<'waypoints' | 'waypoint-details'>('waypoint-details')
   const [placementReturnPage, setPlacementReturnPage] = useState<'creating' | 'editing-waypoint' | null>(null)
@@ -149,6 +154,9 @@ function App() {
   const selectedPersonalWaypointId = personalWaypointDetails?.waypointId ?? null
   const [selectedPersonalWaypointCategory, setSelectedPersonalWaypointCategory] = useState<string | null>(null)
   const pendingWaypointReturnFocusRef = useRef<HTMLElement | null>(null)
+  // A list row unmounts with the page it opened details from, so its label re-finds the row once
+  // the list is back instead of leaving focus on whatever happens to be first.
+  const pendingWaypointReturnFocusLabelRef = useRef<string | null>(null)
   const [communitySubmissionWaypoint, setCommunitySubmissionWaypoint] = useState<CommunityWaypoint | null>(null)
   const [communitySubmissionCoordinate, setCommunitySubmissionCoordinate] = useState<WaypointCoordinate>(
     DEFAULT_PERSONAL_WAYPOINT_COORDINATE,
@@ -161,6 +169,7 @@ function App() {
   const communitySubmissionPlacementFocusRef = useRef<HTMLButtonElement | null>(null)
   const [personalWaypointStore] = useState(createLocalPersonalWaypointStore)
   const personalWaypoints = usePersonalWaypointWorkflow(personalWaypointStore)
+  const personalWaypointEdits = usePersonalWaypointEditSession(personalWaypointStore)
   const [pushNotifications] = useState(createPushNotificationService)
   const [personalWaypointCategoryVisibilityStore] = useState(createLocalPersonalWaypointCategoryVisibilityStore)
   const personalWaypointCategoryVisibility = usePersonalWaypointCategoryVisibility(
@@ -343,9 +352,6 @@ function App() {
     setCommunitySubmissionLocationAccuracy(null)
     commands.panToCoordinate([coordinate.longitude, coordinate.latitude])
   }, [commands])
-  const focusPersonalWaypoint = useCallback((waypoint: PersonalWaypoint): void => {
-    commands.focusPersonalWaypoint(waypoint)
-  }, [commands])
   const returnFromWaypointDetails = useCallback((focusTarget?: HTMLElement | null): void => {
     const returnTarget = personalWaypointDetails?.returnTarget
     // Restore the originating control after the details page has closed.
@@ -384,13 +390,15 @@ function App() {
     openCategoryPicker()
   }, [openCategoryPicker])
   const handlePersonalWaypointMapSelection = useCallback((waypointId: string, trigger: HTMLButtonElement): void => {
-    if (morePage === 'editing-waypoint' || waypointPlacementActive) return
+    // A marker opens details, except while a place is being edited or the list is mid-transaction:
+    // either would replace screens the person is working in.
+    if (morePage === 'editing-waypoint' || waypointPlacementActive || personalWaypointsEditing) return
     if (personalWaypointDetails) {
       setPersonalWaypointDetails({ ...personalWaypointDetails, waypointId })
       return
     }
     openPersonalWaypointDetails(waypointId, morePage, moreSheetDetent, trigger)
-  }, [morePage, moreSheetDetent, openPersonalWaypointDetails, personalWaypointDetails, waypointPlacementActive])
+  }, [morePage, moreSheetDetent, openPersonalWaypointDetails, personalWaypointDetails, personalWaypointsEditing, waypointPlacementActive])
   const personalWaypointsForMap = personalWaypoints.readResult.kind === 'ready'
     ? personalWaypoints.readResult.waypoints
     : EMPTY_PERSONAL_WAYPOINTS
@@ -974,7 +982,6 @@ function App() {
     setMorePage('waypoints')
   }
   const openSettings = (): void => {
-    setIsEditingPersonalWaypoints(false)
     setSelectedSettingsSection(null)
     setMoreSheetDetent('full')
     setMorePage('settings')
@@ -1100,7 +1107,6 @@ function App() {
     personalWaypointEditReturnPage,
     placementReturnPage,
     returnFromWaypointDetails,
-    activePersonalWaypointCategory,
     communitySubmissionReturnPage,
     isCommunitySubmissionPending,
     selectedSettingsSection,
@@ -1428,12 +1434,18 @@ function App() {
               initialFocusRef={personalWaypointNameRef}
               submitLabel={morePage === 'editing-waypoint' ? 'Save changes' : 'Save waypoint'}
               onAdjustLocation={beginWaypointLocationAdjustment}
+              // Cancel leaves the form the same way the panel's Back does, so it goes through the
+              // shared unsaved-draft confirmation instead of quietly discarding the draft.
               onCancel={() => {
+                if (personalWaypoints.isDraftDirty) {
+                  setPendingDraftLeave('cancel')
+                  return
+                }
                 if (morePage === 'editing-waypoint') {
                   cancelPersonalWaypointEdit()
                   setMorePage(personalWaypointEditReturnPage)
                 } else {
-                  setIsEditingPersonalWaypoints(false)
+                  personalWaypoints.cancelEdit()
                   setMorePage('waypoints')
                 }
               }}

@@ -28,6 +28,13 @@ const appHarness = vi.hoisted(() => {
     setCommunityWaypoints: vi.fn(),
     setVisibleCenterZoom: vi.fn(),
     focusPersonalWaypoint: vi.fn(),
+    captureCamera: vi.fn(() => ({
+      center: [103.7764, 1.2966] as const,
+      zoom: 17.25,
+      bearing: -32,
+      pitch: 45,
+    })),
+    restoreCamera: vi.fn(),
     focusCommunityWaypoint: vi.fn(),
     panToCoordinate: vi.fn(),
   }
@@ -257,6 +264,9 @@ afterEach(() => {
   appHarness.commands.setPersonalWaypoints.mockReset()
   appHarness.commands.setWaypointPlacement.mockReset()
   appHarness.commands.setCommunityWaypoints.mockReset()
+  appHarness.commands.focusPersonalWaypoint.mockReset()
+  appHarness.commands.captureCamera.mockClear()
+  appHarness.commands.restoreCamera.mockReset()
   appHarness.commands.focusCommunityWaypoint.mockReset()
 })
 
@@ -1161,15 +1171,10 @@ describe('More surface', () => {
 
     await user.keyboard('{Escape}')
 
-    expect(screen.queryByRole('group', { name: 'Waypoint list actions' })).toBeNull()
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(document.activeElement).toBe(trigger)
-    expect(sheet?.getAttribute('data-page')).toBe('waypoints')
-    expect(sheet?.getAttribute('data-detent')).toBe('full')
-
-    await user.keyboard('{Escape}')
-
-    expect(sheet?.getAttribute('data-detent')).toBe('partial')
+    // Escape from a header action steps back one More page; it never tears down the whole sheet.
+    expect(sheet?.getAttribute('data-open')).toBe('true')
+    expect(sheet?.getAttribute('data-page')).toBe('menu')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to previous view' }))
 
     await user.keyboard('{Escape}')
 
@@ -1757,6 +1762,7 @@ describe('More surface', () => {
 
     await user.type(screen.getByLabelText('Name'), '  Quiet bench  ')
     await user.type(screen.getByLabelText('Category'), ' Study spot ')
+    expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
     await user.type(screen.getByLabelText('Note (optional)'), ' Near the trees ')
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Save waypoint' }))
@@ -1828,6 +1834,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     await user.click(screen.getByRole('button', { name: 'Add waypoint' }))
+    // Cancel leaves the unchanged draft without saving anything.
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
 

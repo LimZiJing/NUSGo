@@ -47,17 +47,17 @@ export function PersonalWaypointCategoryVisibility({
     const placeLabel = waypointCount === 1 ? 'place' : 'places'
     const visible = !draftHidden.has(category)
     return <div className="personal-waypoint-category-option" key={category}>
-      <Button
+      <button
         className="personal-waypoint-category-link"
         type="button"
-        ariaLabel={`Open ${category}, ${waypointCount} ${placeLabel}`}
+        aria-label={`Open ${category}, ${waypointCount} ${placeLabel}`}
         onClick={() => onOpenCategory(category)}
       >
         <span className="personal-waypoint-category-dot" aria-hidden="true" />
         <span className="personal-waypoint-category-name">{category}</span>
         <small>{waypointCount} {placeLabel}</small>
         <ChevronRightIcon aria-hidden="true" />
-      </Button>
+      </button>
       <label className="personal-waypoint-category-toggle">
         <input
           type="checkbox"

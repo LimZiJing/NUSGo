@@ -20,6 +20,7 @@ import {
   Copy,
   CookingPot,
   CircleDot,
+  Crosshair,
   CupSoda,
   DoorOpen,
   Droplets,
@@ -42,6 +43,7 @@ import {
   Navigation,
   Palette,
   Package,
+  Pencil,
   Plus,
   Popcorn,
   Moon,
@@ -55,6 +57,7 @@ import {
   Sun,
   Toilet,
   TreePine,
+  Trash2,
   Utensils,
   X,
 } from 'lucide-react'
@@ -68,6 +71,14 @@ function renderDecorativeIcon(Icon: LucideIcon, props: IconProps) {
 
 export function ArrowDownUpIcon(props: IconProps) {
   return renderDecorativeIcon(ArrowDownUp, props)
+}
+
+export function EditIcon(props: IconProps) {
+  return renderDecorativeIcon(Pencil, props)
+}
+
+export function TrashIcon(props: IconProps) {
+  return renderDecorativeIcon(Trash2, props)
 }
 
 export function ArrowRightIcon(props: IconProps) {
@@ -163,6 +174,10 @@ export function CircleDotIcon(props: IconProps) {
   return renderDecorativeIcon(CircleDot, props)
 }
 
+export function CrosshairIcon(props: IconProps) {
+  return renderDecorativeIcon(Crosshair, props)
+}
+
 export function EllipsisVerticalIcon(props: IconProps) {
   return renderDecorativeIcon(EllipsisVertical, props)
 }
@@ -215,12 +230,17 @@ export function NavigationIcon(props: IconProps) {
 export function PaletteIcon(props: IconProps) {
   return renderDecorativeIcon(Palette, props)
 }
+
 export function PlusIcon(props: IconProps) {
   return renderDecorativeIcon(Plus, props)
 }
 
 export function RouteIcon(props: IconProps) {
   return renderDecorativeIcon(Route, props)
+}
+
+export function UndoIcon(props: IconProps) {
+  return renderDecorativeIcon(RotateCw, props)
 }
 
 export function MoonIcon(props: IconProps) {

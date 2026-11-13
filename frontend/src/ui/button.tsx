@@ -44,6 +44,8 @@ interface ButtonOptions extends NativeButtonProps {
   /** Layout only, such as alignment or flex sizing; the look comes from the props and tokens. */
   readonly className?: string
   readonly ref?: Ref<HTMLButtonElement>
+  /** `submit` lets the button send its surrounding form; defaults to `button`. */
+  readonly type?: 'button' | 'submit'
 }
 
 type ButtonProps = ButtonOptions
@@ -108,7 +110,7 @@ export function Button({
       {...nativeProps}
       ref={ref}
       className={joinClassNames('button', className)}
-      type="button"
+      type={type}
       data-variant={variant}
       data-size={size}
       data-content-layout={children == null ? 'label' : 'custom'}

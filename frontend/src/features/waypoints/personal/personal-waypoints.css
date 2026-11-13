@@ -48,7 +48,9 @@
 }
 
 .personal-waypoint-details-identity-copy {
+  /* Grows so the trailing menu sits at the right edge rather than beside the name. */
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .personal-waypoint-details h3 {
@@ -148,7 +150,8 @@
   display: grid;
   gap: var(--space-1);
 }
-.personal-waypoint-details-directions { width: 100%; }
+/* Full-width primary action, matching the Stop and venue details hierarchy. */
+.personal-waypoint-details-navigate { width: 100%; }
 .personal-waypoint-details-secondary-actions {
   display: flex;
   align-items: center;
@@ -656,23 +659,24 @@
 
 .personal-waypoint-color-options {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 8px;
-  width: min(100%, 360px);
+  grid-template-columns: repeat(8, minmax(var(--control-height-lg), 1fr));
+  gap: var(--space-1);
+  width: min(100%, 320px);
 }
 
 .personal-waypoint-icon-options {
   display: grid;
-  grid-template-columns: repeat(5, minmax(36px, 1fr));
+  grid-template-columns: repeat(5, minmax(var(--control-height-lg), 1fr));
   gap: var(--space-2);
-  width: min(100%, 360px);
+  width: min(100%, 320px);
 }
 
+/* Generous touch target, small visible swatch: the label fills the cell and centres a 22px circle. */
 .personal-waypoint-form .personal-waypoint-color-option {
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: 38px;
+  min-height: var(--control-height-lg);
   place-items: center;
   padding: 0;
   background: transparent;
@@ -722,11 +726,10 @@
 
 .personal-waypoint-color-swatch {
   display: grid;
-  width: 100%;
-  aspect-ratio: 1;
+  width: 22px;
+  height: 22px;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
-  border-radius: 10px;
+  border-radius: 50%;
   box-sizing: border-box;
 }
 
@@ -736,10 +739,11 @@
 }
 
 .personal-waypoint-color-option:has(input:focus-visible) .personal-waypoint-color-swatch {
-  outline: 2px solid var(--focus-ring-strong);
-  outline-offset: 3px;
+  outline: var(--focus-outline);
+  outline-offset: 4px;
 }
 
+/* A check on the swatch is only legible on light colours, so it follows the theme's inverse text. */
 .personal-waypoint-color-check {
   color: var(--map-waypoint-marker-ink);
   opacity: 0;

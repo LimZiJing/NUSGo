@@ -138,6 +138,29 @@ export function GalleryPanel({ theme }: { readonly theme: Theme }) {
         ), ICON_VARIANTS)}
       />
       <StateGrid
+        title="DisclosureHeader"
+        rows={[
+          {
+            label: 'collapsed, opens a view',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded={false} onToggle={noop} onOpen={noop} />
+            ),
+          },
+          {
+            label: 'expanded',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded onToggle={noop} onOpen={noop} />
+            ),
+          },
+          {
+            label: 'expand disabled by search',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded expandDisabled onToggle={noop} onOpen={noop} />
+            ),
+          },
+        ]}
+      />
+      <StateGrid
         title="MenuItem"
         rows={[{
           label: 'menu item',

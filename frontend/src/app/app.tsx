@@ -1389,8 +1389,12 @@ function App() {
               readResult={personalWaypoints.readResult}
               status={personalWaypoints.statusKind === 'problem' ? personalWaypoints.status : null}
               onAdd={beginWaypointCreation}
-              onFocusWaypoint={focusPersonalWaypoint}
-              onDirectionsWaypoint={navigateToPersonalWaypoint}
+              onOpenDetails={(waypoint, trigger) => openPersonalWaypointDetails(
+                waypoint.id,
+                'waypoints',
+                moreSheetDetent,
+                trigger,
+              )}
               onSearchFilterChange={setHasPersonalWaypointSearchFilter}
               editing={isEditingPersonalWaypoints}
               onRemove={removePersonalWaypoint}

@@ -27,6 +27,7 @@ export interface AppViewsProps {
     readonly detent: MobileSheetDetent
     readonly statusMessage: string | null
     readonly statusRevision: number
+    readonly statusAction?: ReactNode
     readonly headerAction?: ReactNode
     readonly title: string
     readonly backButtonLabel: string
@@ -158,6 +159,7 @@ export function AppViews({
               scrollResetKey={morePanel.scrollResetKey}
               statusMessage={morePanel.statusMessage}
               statusRevision={morePanel.statusRevision}
+              statusAction={morePanel.statusAction}
               headerAction={morePanel.headerAction}
               initialFocusRef={morePanel.initialFocusRef}
               onClose={morePanel.onClose}

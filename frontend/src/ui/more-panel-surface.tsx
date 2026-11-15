@@ -21,6 +21,8 @@ interface MorePanelSurfaceProps {
   readonly scrollResetKey?: string | null
   readonly statusMessage: string | null
   readonly statusRevision: number
+  /** A short action attached to the status popup, such as Undo for the message it announces. */
+  readonly statusAction?: ReactNode
   readonly headerAction?: ReactNode
   readonly initialFocusRef: Ref<HTMLButtonElement>
   readonly onClose: () => void
@@ -34,6 +36,7 @@ export function MorePanelSurface({
   scrollResetKey,
   statusMessage,
   statusRevision,
+  statusAction,
   headerAction,
   initialFocusRef,
   onClose,
@@ -48,12 +51,17 @@ export function MorePanelSurface({
 
   return (
     <div className={`more-panel-body${isMenu ? ' more-panel-body-menu' : ''}`}>
-      {statusMessage && <p
-        key={statusRevision}
-        className="more-panel-status"
-        role="status"
-        aria-live="polite"
-      >{statusMessage}</p>}
+      {/* The message is the live region; the action sits beside it rather than inside it, so the
+          announcement is the sentence alone and never the button's label. */}
+      {statusMessage && <div className="more-panel-status-row">
+        <p
+          key={statusRevision}
+          className="more-panel-status"
+          role="status"
+          aria-live="polite"
+        >{statusMessage}</p>
+        {statusAction}
+      </div>}
       <header className="more-panel-header">
         <BackButton
           mode="header"

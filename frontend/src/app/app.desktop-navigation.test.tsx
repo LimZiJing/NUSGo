@@ -1816,7 +1816,7 @@ describe('More surface', () => {
     expect(screen.queryByRole('region', { name: 'Adjust waypoint location' })).toBeNull()
   })
 
-  it('creates a Personal Waypoint only after Save waypoint', async () => {
+  it('creates a Personal Waypoint only after Save', async () => {
     const user = userEvent.setup()
     vi.stubGlobal('crypto', { randomUUID: () => '4a85589b-4941-4a85-8d47-7c46f5d47400' })
     render(<App />)
@@ -1911,7 +1911,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Save waypoint' }))
     expect(screen.getAllByText('Must not be empty.')).toHaveLength(2)
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
   })
 

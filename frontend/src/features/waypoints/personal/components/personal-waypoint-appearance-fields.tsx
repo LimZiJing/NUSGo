@@ -62,13 +62,18 @@ export function PersonalWaypointAppearanceFields({
       controls="personal-waypoint-appearance-options"
       onClick={() => setIsExpanded((expanded) => !expanded)}
     >
-      <span id="personal-waypoint-appearance-label" className="personal-waypoint-appearance-title">Marker style</span>
       <span
         className="personal-waypoint-marker-preview"
         data-color={markerColor}
         aria-hidden="true"
       >
         <MarkerIcon className="personal-waypoint-marker-preview-icon" size={14} />
+      </span>
+      <span className="personal-waypoint-appearance-copy">
+        <span id="personal-waypoint-appearance-label" className="personal-waypoint-appearance-title">Marker style</span>
+        <span className="personal-waypoint-appearance-summary" aria-hidden="true">
+          {markerColorLabel} · {markerIconLabel}
+        </span>
       </span>
       <ChevronDownIcon className="personal-waypoint-appearance-chevron" size={18} aria-hidden />
     </Button>

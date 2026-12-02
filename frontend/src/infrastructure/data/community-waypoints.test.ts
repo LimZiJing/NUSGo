@@ -89,15 +89,18 @@ describe('loadCommunityWaypoints', () => {
   })
 
   it('loads the checked-in public dataset', async () => {
-    const dataset: unknown = JSON.parse(readFileSync(
+    const dataset = JSON.parse(readFileSync(
       new URL('../../../public/data/community-waypoints.geojson', import.meta.url),
       'utf8',
-    ))
+    )) as { readonly features: readonly unknown[] }
 
-    await expect(loadCommunityWaypoints(
+    const waypoints = await loadCommunityWaypoints(
       new AbortController().signal,
       createFetcher(dataset),
-    )).resolves.toEqual([{
+    )
+
+    expect(waypoints).toHaveLength(dataset.features.length)
+    expect(waypoints).toContainEqual({
       id: 'cw-17293eac-a98b-4c82-8bbb-b43974b3ca87',
       category: 'printing',
       displayLabel: 'Printing / photocopying · PGP MPSH / Minimart · Basement 1',
@@ -105,6 +108,6 @@ describe('loadCommunityWaypoints', () => {
       updatedAt: '2026-11-13',
       building: 'PGP MPSH / Minimart',
       floor: -1,
-    }])
+    })
   })
 })

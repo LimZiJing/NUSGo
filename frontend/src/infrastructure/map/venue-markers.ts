@@ -1,5 +1,5 @@
 import { Marker, type Map } from 'maplibre-gl'
-import type { VenueLocation } from '@nusgo/shared/venue/types'
+import type { Venue } from '@nusgo/shared/venue/types'
 import { createMapPin, MAP_PIN_ANCHOR } from './map-pin'
 
 export interface VenueMarker {
@@ -14,7 +14,7 @@ export interface VenueMarkerOptions {
 
 export function createVenueMarker(
   map: Map,
-  venue: VenueLocation,
+  venue: Venue,
   { selected = true, label }: VenueMarkerOptions = {},
 ): VenueMarker | null {
   if (!venue.location) return null

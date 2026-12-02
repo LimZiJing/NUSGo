@@ -71,8 +71,8 @@ describe('trip endpoint marker presentation', () => {
         destination: { kind: 'venue', id: 'TWO' },
       },
       {
-        ONE: { roomName: 'One', location: { x: 103.7, y: 1.3 } },
-        TWO: { roomName: 'Two', location: { x: 103.8, y: 1.4 } },
+        ONE: { kind: 'room', roomName: 'One', location: { x: 103.7, y: 1.3 } },
+        TWO: { kind: 'room', roomName: 'Two', location: { x: 103.8, y: 1.4 } },
       },
       null,
     )
@@ -102,8 +102,8 @@ describe('trip endpoint marker presentation', () => {
         destination: { kind: 'venue', id: 'TWO' },
       },
       {
-        ONE: { roomName: 'One', location: { x: 103.7, y: 1.3 } },
-        TWO: { roomName: 'Two', location: { x: 103.8, y: 1.4 } },
+        ONE: { kind: 'room', roomName: 'One', location: { x: 103.7, y: 1.3 } },
+        TWO: { kind: 'room', roomName: 'Two', location: { x: 103.8, y: 1.4 } },
       },
       null,
       null,
@@ -123,7 +123,7 @@ describe('trip endpoint marker presentation', () => {
         origin: { kind: 'venue', id: 'ONE' },
         destination: null,
       },
-      { ONE: { roomName: 'One', location: { x: 103.7, y: 1.3 } } },
+      { ONE: { kind: 'room', roomName: 'One', location: { x: 103.7, y: 1.3 } } },
       null,
       null,
       { hideOrigin: true },

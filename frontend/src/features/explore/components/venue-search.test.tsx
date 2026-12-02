@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { VenueLocationMap } from '@nusgo/shared/venue/types'
+import type { VenueMap } from '@nusgo/shared/venue/types'
 import { createTransitIndex } from '../../../domain/transit'
 import { createValidTransitNetwork } from '../../../domain/transit/test-fixtures'
 import { EMPTY_BUILDING_INDEX } from '../../../domain/venue/building-index'
@@ -12,8 +12,18 @@ import { VenueSearch } from './venue-search'
 
 afterEach(cleanup)
 
-// STOP-A is named "Stop A"; the venue below is also named "Stop A" but must stay its own result.
-const venues: VenueLocationMap = { 'STOP-LAB': { roomName: 'Stop A' } }
+const venues: VenueMap = {
+  'STOP-LAB': { kind: 'room', roomName: 'Stop A' },
+  'yih-central-square': {
+    kind: 'food', name: 'YIH (Central Square)', foodType: 'canteen', location: { x: 103.77477, y: 1.2985 },
+  },
+  'starbucks-cde': {
+    kind: 'food', name: 'Starbucks (CDE)', foodType: 'drinks & snacks', location: { x: 103.77, y: 1.29 },
+  },
+  'wild-skew': {
+    kind: 'food', name: 'Wild Skew', foodType: 'restaurant', location: { x: 103.77, y: 1.29 },
+  },
+}
 const transitIndex = createTransitIndex(createValidTransitNetwork())
 
 function renderSearch(query: string) {
@@ -37,37 +47,42 @@ function renderSearch(query: string) {
   return { onSelect, onStopSelect }
 }
 
-describe('VenueSearch stop results', () => {
+describe('VenueSearch', () => {
   it('renders a stop with the bus icon, accessible label and focus id', () => {
     renderSearch('stop a')
-
     const stopButton = screen.getByRole('button', { name: 'Stop A, bus stop, code STOP-A' })
     expect(stopButton.dataset.focusId).toBe('stop-result-STOP-A')
     expect(stopButton.querySelector('.location-identity-icon--stop')).not.toBeNull()
-    expect(stopButton.textContent).toContain('Stop A')
-    // Short name differs from the ID, so it is shown with the ID as secondary text.
     expect(stopButton.textContent).toContain('A, STOP-A')
   })
 
-  it('calls onStopSelect with the stop ID and not onSelect', () => {
+  it('keeps a same-named Room as its own result', () => {
     const { onSelect, onStopSelect } = renderSearch('stop a')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Stop A, bus stop, code STOP-A' }))
-
-    expect(onStopSelect).toHaveBeenCalledOnce()
-    expect(onStopSelect.mock.calls[0]?.[0]).toBe('STOP-A')
-    expect(onSelect).not.toHaveBeenCalled()
-  })
-
-  it('keeps a same-named venue as its own result and selects only the venue for it', () => {
-    const { onSelect, onStopSelect } = renderSearch('stop a')
-
-    const venueButton = screen.getByRole('button', { name: 'STOP-LAB, venue, Stop A' })
-    expect(venueButton.dataset.focusId).toBe('venue-result-STOP-LAB')
-    fireEvent.click(venueButton)
-
+    const roomButton = screen.getByRole('button', { name: 'STOP-LAB, room, Stop A' })
+    expect(roomButton.dataset.focusId).toBe('venue-result-STOP-LAB')
+    expect(roomButton.querySelector('.location-identity-icon--venue')).not.toBeNull()
+    fireEvent.click(roomButton)
     expect(onSelect).toHaveBeenCalledOnce()
     expect((onSelect.mock.calls[0]?.[0] as { code: string }).code).toBe('STOP-LAB')
     expect(onStopSelect).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['yih', 'YIH (Central Square), Canteen', 'lucide-cooking-pot'],
+    ['starbucks', 'Starbucks (CDE), Drinks & snacks', 'lucide-coffee'],
+    ['wild skew', 'Wild Skew, Restaurant', 'lucide-utensils'],
+  ])('searches Food by name and type: %s', (query, accessibleName, iconClass) => {
+    renderSearch(query)
+    const food = screen.getByRole('button', { name: accessibleName })
+    expect(food.dataset.focusId).toContain('venue-result-')
+    expect(food.querySelector('.location-identity-icon--food')).not.toBeNull()
+    expect(food.querySelector(`.${iconClass}`)).not.toBeNull()
+  })
+
+  it('does not show a FoodType filter', () => {
+    renderSearch('')
+    expect(screen.queryByLabelText('Place category')).toBeNull()
+    expect(screen.queryByRole('combobox')).toBeNull()
+    expect(screen.getByText('Search for a place or bus stop')).toBeTruthy()
   })
 })

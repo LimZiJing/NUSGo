@@ -15,11 +15,12 @@ import { createTransitIndex } from '../../domain/transit'
 import { createValidTransitNetwork } from '../../domain/transit/test-fixtures.ts'
 import type { TransitNetwork } from '@nusgo/shared/transit/types'
 import type { TransitNetworkIndex } from '../../domain/transit'
-import type { VenueLocationMap } from '@nusgo/shared/venue/types'
+import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { ExplorePanelStatus } from './state/explore-panel-status.ts'
 
-const venues: VenueLocationMap = {
+const venues: VenueMap = {
   'COM1-0210': {
+    kind: 'room',
     roomName: 'Computing 1, Level 2',
     floor: 2,
     location: { x: 103.77, y: 1.3 },
@@ -36,6 +37,7 @@ function PanelHarness({
   status,
   onDismissMapPopup,
   onNavigateToVenue,
+  venueData = venues,
 }: {
   initialState?: ExploreState
   network?: TransitNetwork | null
@@ -46,6 +48,7 @@ function PanelHarness({
   status?: ExplorePanelStatus | null
   onDismissMapPopup?: () => boolean
   onNavigateToVenue?: (venueCode: string) => void
+  venueData?: VenueMap
 }) {
   const [state, setState] = useState(initialState)
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null)
@@ -63,7 +66,7 @@ function PanelHarness({
     >
       <ExploreContent
         state={state}
-        venues={venues}
+        venues={venueData}
         transitIndex={networkIndex}
         selectedRouteId={selectedRouteId}
         onRouteSelect={setSelectedRouteId}
@@ -304,7 +307,7 @@ describe('ExploreContent accessibility workflows', () => {
     expect(panel.querySelector('.navigation-panel-content')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText('Venue search opened.')).toBeTruthy()
-    expect(screen.getByText('Search for a venue')).toBeTruthy()
+    expect(screen.getByText('Search for a place or bus stop')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Bus routes' })).toBeTruthy()
     expect(screen.queryByText('Search by venue code or room name.')).toBeNull()
   })
@@ -316,16 +319,17 @@ describe('ExploreContent accessibility workflows', () => {
 
     await user.type(search, 'COM1')
     await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear venue search' }))
     await user.tab()
     const result = screen.getByRole('button', { name: /COM1-0210/ })
-    expect(result.getAttribute('aria-label')).toBe('COM1-0210, venue, Computing 1, Level 2')
+    expect(result.getAttribute('aria-label')).toBe('COM1-0210, room, Computing 1, Level 2')
     expect(result.querySelector('.location-identity-icon--venue[aria-hidden="true"]')).toBeTruthy()
     expect(document.activeElement).toBe(result)
 
     await user.keyboard('{Enter}')
     const detailHeading = await screen.findByRole('heading', { name: /COM1-0210/ })
     await waitFor(() => expect(document.activeElement).toBe(detailHeading))
-    expect(screen.getByText('Venue details opened for COM1-0210.')).toBeTruthy()
+    expect(screen.getByText('Venue details opened for Computing 1, Level 2.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Find venue' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Back to venue search' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Hide explore panel' })).toBeNull()
@@ -350,7 +354,35 @@ describe('ExploreContent accessibility workflows', () => {
     expect(onNavigateToVenue).toHaveBeenCalledWith('COM1-0210')
   })
 
-  it('keeps the query history when switching between segments', async () => {
+  it('searches Food by name and passes its stable ID to Navigate', async () => {
+    const user = userEvent.setup()
+    const onNavigateToVenue = vi.fn()
+    const foodVenues: VenueMap = {
+      'yih-central-square': {
+        kind: 'food',
+        name: 'YIH (Central Square)',
+        foodType: 'canteen',
+        location: { x: 103.77477, y: 1.2985 },
+      },
+    }
+    render(
+      <PanelHarness
+        initialState={venueSearchState}
+        onNavigateToVenue={onNavigateToVenue}
+        venueData={foodVenues}
+      />,
+    )
+
+    await user.type(screen.getByRole('searchbox', { name: 'Find a venue' }), 'yih')
+    await user.click(await screen.findByRole('button', { name: 'YIH (Central Square), Canteen' }))
+    expect(await screen.findByRole('heading', { name: 'YIH (Central Square), Canteen' })).toBeTruthy()
+    expect(screen.getByText('Venue details opened for YIH (Central Square).')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Navigate' }))
+
+    expect(onNavigateToVenue).toHaveBeenCalledWith('yih-central-square')
+  })
+
+  it('preserves query history and restores focus when switching between Explore segments', async () => {
     const user = userEvent.setup()
     render(<PanelHarness initialState={venueSearchState} />)
 

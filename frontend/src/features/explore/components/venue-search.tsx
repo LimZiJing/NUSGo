@@ -1,15 +1,17 @@
 import { useMemo, type MouseEvent, type RefObject } from 'react'
 import type { VenueSearchResult } from '../../../domain/venue/search'
 import { searchExplore, type ExploreSearchResult } from '../../../domain/venue/explore-search'
+import { getVenueSearchPresentation } from '../../../domain/venue/search'
 import { EMPTY_BUILDING_INDEX, describeBuildingEntry, type BuildingIndex } from '../../../domain/venue/building-index'
 import type { BuildingVenueLinks } from '../../../domain/venue/building-links'
 import type { TransitIndex } from '../../../domain/transit'
 import type { TransitStop } from '@nusgo/shared/transit/types'
-import type { VenueLocationMap } from '@nusgo/shared/venue/types'
-import { BuildingIcon, BusIcon, CloseIcon, RoomIcon, SearchIcon } from '../../../ui/icons'
+import type { VenueMap } from '@nusgo/shared/venue/types'
+import { BuildingIcon, BusIcon, CloseIcon, SearchIcon } from '../../../ui/icons'
 import { Button, IconButton } from '../../../ui/button'
 import { ScrollArea } from '../../../ui/scroll-area'
 import { SearchField } from '../../../ui/search-field'
+import { VenueIcon } from '../../../ui/venue-icon'
 
 /** Short name and ID as secondary text, shown only when the short name differs from the ID. */
 function getStopSecondaryText(stop: TransitStop): string | null {
@@ -19,7 +21,7 @@ function getStopSecondaryText(stop: TransitStop): string | null {
 }
 
 interface VenueSearchProps {
-  readonly venues: VenueLocationMap | null
+  readonly venues: VenueMap | null
   readonly buildings: BuildingIndex | null
   readonly buildingLinks: BuildingVenueLinks
   readonly transitIndex?: TransitIndex | null
@@ -53,11 +55,12 @@ export function VenueSearch({
     if (!venues) return { results: [], failed: false }
 
     try {
+      const results = searchExplore(
+        { venues, buildings: buildings ?? EMPTY_BUILDING_INDEX, links: buildingLinks, stops: transitIndex },
+        query,
+      )
       return {
-        results: searchExplore(
-          { venues, buildings: buildings ?? EMPTY_BUILDING_INDEX, links: buildingLinks, stops: transitIndex },
-          query,
-        ),
+        results,
         failed: false,
       }
     } catch (error) {
@@ -73,7 +76,7 @@ export function VenueSearch({
         <SearchField
           id="explore-venue-search-input"
           aria-labelledby="explore-content-heading"
-          placeholder="e.g. COM1-0210"
+          placeholder="Search places or bus stops"
           value={query}
           inputRef={inputRef}
           onFocus={() => {
@@ -146,6 +149,8 @@ export function VenueSearch({
                   )
                 }
                 const { result } = item
+                const presentation = getVenueSearchPresentation(result.code, result.venue)
+                const isFood = result.venue.kind === 'food'
                 return (
                   <Button
                     className="explore-content-result"
@@ -153,24 +158,28 @@ export function VenueSearch({
                     type="button"
                     key={`venue:${result.code}`}
                     onClick={(event) => onSelect(result, event)}
-                    ariaLabel={`${result.code}, venue, ${result.venue.roomName}`}
+                    ariaLabel={isFood
+                      ? `${presentation.title}, ${presentation.detail}`
+                      : `${result.code}, room, ${result.venue.kind === 'room' ? result.venue.roomName : ''}`}
                   >
                     <span className="explore-content-result-identity">
-                      <RoomIcon className="location-identity-icon location-identity-icon--venue" />
-                      <strong>{result.code}</strong>
+                      <VenueIcon venue={result.venue} />
+                      <strong>{presentation.title}</strong>
                     </span>
-                    <span>{result.venue.roomName}</span>
+                    <span>{presentation.detail}</span>
                   </Button>
                 )
               })
             ) : (
-              <p className="explore-content-status" role="status" aria-live="polite">No matching venues or bus stops.</p>
+              <p className="explore-content-status" role="status" aria-live="polite">
+                No matching places or bus stops.
+              </p>
             )}
           </ScrollArea>
         ) : (
           <div className="explore-content-search-prompt">
             <SearchIcon />
-            <p>Search for a venue</p>
+            <p>Search for a place or bus stop</p>
           </div>
         )}
       </div>

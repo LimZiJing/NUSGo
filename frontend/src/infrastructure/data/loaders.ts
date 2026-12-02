@@ -1,12 +1,18 @@
 import { createTransitNetworkIndex } from '../../domain/transit'
 import type { LoadedTransitData, LoadedVenueData } from '../../app/contracts/data'
 import { validateTransitMapData } from '@nusgo/shared/transit/map-data'
-import { validateBuildingCatalogue, validateVenueLocationMap, getVenueCount } from '@nusgo/shared/venue/validation'
+import {
+  validateBuildingCatalogue,
+  validateVenueSourceMap,
+  validateFoodLocationMap,
+  composeVenueData,
+  getVenueCount,
+} from '@nusgo/shared/venue/validation'
 import { validateShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { BuildingCatalogue } from '@nusgo/shared/venue/buildings'
 import type { TransitNetwork } from '@nusgo/shared/transit/types'
-import { buildBuildingIndex, EMPTY_BUILDING_INDEX, type BuildingIndex } from '../../domain/venue/building-index'
+import { buildBuildingIndex, EMPTY_BUILDING_INDEX } from '../../domain/venue/building-index'
 import { fetchJson } from './json'
 
 export type JsonFetcher = (
@@ -19,25 +25,37 @@ export async function loadVenueData(
   signal: AbortSignal,
   fetcher: JsonFetcher = fetchJson,
 ): Promise<LoadedVenueData> {
-  const venues = validateVenueLocationMap(
-    await fetcher('data/venues.json', signal, 'Venue data'),
-  )
-  return {
-    venues,
-    venueCount: getVenueCount(venues),
-    buildings: await loadBuildingIndex(signal, fetcher),
-  }
-}
-
-// Buildings supplement venues, so a missing or invalid catalogue must not take venue search down.
-async function loadBuildingIndex(signal: AbortSignal, fetcher: JsonFetcher): Promise<BuildingIndex> {
+  const venueInput = await fetcher('data/venues.json', signal, 'Venue data')
+  const roomSources = validateVenueSourceMap(venueInput)
+  let foodMap = validateFoodLocationMap({})
   try {
-    const catalogue = await loadBuildingCatalogue(signal, fetcher)
-    return buildBuildingIndex(catalogue.buildings, catalogue.source)
+    foodMap = validateFoodLocationMap(
+      await fetcher('data/food.json', signal, 'Food data'),
+    )
+  } catch (error) {
+    if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) throw error
+    console.error('Food data unavailable; continuing without Food locations:', error)
+  }
+  let buildingCatalogue: BuildingCatalogue | undefined
+  try {
+    buildingCatalogue = await loadBuildingCatalogue(signal, fetcher)
   } catch (error) {
     if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) throw error
     console.error('Building catalogue unavailable; continuing without buildings:', error)
-    return EMPTY_BUILDING_INDEX
+  }
+
+  const venueData = composeVenueData(roomSources, foodMap, buildingCatalogue)
+  const buildings = buildingCatalogue
+    ? buildBuildingIndex(
+      buildingCatalogue.buildings,
+      buildingCatalogue.source,
+      venueData.wholeBuildingVenueAliases,
+    )
+    : EMPTY_BUILDING_INDEX
+  return {
+    venues: venueData.venues,
+    venueCount: getVenueCount(venueData.venues),
+    buildings,
   }
 }
 

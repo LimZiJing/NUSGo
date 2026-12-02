@@ -1,5 +1,5 @@
 import type { TransitStop } from '@nusgo/shared/transit/types'
-import type { VenueLocationMap } from '@nusgo/shared/venue/types'
+import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { TransitIndex } from '../transit'
 import { compareText, getMatchPriority, normalizeSearchText } from '../text-match'
 import { getBuildingSearchFields, type BuildingEntry, type BuildingIndex } from './building-index'
@@ -12,7 +12,7 @@ export type ExploreSearchResult =
   | { readonly kind: 'venue'; readonly result: VenueSearchResult }
 
 export interface ExploreSearchSources {
-  readonly venues: VenueLocationMap
+  readonly venues: VenueMap
   readonly buildings: BuildingIndex
   readonly links: BuildingVenueLinks
   /** Bus stops to match by ID or name. Omitted or null means no stops are searched. */
@@ -38,10 +38,11 @@ function getStops(source: ExploreSearchSources['stops']): readonly TransitStop[]
 }
 
 /**
- * Find-a-venue search over bus stops, buildings and rooms, returned as one ranked list.
+ * Find-a-venue search over bus stops, buildings, rooms and foods, returned as one ranked list.
  * Results rank by match quality first (exact, then prefix, then partial), then stops before
- * buildings before rooms, then by key. A venue that is itself a whole building appears once,
- * as that building. Venues without coordinates are still returned.
+ * buildings before rooms and foods, then by key. A room that is itself a whole building appears once,
+ * as that building; foods keep their own results. Venues without coordinates
+ * are still returned.
  */
 export function searchExplore(
   { venues, buildings, links, stops }: ExploreSearchSources,
@@ -72,7 +73,7 @@ export function searchExplore(
   }
 
   for (const [code, venue] of Object.entries(venues)) {
-    if (links.wholeBuildingVenueCodes.has(code)) continue
+    if (venue.kind === 'room' && links.wholeBuildingVenueCodes.has(code)) continue
     candidates.push({
       result: { kind: 'venue', result: { code, venue } },
       fields: getVenueSearchFields(code, venue),

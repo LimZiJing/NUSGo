@@ -11,6 +11,7 @@ import { generateShuttleTimingData } from '@nusgo/shared/transit/timing'
 import { TransitValidationError, validateTransitNetwork } from '@nusgo/shared/transit/model'
 import { validateBusRouteGeometry } from '@nusgo/shared/transit/geometry'
 import { VenueValidationError } from '@nusgo/shared/venue/validation'
+import { linkVenuesToBuildings } from '../../domain/venue/building-links'
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
@@ -19,6 +20,7 @@ function readJson(path: string): unknown {
 const network = readJson('../../../public/data/shuttle-network.json')
 const geometry = readJson('../../../public/data/shuttle-routes.geojson')
 const venues = readJson('../../../public/data/venues.json')
+const foods = readJson('../../../public/data/food.json')
 const buildings = readJson('../../../public/data/buildings.json')
 const validatedNetwork = validateTransitNetwork(network)
 const validatedGeometry = validateBusRouteGeometry(validatedNetwork, geometry)
@@ -53,22 +55,40 @@ describe('data loaders', () => {
   it('validates venue JSON before exposing it to consumers', async () => {
     const result = await loadVenueData(
       new AbortController().signal,
-      createFetcher({ 'data/venues.json': venues }),
+      createFetcher({ 'data/venues.json': venues, 'data/food.json': foods, 'data/buildings.json': buildings }),
     )
 
     expect(result.venueCount).toBeGreaterThan(0)
-    expect(result.venues['COM1-0210']?.roomName).toBe('Seminar Room 10 (Active Learning Room)')
-    expect(result.venues['Y-DanceStu']?.floor).toBe(0)
-    expect(result.venues['Y-Studio3']?.floor).toBe(0)
-    expect(result.venues['Y-Studio5']?.floor).toBe(0)
-    expect(result.venues['S13-M-08']?.floor).toBe(1)
-    expect(result.venues['AS4-B107']?.floor).toBe(-1)
+    expect(result.venues['yih-central-square']).toMatchObject({
+      kind: 'food',
+      name: 'YIH (Central Square)',
+      foodType: 'canteen',
+      location: { x: 103.77477, y: 1.2985 },
+    })
+    expect(result.venues.Frontier).toBeUndefined()
+    expect(linkVenuesToBuildings(result.venues, result.buildings!).wholeBuildingVenueCodes.has('Frontier')).toBe(true)
+    expect(result.venues['frontier-canteen']).toMatchObject({
+      kind: 'food',
+      name: 'Frontier',
+      foodType: 'canteen',
+      location: { x: 103.78067, y: 1.29647 },
+    })
+    expect(result.venues['COM1-0210']).toMatchObject({ kind: 'room', roomName: 'Seminar Room 10 (Active Learning Room)' })
+    expect(result.venues['Y-DanceStu']).toMatchObject({ kind: 'room', floor: 0 })
+    expect(result.venues['Y-Studio3']).toMatchObject({ kind: 'room', floor: 0 })
+    expect(result.venues['Y-Studio5']).toMatchObject({ kind: 'room', floor: 0 })
+    expect(result.venues['S13-M-08']).toMatchObject({ kind: 'room', floor: 1 })
+    expect(result.venues['AS4-B107']).toMatchObject({ kind: 'room', floor: -1 })
   })
 
   it('loads the building catalogue with the venues and indexes it for search', async () => {
     const result = await loadVenueData(
       new AbortController().signal,
-      createFetcher({ 'data/venues.json': venues, 'data/buildings.json': buildings }),
+      createFetcher({
+        'data/venues.json': venues,
+        'data/food.json': foods,
+        'data/buildings.json': buildings,
+      }),
     )
 
     expect(result.buildings?.byId.get('com3')?.name).toBe('COM3')
@@ -77,10 +97,11 @@ describe('data loaders', () => {
 
   it('still loads venues when the building catalogue is unavailable or invalid', async () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const unavailable = await loadVenueData(new AbortController().signal, createFetcher({ 'data/venues.json': venues }))
+    const venueInputs = { 'data/venues.json': venues, 'data/food.json': foods }
+    const unavailable = await loadVenueData(new AbortController().signal, createFetcher(venueInputs))
     const invalid = await loadVenueData(
       new AbortController().signal,
-      createFetcher({ 'data/venues.json': venues, 'data/buildings.json': { version: 1 } }),
+      createFetcher({ ...venueInputs, 'data/buildings.json': { version: 1 } }),
     )
     errors.mockRestore()
 
@@ -89,7 +110,44 @@ describe('data loaders', () => {
     expect(invalid.buildings?.entries).toEqual([])
   })
 
+  it('still loads validated venues when the food catalogue is unavailable or invalid', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const unavailable = await loadVenueData(
+      new AbortController().signal,
+      createFetcher({ 'data/venues.json': venues, 'data/buildings.json': buildings }),
+    )
+    const invalid = await loadVenueData(
+      new AbortController().signal,
+      createFetcher({
+        'data/venues.json': venues,
+        'data/food.json': {
+          broken: { name: 'Broken', foodType: 'cafe', location: { x: 103, y: 1 } },
+        },
+        'data/buildings.json': buildings,
+      }),
+    )
+
+    expect(unavailable.venueCount).toBeGreaterThan(0)
+    expect(unavailable.venues['yih-central-square']).toBeUndefined()
+    expect(invalid.venueCount).toBeGreaterThan(0)
+    expect(invalid.venues['yih-central-square']).toBeUndefined()
+    expect(errors).toHaveBeenCalledTimes(2)
+    errors.mockRestore()
+  })
+
   it('does not swallow an abort while loading the building catalogue', async () => {
+    const controller = new AbortController()
+    const fetcher: JsonFetcher = async (path) => {
+      if (path === 'data/venues.json') return venues
+      if (path === 'data/food.json') return foods
+      controller.abort()
+      throw new DOMException('Aborted', 'AbortError')
+    }
+
+    await expect(loadVenueData(controller.signal, fetcher)).rejects.toMatchObject({ name: 'AbortError' })
+  })
+
+  it('does not swallow an abort while loading the food catalogue', async () => {
     const controller = new AbortController()
     const fetcher: JsonFetcher = async (path) => {
       if (path === 'data/venues.json') return venues
@@ -186,7 +244,10 @@ describe('data loaders', () => {
 
     await expect(loadVenueData(
       new AbortController().signal,
-      createFetcher({ 'data/venues.json': malformedVenues }),
+      createFetcher({
+        'data/venues.json': malformedVenues,
+        'data/food.json': foods,
+      }),
     )).rejects.toBeInstanceOf(VenueValidationError)
 
     await expect(loadTransitMapData(

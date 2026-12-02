@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
-import type { VenueLocationMap } from '@nusgo/shared/venue/types'
+import type { VenueMap } from '@nusgo/shared/venue/types'
 import { EMPTY_BUILDING_INDEX, type BuildingIndex } from '../../domain/venue/building-index'
 import { linkVenuesToBuildings } from '../../domain/venue/building-links'
 import type { TransitIndex } from '../../domain/transit'
@@ -29,7 +29,7 @@ function getVenueDetailReturnLabel(state: ExploreState): string {
 
 interface ExploreContentProps {
   state: ExploreState
-  venues: VenueLocationMap | null
+  venues: VenueMap | null
   buildings?: BuildingIndex | null
   transitIndex?: TransitIndex | null
   sheetDetent?: MobileSheetDetent
@@ -70,7 +70,8 @@ function getExplorePanelAnnouncement(
   if (state.mode === 'bus-routes') return null
   if (state.mode === 'venue-detail' && buildingName) return `Building details opened for ${buildingName}.`
   if (state.mode === 'venue-detail' && state.selectedVenue) {
-    return `Venue details opened for ${state.selectedVenue.code}.`
+    const venue = state.selectedVenue.venue
+    return `Venue details opened for ${venue.kind === 'food' ? venue.name : venue.roomName}.`
   }
   if (state.mode === 'venue-search') return 'Venue search opened.'
   if (state.mode === 'neutral') return 'Venue search opened.'
@@ -196,6 +197,7 @@ export function ExploreContent({
           <VenueDetails
             venue={state.selectedVenue}
             transitIndex={transitIndex}
+            buildings={buildingIndex}
             headingRef={detailHeadingRef}
             onNavigateToVenue={onNavigateToVenue}
             onFocusStop={onFocusStop}

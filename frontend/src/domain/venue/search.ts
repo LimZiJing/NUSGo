@@ -1,54 +1,51 @@
-import type { VenueLocation, VenueLocationMap } from '@nusgo/shared/venue/types'
+import type { Venue, VenueMap } from '@nusgo/shared/venue/types'
+import { getFoodTypeLabel } from './food'
+import { compareText, getMatchPriority, normalizeSearchText } from '../text-match'
 
 export interface VenueSearchResult {
   readonly code: string
-  readonly venue: VenueLocation
+  readonly venue: Venue
 }
 
-/** Every name a venue can be found by: its code and room name. */
-export function getVenueSearchFields(code: string, venue: VenueLocation): string[] {
-  return [code, venue.roomName]
+export interface VenueSearchPresentation {
+  readonly title: string
+  readonly detail: string
+}
+
+/** Shared titles and details for Find venue and Plan. */
+export function getVenueSearchPresentation(code: string, venue: Venue): VenueSearchPresentation {
+  if (venue.kind === 'food') {
+    return { title: venue.name, detail: getFoodTypeLabel(venue.foodType) }
+  }
+  return { title: code, detail: venue.roomName }
+}
+
+/** Every venue is searchable by its stable ID and its public Room or Food name. */
+export function getVenueSearchFields(code: string, venue: Venue): string[] {
+  return venue.kind === 'food' ? [code, venue.name] : [code, venue.roomName]
 }
 
 const MAX_RESULTS = 8
 
-function normalize(value: string): string {
-  return value.trim().toLocaleLowerCase()
-}
-
-function resultPriority(code: string, roomName: string, query: string): number {
-  const normalizedCode = normalize(code)
-  const normalizedRoomName = normalize(roomName)
-
-  if (normalizedCode === query) return 0
-  if (normalizedCode.startsWith(query)) return 1
-  if (normalizedRoomName.startsWith(query)) return 2
-  return 3
-}
-
 export function searchVenues(
-  venues: VenueLocationMap,
+  venues: VenueMap,
   query: string,
   limit = MAX_RESULTS,
 ): VenueSearchResult[] {
-  const normalizedQuery = normalize(query)
+  const normalizedQuery = normalizeSearchText(query)
   if (!normalizedQuery) return []
 
   return Object.entries(venues)
-    .filter(([code, venue]) => {
-      const normalizedCode = normalize(code)
-      const normalizedRoomName = normalize(venue.roomName)
-      return (
-        normalizedCode.includes(normalizedQuery) ||
-        normalizedRoomName.includes(normalizedQuery)
-      )
-    })
-    .sort(([codeA, venueA], [codeB, venueB]) => {
-      const priorityDifference =
-        resultPriority(codeA, venueA.roomName, normalizedQuery) -
-        resultPriority(codeB, venueB.roomName, normalizedQuery)
-      return priorityDifference || codeA.localeCompare(codeB)
+    .map(([code, venue]) => ({
+      code,
+      venue,
+      fields: getVenueSearchFields(code, venue),
+      priority: getMatchPriority(getVenueSearchFields(code, venue), normalizedQuery),
+    }))
+    .filter((result): result is typeof result & { priority: number } => result.priority !== null)
+    .sort((first, second) => {
+      return first.priority - second.priority || compareText(first.code, second.code)
     })
     .slice(0, limit)
-    .map(([code, venue]) => ({ code, venue }))
+    .map(({ code, venue }) => ({ code, venue }))
 }

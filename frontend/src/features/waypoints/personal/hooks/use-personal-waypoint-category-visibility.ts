@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { PersonalWaypointCategoryVisibilityStore } from '../../../../domain/waypoints/personal/personal-waypoint-category-visibility-store'
+import { mergeCategoryVisibility } from '../../../../domain/waypoints/personal/personal-waypoint-category-rename'
 
 function getReadStatus(kind: 'invalid' | 'unavailable'): string {
   return kind === 'invalid'
@@ -45,6 +46,57 @@ export function usePersonalWaypointCategoryVisibility(store: PersonalWaypointCat
       : 'Map category settings could not be saved. The change applies until this page is reloaded.')
   }, [draftHiddenCategories, store])
 
+  /**
+   * Whether a merged category would be shown on the map. Read-only on purpose: the merge itself is
+   * staged with the rest of the collection edit, so answering this must not write. It predicts from
+   * the stored preferences, which is what the write at Confirm starts from.
+   */
+  const predictCategoryMergeVisibility = useCallback((from: string, to: string): boolean | null => {
+    const latest = store.read()
+    if (latest.kind !== 'ready') {
+      setStatus(getReadStatus(latest.kind))
+      return null
+    }
+    return mergeCategoryVisibility(latest.hiddenCategories, from, to).visibleAfter
+  }, [store])
+
+  /**
+   * Folds a category rename into the stored preferences in one write, at the moment the collection
+   * edit is confirmed. Until then a rename is only staged, so writing here would hide or show a
+   * name the collection does not have yet, and would keep doing so if the person then cancelled.
+   *
+   * Renames are applied in order because a later one can touch a name an earlier one produced.
+   */
+  const applyCategoryRenames = useCallback((
+    renames: readonly { readonly from: string; readonly to: string }[],
+  ): boolean => {
+    if (renames.length === 0) return true
+    const latest = store.read()
+    if (latest.kind !== 'ready') {
+      setStatus(getReadStatus(latest.kind))
+      return false
+    }
+    let nextHidden = latest.hiddenCategories
+    for (const { from, to } of renames) {
+      nextHidden = mergeCategoryVisibility(nextHidden, from, to).hiddenCategories
+    }
+
+    setHiddenCategories(nextHidden)
+    setDraftHiddenCategories((current) => {
+      let next = current
+      for (const { from, to } of renames) next = mergeCategoryVisibility(next, from, to).hiddenCategories
+      return next
+    })
+    const result = store.write(nextHidden)
+    if (result.kind !== 'saved') {
+      setStatus('Map category settings could not be saved. The change applies until this page is reloaded.')
+      return false
+    }
+    setStatus(null)
+    return true
+  }, [store])
+
+
   const togglePicker = useCallback(() => setPickerOpen((open) => !open), [])
   const openPicker = useCallback(() => setPickerOpen(true), [])
 
@@ -57,6 +109,8 @@ export function usePersonalWaypointCategoryVisibility(store: PersonalWaypointCat
     cancelCategoryVisibilityChanges,
     saveCategoryVisibilityChanges,
     togglePicker,
+    predictCategoryMergeVisibility,
+    applyCategoryRenames,
     openPicker,
     status,
   }

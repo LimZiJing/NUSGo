@@ -107,7 +107,21 @@ export function PersonalWaypointPlacement({
     onContinue()
   }
 
-  return <section className="personal-waypoint-placement" aria-label="Adjust waypoint location">
+  // While the coordinate field is open on a phone, the panel moves to the top of the map stage.
+  //
+  // Measuring the keyboard does not work here. The page sets `interactive-widget=overlays-content`,
+  // so the software keyboard overlays the content without resizing either the layout or the visual
+  // viewport: `visualViewport` never fires `resize` and reports an unchanged height. An earlier
+  // attempt sized a lift from `visualViewport` and computed zero on a real phone, which left the
+  // input exactly under the keyboard. Anchoring to the top needs no measurement at all — the
+  // keyboard only ever covers the bottom — so the field and what is typed into it stay visible.
+  const raiseForKeyboard = editing && getIsMobileViewport()
+
+  return <section
+    className="personal-waypoint-placement"
+    aria-label="Adjust waypoint location"
+    data-raised={raiseForKeyboard ? 'true' : undefined}
+  >
     <header className="personal-waypoint-placement-header">
       <h2 ref={headingRef} tabIndex={-1}>Adjust waypoint location</h2>
       <p>Tap the map or use its centre to move the pin, then return to your form.</p>

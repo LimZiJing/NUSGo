@@ -28,6 +28,13 @@ const appHarness = vi.hoisted(() => {
     setCommunityWaypoints: vi.fn(),
     setVisibleCenterZoom: vi.fn(),
     focusPersonalWaypoint: vi.fn(),
+    captureCamera: vi.fn(() => ({
+      center: [103.7764, 1.2966] as const,
+      zoom: 17.25,
+      bearing: -32,
+      pitch: 45,
+    })),
+    restoreCamera: vi.fn(),
     focusCommunityWaypoint: vi.fn(),
     panToCoordinate: vi.fn(),
   }
@@ -206,6 +213,36 @@ function selectPersonalWaypointFromMap(waypointId: string): HTMLButtonElement {
   return trigger
 }
 
+/**
+ * The collection screen's commands live in its one overflow menu, so opening a command is two
+ * steps. Returns the command group so a caller can read its items with `within`.
+ */
+async function openWaypointListMenu(user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> {
+  const existing = screen.queryByRole('group', { name: 'Waypoint list commands' })
+  if (existing) return existing
+  await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
+  return screen.getByRole('group', { name: 'Waypoint list commands' })
+}
+
+/** Runs one collection command (`Edit list`/`Done`, or `Clear all`) from the overflow menu. */
+async function chooseWaypointListCommand(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+): Promise<void> {
+  const menu = await openWaypointListMenu(user)
+  await user.click(within(menu).getByRole('button', { name: label }))
+}
+
+/** Runs one record command (`Edit waypoint`/`Delete waypoint`) from the details overflow menu. */
+async function chooseWaypointAction(
+  user: ReturnType<typeof userEvent.setup>,
+  label: string,
+): Promise<void> {
+  await user.click(screen.getByRole('button', { name: 'Waypoint actions' }))
+  const menu = screen.getByRole('group', { name: 'Waypoint actions' })
+  await user.click(within(menu).getByRole('button', { name: label }))
+}
+
 beforeEach(() => {
   appHarness.communityWaypoints = []
   mockDesktopViewport()
@@ -257,6 +294,9 @@ afterEach(() => {
   appHarness.commands.setPersonalWaypoints.mockReset()
   appHarness.commands.setWaypointPlacement.mockReset()
   appHarness.commands.setCommunityWaypoints.mockReset()
+  appHarness.commands.focusPersonalWaypoint.mockReset()
+  appHarness.commands.captureCamera.mockClear()
+  appHarness.commands.restoreCamera.mockReset()
   appHarness.commands.focusCommunityWaypoint.mockReset()
 })
 
@@ -1136,7 +1176,7 @@ describe('More surface', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'More' }))
   })
 
-  it.each(['trigger', 'menu item'])('keeps the expanded mobile waypoint sheet open when Escape closes the options menu from its %s', async (focusTarget) => {
+  it('keeps the expanded mobile waypoint sheet open when Escape comes from the collection options trigger', async () => {
     mockMobileViewport()
     localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [{
       id: '00000000-0000-4000-8000-000000000021',
@@ -1155,28 +1195,72 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     const sheet = document.querySelector('.more-panel-surface')
     expect(sheet?.getAttribute('data-detent')).toBe('full')
-    const trigger = screen.getByRole('button', { name: 'Waypoint list options' })
-    await user.click(trigger)
-    if (focusTarget === 'menu item') screen.getByRole('button', { name: 'Edit list' }).focus()
+    // The collection has exactly one overflow trigger; its commands live inside it.
+    expect(document.querySelectorAll('.overflow-menu-trigger')).toHaveLength(1)
 
+    // An open menu owns Escape: the first press only closes the menu.
+    const menu = await openWaypointListMenu(user)
+    expect(within(menu).getByRole('button', { name: 'Clear all' })).toBeTruthy()
     await user.keyboard('{Escape}')
-
-    expect(screen.queryByRole('group', { name: 'Waypoint list actions' })).toBeNull()
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(document.activeElement).toBe(trigger)
+    expect(screen.queryByRole('group', { name: 'Waypoint list commands' })).toBeNull()
     expect(sheet?.getAttribute('data-page')).toBe('waypoints')
-    expect(sheet?.getAttribute('data-detent')).toBe('full')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Waypoint list options' }))
 
     await user.keyboard('{Escape}')
 
-    expect(sheet?.getAttribute('data-detent')).toBe('partial')
+    // Escape from the trigger itself steps back one More page; it never tears down the whole sheet.
+    expect(sheet?.getAttribute('data-open')).toBe('true')
+    expect(sheet?.getAttribute('data-page')).toBe('menu')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to previous view' }))
 
     await user.keyboard('{Escape}')
 
     expect(sheet?.getAttribute('data-open')).toBe('false')
   })
 
-  it.each(['trigger', 'menu item'])('closes only the waypoint options menu on Escape from its %s', async (focusTarget) => {
+  it('renames a category by keyboard and keeps the pending edit when Escape cancels the rename', async () => {
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [{
+      id: '00000000-0000-4000-8000-000000000021',
+      name: 'Quiet bench',
+      category: 'Rest spot',
+      coordinate: { longitude: 103.78, latitude: 1.29 },
+      markerColor: 'blue',
+      markerIcon: 'dot',
+      createdAt: '2026-10-26T00:00:00.000Z',
+      updatedAt: '2026-10-26T00:00:00.000Z',
+    }] }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await chooseWaypointListCommand(user, 'Edit list')
+
+    // Stage one rename, so losing the edit session would lose visible work.
+    await user.click(screen.getByRole('button', { name: 'Rename Rest spot category' }))
+    const firstInput = screen.getByRole('textbox', { name: 'Rename Rest spot category' })
+    await user.clear(firstInput)
+    await user.type(firstInput, 'Break spot{Enter}')
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+
+    // A rename owns Escape. The application also listens for Escape on `window` in the capture
+    // phase, so without the header's opt-out this keypress stepped the whole panel back to the More
+    // menu and silently discarded the staged rename.
+    await user.click(screen.getByRole('button', { name: 'Rename Break spot category' }))
+    // The field must hold focus synchronously. Escape is handled by the application on `window` in
+    // the capture phase, so a keypress made while `document.activeElement` is `body` reaches that
+    // handler instead of the header and closes the whole panel, discarding the pending edit.
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Rename Break spot category' }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('textbox', { name: 'Rename Break spot category' })).toBeNull()
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoints')
+    // The earlier staged rename survived, and nothing was written.
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+    expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints[0].category).toBe('Rest spot')
+  })
+
+  it('closes only the waypoints page on Escape from the collection options trigger', async () => {
     localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [{
       id: '00000000-0000-4000-8000-000000000021',
       name: 'Quiet bench',
@@ -1193,19 +1277,19 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     const trigger = screen.getByRole('button', { name: 'Waypoint list options' })
-    await user.click(trigger)
-    if (focusTarget === 'menu item') screen.getByRole('button', { name: 'Edit list' }).focus()
+    trigger.focus()
 
     await user.keyboard('{Escape}')
 
-    expect(screen.queryByRole('group', { name: 'Waypoint list actions' })).toBeNull()
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(document.activeElement).toBe(trigger)
-    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoints')
+    // Escape leaves the waypoints page for the More menu and keeps the panel open; the saved
+    // place is untouched and the list actions are gone with their page.
+    expect(screen.queryByRole('button', { name: 'Waypoint list options' })).toBeNull()
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('menu')
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('true')
+    expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints).toHaveLength(1)
   })
 
-  it('uses the shared Directions action from the list and details', async () => {
+  it('uses the shared Navigate action from the list and details', async () => {
     const waypoint = {
       id: '00000000-0000-4000-8000-000000000021',
       name: 'Quiet bench',
@@ -1223,10 +1307,12 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
-    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledWith(waypoint)
+    // Groups start collapsed; the row itself is now only a way into details.
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoint-details')
 
-    await user.click(screen.getByRole('button', { name: 'Directions to Quiet bench, Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Navigate' }))
     expect(appHarness.commands.navigateToEndpoint).toHaveBeenCalledWith(expect.objectContaining({
       kind: 'personal-waypoint',
       id: waypoint.id,
@@ -1242,7 +1328,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoint-details')
-    await user.click(screen.getByRole('button', { name: 'Directions' }))
+    await user.click(screen.getByRole('button', { name: 'Navigate' }))
     expect(appHarness.commands.navigateToEndpoint).toHaveBeenCalledTimes(2)
     expect(appHarness.commands.navigateToEndpoint).toHaveBeenLastCalledWith(expect.objectContaining({
       kind: 'personal-waypoint',
@@ -1255,7 +1341,7 @@ describe('More surface', () => {
     mapTrigger.remove()
   })
 
-  it.each(['desktop', 'mobile'])('focuses the already-active Plan and reopens waypoint details after Directions on %s', async (viewport) => {
+  it.each(['desktop', 'mobile'])('focuses the already-active Plan and reopens waypoint details after Navigate on %s', async (viewport) => {
     if (viewport === 'mobile') mockMobileViewport()
     const waypoint = {
       id: '00000000-0000-4000-8000-000000000021',
@@ -1285,8 +1371,8 @@ describe('More surface', () => {
       expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
       expect(panel?.getAttribute('data-open')).toBe('true')
       expect(screen.getByRole('heading', { name: selected.name })).toBeTruthy()
-      const directions = screen.getByRole('button', { name: 'Directions' })
-      directions.focus()
+      const navigate = screen.getByRole('button', { name: 'Navigate' })
+      navigate.focus()
       await user.keyboard('{Enter}')
 
       expect(appHarness.commands.navigateToEndpoint).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -1300,7 +1386,7 @@ describe('More surface', () => {
     }
   })
 
-  it.each(['desktop', 'mobile'])('moves focus into Plan when Directions closes More over an already-active Plan view on %s', async (viewport) => {
+  it.each(['desktop', 'mobile'])('moves focus into Plan when Navigate closes More over an already-active Plan view on %s', async (viewport) => {
     if (viewport === 'mobile') mockMobileViewport()
     else mockDesktopViewport()
     localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [{
@@ -1319,7 +1405,9 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Plan' }))
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Directions to Quiet bench, Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+    await user.click(screen.getByRole('button', { name: 'Navigate' }))
 
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('false')
     expect(document.activeElement?.closest('.plan-sheet')).toBeTruthy()
@@ -1348,10 +1436,9 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    await user.click(screen.getByRole('button', { name: 'Edit list' }))
-    const waypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
-    const handle = within(waypointsList).getByRole('button', { name: 'Reorder Quiet bench, Rest spot' })
+    await chooseWaypointListCommand(user, 'Edit list')
+    const waypointsList = screen.getByRole('list', { name: 'Saved places' })
+    const handle = within(waypointsList).getByRole('button', { name: 'Reorder Quiet bench' })
     handle.focus()
     await user.keyboard('{Space}')
     await user.keyboard('{ArrowDown}')
@@ -1359,13 +1446,14 @@ describe('More surface', () => {
 
     expect(waypointsList.getAttribute('data-editing')).toBe('true')
     expect(screen.getByText('Reordering Quiet bench canceled.')).toBeTruthy()
+    // Rows no longer repeat the category: the group heading above them already names it.
     expect(within(waypointsList).getAllByRole('listitem').map((row) => row.textContent?.trim()))
-      .toEqual(['Quiet benchRest spot', 'Library seatRest spot'])
+      .toEqual(['Quiet bench', 'Library seat'])
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints.map(({ id }: { id: string }) => id))
       .toEqual([firstWaypoint.id, secondWaypoint.id])
   })
 
-  it('opens category places, preserves visibility drafts, and shows category places on the map', async () => {
+  it('preserves category visibility drafts and expands groups in place', async () => {
     const quietBench = {
       id: '00000000-0000-4000-8000-000000000011',
       name: 'Quiet bench',
@@ -1395,35 +1483,65 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     const panel = document.querySelector('.more-panel-surface')
     expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
+    // The collection screen has exactly one overflow trigger, and it owns the list commands.
+    expect(document.querySelectorAll('.overflow-menu-trigger')).toHaveLength(1)
+
+    // Map visibility is a checkbox per category now: it is a membership question, and the ✕ the
+    // row used before already means "delete" elsewhere on this screen. Its state is only a draft
+    // while the picker is open, so nothing is written until Done.
+    const visibilityPicker = () => within(screen.getByRole('group', { name: 'Category places and map visibility' }))
+    const categoryRowNames = (): (string | null)[] => [...document.querySelectorAll(
+      '.personal-waypoint-category-options .personal-waypoint-category-name',
+    )].map((element) => element.textContent)
+    const categoryCheckbox = (category: string): HTMLInputElement => screen.getByRole(
+      'checkbox',
+      { name: `Show ${category} on the map` },
+    ) as HTMLInputElement
 
     await user.click(screen.getByRole('button', { name: /Categories/ }))
-    await user.click(screen.getByRole('checkbox', { name: 'Show Food & drink markers' }))
+    // Category rows are a checkbox plus a name; there is no category screen to open and no
+    // per-row action button.
+    expect(visibilityPicker().queryByRole('button', { name: /^Open / })).toBeNull()
+    expect(visibilityPicker().queryAllByRole('button')).toHaveLength(0)
+    expect(categoryCheckbox('Food & drink').checked).toBe(true)
+    const orderBefore = categoryRowNames()
+    await user.click(categoryCheckbox('Food & drink'))
+    expect(categoryCheckbox('Food & drink').checked).toBe(false)
+    // Ticking a box must not move its row: the list keeps one alphabetical order regardless of
+    // which categories are shown, so the thing just clicked stays where it was clicked.
+    expect(categoryRowNames()).toEqual(orderBefore)
     expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
 
+    // The list is one grouped collection: both categories are reachable, and expanding a group
+    // happens in place without changing page.
+    await user.click(screen.getByRole('button', { name: /Categories/ }))
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
-    expect(screen.getByRole('region', { name: 'Saved places in Rest spot' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+    expect(panel?.getAttribute('data-page')).toBe('waypoints')
     expect(screen.getByText('Quiet bench')).toBeTruthy()
-    expect(screen.queryByText('Campus cafe')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
-    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledWith(quietBench)
+    // Places are navigational now: the row opens that place's details, and the camera focus that
+    // used to live on a per-row "show on map" action is part of opening details (see #669).
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+    expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
+
+    await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
-    expect(screen.getByRole('region', { name: 'Saved places in Rest spot' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Back to categories' }))
-    expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked)
-      .toBe(false)
+    // The draft survived the round trip through details, and cancelling discards it.
+    await user.click(screen.getByRole('button', { name: /Categories/ }))
+    expect(categoryCheckbox('Food & drink').checked).toBe(false)
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
 
     await user.click(screen.getByRole('button', { name: /Categories/ }))
-    expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked)
-      .toBe(true)
+    // Cancel discarded the draft, so the checkbox is back to what is actually saved.
+    expect(categoryCheckbox('Food & drink').checked).toBe(true)
   })
 
-  it('opens category waypoint details, edits the record, and confirms deletion', async () => {
+  it('opens waypoint details, edits the record, and confirms deletion', async () => {
     const waypoint = {
       id: '00000000-0000-4000-8000-000000000001',
       name: 'Quiet bench',
@@ -1440,14 +1558,20 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: /Categories/ }))
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
-    const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
 
     const panel = document.querySelector('.more-panel-surface')
     expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
     expect(screen.getByText('Near the garden')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Edit waypoint' }))
+    // A details screen is allowed one overflow trigger, and Navigate is its only visible action.
+    expect(document.querySelectorAll('.overflow-menu-trigger')).toHaveLength(1)
+    const details = document.querySelector('.personal-waypoint-details') as HTMLElement
+    expect(within(details).getAllByRole('button')
+      .map((button) => button.textContent || button.getAttribute('aria-label')))
+      .toEqual(['Waypoint actions', 'Navigate'])
+
+    await chooseWaypointAction(user, 'Edit waypoint')
     expect(panel?.getAttribute('data-page')).toBe('editing-waypoint')
     await user.clear(screen.getByLabelText('Name'))
     await user.type(screen.getByLabelText('Name'), 'Shaded bench')
@@ -1463,18 +1587,17 @@ describe('More surface', () => {
     })
     expect(saved.updatedAt).not.toBe(waypoint.updatedAt)
 
-    await user.click(screen.getByRole('button', { name: 'Delete waypoint' }))
+    await chooseWaypointAction(user, 'Delete waypoint')
     expect(confirm).toHaveBeenCalledWith('Delete "Shaded bench"? This cannot be undone.')
     expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints)
       .toHaveLength(1)
 
     confirm.mockReturnValue(true)
-    await user.click(screen.getByRole('button', { name: 'Delete waypoint' }))
+    await chooseWaypointAction(user, 'Delete waypoint')
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints).toEqual([])
     confirm.mockRestore()
-    mapTrigger.remove()
   })
 
   it('shows the latest saved waypoint before allowing a conflicted edit to replace it', async () => {
@@ -1495,9 +1618,9 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     await user.click(screen.getByRole('button', { name: /Categories/ }))
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
-    const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
-    await user.click(screen.getByRole('button', { name: 'Edit waypoint' }))
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+    await chooseWaypointAction(user, 'Edit waypoint')
     await user.clear(screen.getByLabelText('Name'))
     await user.type(screen.getByLabelText('Name'), 'My unsaved edit')
 
@@ -1526,7 +1649,6 @@ describe('More surface', () => {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}').waypoints[0]
     expect(saved.name).toBe('My unsaved edit')
     expect(saved.note).toBe('Near the garden')
-    mapTrigger.remove()
   })
 
   it('restores the More page and sheet position after details opened from a map marker', async () => {
@@ -1558,7 +1680,160 @@ describe('More surface', () => {
 
     expect(panel?.dataset.page).toBe('settings')
     expect(panel?.dataset.detent).toBe('full')
+    // The camera snapshot taken before details focused the waypoint returns exactly.
+    expect(appHarness.commands.restoreCamera).toHaveBeenCalledOnce()
+    expect(appHarness.commands.restoreCamera).toHaveBeenCalledWith({
+      center: [103.7764, 1.2966],
+      zoom: 17.25,
+      bearing: -32,
+      pitch: 45,
+    })
     expect(document.activeElement).toBe(trigger)
+    trigger.remove()
+  })
+
+  it('returns focus to the list row that opened details once the collection is back', async () => {
+    const waypoint = {
+      id: '00000000-0000-4000-8000-000000000036',
+      name: 'Quiet bench',
+      category: 'Rest spot',
+      coordinate: { longitude: 103.78, latitude: 1.29 },
+      markerColor: 'blue',
+      markerIcon: 'dot',
+      createdAt: '2026-10-26T00:00:00.000Z',
+      updatedAt: '2026-10-26T00:00:00.000Z',
+    }
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [waypoint] }))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await user.click(screen.getByRole('button', { name: 'Expand Rest spot' }))
+
+    await user.click(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+    await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
+
+    // The row is rebuilt with the restored page, so its label re-finds it rather than focus
+    // landing on the list's first control.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open Quiet bench details' }))
+  })
+
+  it('captures the camera and focuses each opened place once through the application seam', async () => {    mockDesktopViewport()
+    const waypoint = {
+      id: '00000000-0000-4000-8000-000000000031',
+      name: 'Quiet bench',
+      category: 'Rest spot',
+      coordinate: { longitude: 103.78, latitude: 1.29 },
+      markerColor: 'blue',
+      markerIcon: 'dot',
+      createdAt: '2026-10-26T00:00:00.000Z',
+      updatedAt: '2026-10-26T00:00:00.000Z',
+    }
+    const otherWaypoint = {
+      ...waypoint,
+      id: '00000000-0000-4000-8000-000000000032',
+      name: 'Library seat',
+      coordinate: { longitude: 103.77, latitude: 1.3 },
+    }
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({
+      version: 1, waypoints: [waypoint, otherWaypoint],
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+
+    const firstTrigger = selectPersonalWaypointFromMap(waypoint.id)
+    expect(appHarness.commands.captureCamera).toHaveBeenCalledOnce()
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledOnce()
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenLastCalledWith(waypoint, undefined)
+
+    // Re-renders while the same place stays open, such as an unrelated state change, must not move
+    // the camera again.
+    await user.click(screen.getByRole('button', { name: 'Waypoint actions' }))
+    await user.keyboard('{Escape}')
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledOnce()
+
+    // Switching places focuses the newly selected one once and keeps the original snapshot.
+    const secondTrigger = selectPersonalWaypointFromMap(otherWaypoint.id)
+    expect(screen.getByRole('heading', { name: 'Library seat' })).toBeTruthy()
+    expect(appHarness.commands.captureCamera).toHaveBeenCalledOnce()
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledTimes(2)
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenLastCalledWith(otherWaypoint, undefined)
+
+    await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
+    expect(appHarness.commands.restoreCamera).toHaveBeenCalledOnce()
+    expect(appHarness.commands.restoreCamera).toHaveBeenCalledWith({
+      center: [103.7764, 1.2966],
+      zoom: 17.25,
+      bearing: -32,
+      pitch: 45,
+    })
+    firstTrigger.remove()
+    secondTrigger.remove()
+  })
+
+  it('follows the normal Plan workflow instead of restoring the camera when navigating from details', async () => {
+    mockDesktopViewport()
+    const waypoint = {
+      id: '00000000-0000-4000-8000-000000000033',
+      name: 'Quiet bench',
+      category: 'Rest spot',
+      coordinate: { longitude: 103.78, latitude: 1.29 },
+      markerColor: 'blue',
+      markerIcon: 'dot',
+      createdAt: '2026-10-26T00:00:00.000Z',
+      updatedAt: '2026-10-26T00:00:00.000Z',
+    }
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [waypoint] }))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    const trigger = selectPersonalWaypointFromMap(waypoint.id)
+
+    await user.click(screen.getByRole('button', { name: 'Navigate' }))
+
+    expect(appHarness.commands.navigateToEndpoint).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'personal-waypoint', id: waypoint.id,
+    }))
+    // Navigating is a new journey, so the previous view must not snap back under the new trip.
+    expect(appHarness.commands.restoreCamera).not.toHaveBeenCalled()
+    trigger.remove()
+  })
+
+  it('focuses waypoint details above their own 60% mobile sheet and closes back to the camera', async () => {
+    mockMobileViewport()
+    const waypoint = {
+      id: '00000000-0000-4000-8000-000000000034',
+      name: 'Quiet bench',
+      category: 'Rest spot',
+      coordinate: { longitude: 103.78, latitude: 1.29 },
+      markerColor: 'blue',
+      markerIcon: 'dot',
+      createdAt: '2026-10-26T00:00:00.000Z',
+      updatedAt: '2026-10-26T00:00:00.000Z',
+    }
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({ version: 1, waypoints: [waypoint] }))
+    const user = userEvent.setup()
+    render(<App />)
+    const trigger = selectPersonalWaypointFromMap(waypoint.id)
+
+    // Details cover 60% of the screen plus the shared overlay margin, so the marker stays above them.
+    const viewportHeight = window.visualViewport?.height ?? window.innerHeight
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledOnce()
+    expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledWith(waypoint, {
+      top: 0,
+      right: 0,
+      bottom: viewportHeight * 0.6 + 12,
+      left: 0,
+    })
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-detent')).toBe('partial')
+
+    // Closing restores the camera once, whether through the back control or a keyboard Escape.
+    await user.keyboard('{Escape}')
+    expect(appHarness.commands.restoreCamera).toHaveBeenCalledOnce()
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('false')
     trigger.remove()
   })
 
@@ -1585,7 +1860,7 @@ describe('More surface', () => {
 
     marker.remove()
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-    await user.click(screen.getByRole('button', { name: 'Delete waypoint' }))
+    await chooseWaypointAction(user, 'Delete waypoint')
 
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('settings')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to previous view' }))
@@ -1744,7 +2019,7 @@ describe('More surface', () => {
     expect(screen.queryByRole('region', { name: 'Adjust waypoint location' })).toBeNull()
   })
 
-  it('creates a Personal Waypoint only after Save waypoint', async () => {
+  it('creates a Personal Waypoint only after Save', async () => {
     const user = userEvent.setup()
     vi.stubGlobal('crypto', { randomUUID: () => '4a85589b-4941-4a85-8d47-7c46f5d47400' })
     render(<App />)
@@ -1757,6 +2032,7 @@ describe('More surface', () => {
 
     await user.type(screen.getByLabelText('Name'), '  Quiet bench  ')
     await user.type(screen.getByLabelText('Category'), ' Study spot ')
+    expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
     await user.type(screen.getByLabelText('Note (optional)'), ' Near the trees ')
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Save waypoint' }))
@@ -1790,13 +2066,11 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    await user.click(screen.getByRole('button', { name: 'Edit list' }))
-    const waypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
+    await chooseWaypointListCommand(user, 'Edit list')
+    const waypointsList = screen.getByRole('list', { name: 'Saved places' })
     expect(waypointsList.getAttribute('data-editing')).toBe('true')
 
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+    await chooseWaypointListCommand(user, 'Clear all')
     expect(confirm).toHaveBeenCalledWith(
       'Clear all personal waypoints, including places hidden by filters?',
     )
@@ -1807,18 +2081,178 @@ describe('More surface', () => {
     await user.type(screen.getByLabelText('Category'), 'Food')
     await user.click(screen.getByRole('button', { name: 'Save waypoint' }))
 
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    const createdWaypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
+    // Groups start collapsed, so a freshly created place's group must be expanded before its list
+    // is reachable. There is only one category here, so the expand-all toggle is correctly absent
+    // and the heading itself does the work.
+    await user.click(screen.getByRole('button', { name: 'Expand Food' }))
+    const createdWaypointsList = screen.getByRole('list', { name: 'Saved places' })
     expect(createdWaypointsList.getAttribute('data-editing')).toBe('false')
 
-    await user.click(screen.getByRole('button', { name: 'Edit list' }))
+    await chooseWaypointListCommand(user, 'Edit list')
     expect(createdWaypointsList.getAttribute('data-editing')).toBe('true')
-    await user.click(screen.getByRole('button', { name: 'Add waypoint' }))
+    // Add waypoint is replaced by the confirm/cancel pair while editing.
+    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByRole('list', { name: 'Saved Personal Waypoints' }).getAttribute('data-editing')).toBe('false')
+    expect(screen.getByRole('list', { name: 'Saved places' }).getAttribute('data-editing')).toBe('false')
+    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
 
     confirm.mockRestore()
     vi.unstubAllGlobals()
+  })
+
+  it('shows the saved list after Confirm instead of the pre-edit snapshot', async () => {
+    // The edit session writes straight to the store, while this screen renders from the workflow's
+    // own read result. Without a re-read after Confirm, the list falls back to what it read before
+    // editing began, so a removed place reappears and the map keeps its marker until the page is
+    // left and reopened. Confirmed in a browser; this is the same path.
+    mockDesktopViewport()
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({
+      version: 1,
+      waypoints: [
+        {
+          id: '00000000-0000-4000-8000-000000000001',
+          name: 'Quiet bench',
+          category: 'Rest spot',
+          coordinate: { longitude: 103.78, latitude: 1.29 },
+          markerColor: 'blue',
+          markerIcon: 'dot',
+          createdAt: '2026-10-26T00:00:00.000Z',
+          updatedAt: '2026-10-26T00:00:00.000Z',
+        },
+        {
+          id: '00000000-0000-4000-8000-000000000002',
+          name: 'Library seat',
+          category: 'Rest spot',
+          coordinate: { longitude: 103.79, latitude: 1.29 },
+          markerColor: 'blue',
+          markerIcon: 'dot',
+          createdAt: '2026-10-26T00:00:00.000Z',
+          updatedAt: '2026-10-26T00:00:00.000Z',
+        },
+      ],
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await chooseWaypointListCommand(user, 'Edit list')
+    // Edit mode expands every group, so the rows are reachable without opening anything.
+    await user.click(screen.getByRole('button', { name: 'Remove Library seat' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    // Storage lost the place, so the screen must have lost it too, without a reload. Groups are
+    // collapsed again now, so read the document rather than the (hidden) row list.
+    const stored = JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}')
+    expect(stored.waypoints.map(({ name }: { name: string }) => name)).toEqual(['Quiet bench'])
+    expect(document.body.textContent).not.toContain('Library seat')
+    // And the heading counts what is left, rather than the pre-edit total.
+    expect(screen.getByRole('button', { name: /^Expand Rest spot/ }).textContent).toContain('1 place')
+  })
+
+  it('keeps the collection page open when Escape dismisses a confirmation dialog', async () => {
+    // The app steps the More panel back one page on Escape, listening on the window at capture
+    // phase. A modal is opened on top of that page, so dismissing it used to navigate the page
+    // behind it at the same time: Escape closed the dialog and left the person somewhere else.
+    mockDesktopViewport()
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({
+      version: 1,
+      waypoints: [{
+        id: '00000000-0000-4000-8000-000000000001',
+        name: 'Quiet bench',
+        category: 'Rest spot',
+        coordinate: { longitude: 103.78, latitude: 1.29 },
+        markerColor: 'blue',
+        markerIcon: 'dot',
+        createdAt: '2026-10-26T00:00:00.000Z',
+        updatedAt: '2026-10-26T00:00:00.000Z',
+      }],
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await chooseWaypointListCommand(user, 'Edit list')
+    // Cancel asks first, because the edit is dirty; removing a place makes it dirty.
+    // jsdom implements `dialog.open` but not the modal methods, so give the ConfirmDialog the
+    // behaviour a browser provides for the duration of this test.
+    Object.defineProperty(window.HTMLDialogElement.prototype, 'showModal', {
+      configurable: true,
+      value(this: HTMLDialogElement) { this.open = true },
+    })
+    Object.defineProperty(window.HTMLDialogElement.prototype, 'close', {
+      configurable: true,
+      value(this: HTMLDialogElement) { this.open = false },
+    })
+    await user.click(screen.getByRole('button', { name: 'Remove Quiet bench' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    const sheet = document.querySelector('.more-panel-surface')
+    expect(sheet?.getAttribute('data-page')).toBe('waypoints')
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog.getAttribute('data-owns-escape')).toBe('true')
+
+    // Escape reaches the panel's window listener at capture phase before anything else. Without
+    // the dialog declaring that it owns the key, that listener steps the page back from
+    // `waypoints` to `menu` while the dialog is still on screen.
+    act(() => {
+      dialog.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }))
+    })
+    expect(sheet?.getAttribute('data-page')).toBe('waypoints')
+    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy()
+  })
+
+  it('stages a category rename until Confirm, then writes it', async () => {
+    // A rename used to write straight to the store while the screen still rendered the session's
+    // copy, so storage held the new name, the list showed the old one, and the next Confirm failed
+    // on the revision it had already moved. A rename is a list change like any other.
+    mockDesktopViewport()
+    localStorage.setItem('navus:personal-waypoints:v1', JSON.stringify({
+      version: 1,
+      waypoints: [{
+        id: '00000000-0000-4000-8000-000000000001',
+        name: 'Quiet bench',
+        category: 'Rest spot',
+        coordinate: { longitude: 103.78, latitude: 1.29 },
+        markerColor: 'blue',
+        markerIcon: 'dot',
+        createdAt: '2026-10-26T00:00:00.000Z',
+        updatedAt: '2026-10-26T00:00:00.000Z',
+      }],
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await chooseWaypointListCommand(user, 'Edit list')
+
+    await user.click(screen.getByRole('button', { name: 'Rename Rest spot category' }))
+    const field = screen.getByRole('textbox', { name: 'Rename Rest spot category' })
+    await user.clear(field)
+    await user.type(field, 'Break spot{Enter}')
+
+    // The pending list shows the new name, and nothing has been written yet.
+    expect(screen.getByRole('button', { name: /^Collapse Break spot/ })).toBeTruthy()
+    const storedBeforeConfirm = JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}')
+    expect(storedBeforeConfirm.waypoints.map(({ category }: { category: string }) => category))
+      .toEqual(['Rest spot'])
+
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+
+    // Confirm writes it, and the screen shows the written state rather than the pre-edit one.
+    const storedAfterConfirm = JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}')
+    expect(storedAfterConfirm.waypoints.map(({ category }: { category: string }) => category))
+      .toEqual(['Break spot'])
+    expect(screen.getByRole('button', { name: /^Expand Break spot/ })).toBeTruthy()
+    expect(screen.getByText('List changes saved.')).toBeTruthy()
+    // Still on the collection page: the Confirm was accepted, not refused as a conflict.
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoints')
   })
 
   it('keeps cancelled and invalid waypoint drafts out of storage', async () => {
@@ -1828,6 +2262,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     await user.click(screen.getByRole('button', { name: 'Add waypoint' }))
+    // Cancel leaves the unchanged draft without saving anything.
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
 
@@ -1835,7 +2270,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Save waypoint' }))
     expect(screen.getAllByText('Must not be empty.')).toHaveLength(2)
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     expect(localStorage.getItem('navus:personal-waypoints:v1')).toBeNull()
   })
 
@@ -1934,14 +2369,17 @@ describe('More surface', () => {
     expect(sheet?.getAttribute('data-page')).toBe('waypoints')
     expect(sheet?.getAttribute('data-detent')).toBe('full')
     expect(screen.queryByRole('button', { name: /More actions for Quiet bench/ })).toBeNull()
-    const waypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    await user.click(screen.getByRole('button', { name: 'Edit list' }))
+    expect(document.querySelectorAll('.overflow-menu-trigger')).toHaveLength(1)
+    // Edit mode expands every group, so query the list after entering it.
+    await chooseWaypointListCommand(user, 'Edit list')
+    const waypointsList = screen.getByRole('list', { name: 'Saved places' })
     expect(waypointsList.getAttribute('data-editing')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }).hasAttribute('disabled'))
+    expect(screen.getByRole('button', { name: 'Reorder Quiet bench' }).hasAttribute('disabled'))
       .toBe(true)
-    await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
-    await user.click(screen.getByRole('button', { name: 'Done' }))
+    // Finishing an edit is a visible pair, not a menu entry, and it replaces Add waypoint.
+    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     expect(sheet?.getAttribute('data-page')).toBe('menu')

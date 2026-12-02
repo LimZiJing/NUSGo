@@ -4,9 +4,11 @@ import { MobileSheetHandle } from './mobile-sheet-handle'
 import { MobileSheetMetricsContext } from './mobile-sheet-metrics'
 import type { MobileSheetDetent } from './mobile-sheet-detent'
 import {
+  DEFAULT_MOBILE_SHEET_PARTIAL_EXTENT,
   createMobileSheetSnapPoints,
   getMobileSheetDetent,
   getMobileSheetSnapPoint,
+  type MobileSheetPartialExtent,
   type MobileSheetSnapPoints,
 } from './mobile-sheet-snap-points'
 
@@ -20,6 +22,8 @@ interface MobileSheetProps {
   readonly detent: MobileSheetDetent
   readonly isDetentLocked?: boolean
   readonly onDetentChange: (detent: MobileSheetDetent) => void
+  /** Overrides how much of the screen the partial detent covers; omit for the shared 50%. */
+  readonly partialExtent?: MobileSheetPartialExtent
   readonly onButtonRef: (button: HTMLButtonElement | null) => void
   readonly onPanelRef: (panel: HTMLDivElement | null) => void
   readonly panelProps?: Omit<ComponentPropsWithoutRef<'section'>, 'className' | 'children' | 'ref'> & {
@@ -40,6 +44,7 @@ export function MobileSheet({
   detent,
   isDetentLocked = false,
   onDetentChange,
+  partialExtent = DEFAULT_MOBILE_SHEET_PARTIAL_EXTENT,
   onButtonRef,
   onPanelRef,
   panelProps,
@@ -66,9 +71,14 @@ export function MobileSheet({
   }, [onPanelRef])
   const metrics = useContext(MobileSheetMetricsContext)
   const snapPoints = useMemo<MobileSheetSnapPoints>(() => metrics
-    ? createMobileSheetSnapPoints(metrics.viewportHeight, metrics.tabBarInset, metrics.collapsedHeight)
+    ? createMobileSheetSnapPoints(
+      metrics.viewportHeight,
+      metrics.tabBarInset,
+      metrics.collapsedHeight,
+      partialExtent,
+    )
     : INITIAL_SNAP_POINTS,
-  [metrics])
+  [metrics, partialExtent])
   const fullSnapPoint = getMobileSheetSnapPoint('full', snapPoints)
   const drawerSnapPoints = isDetentLocked ? [fullSnapPoint] : snapPoints
   const drawerSnapPoint = isDetentLocked ? fullSnapPoint : getMobileSheetSnapPoint(detent, snapPoints)

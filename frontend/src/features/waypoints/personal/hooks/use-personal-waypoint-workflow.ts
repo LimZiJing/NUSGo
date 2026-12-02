@@ -8,6 +8,7 @@ import {
 import { createPersonalWaypoint, type PersonalWaypointDraft } from '../../../../domain/waypoints/personal/create-personal-waypoint'
 import type { PersonalWaypoint, PersonalWaypointValidationIssue } from '../../../../domain/waypoints/personal/personal-waypoint'
 import { updatePersonalWaypoint } from '../../../../domain/waypoints/personal/update-personal-waypoint'
+import { renamePersonalWaypointCategory } from '../../../../domain/waypoints/personal/personal-waypoint-category-rename'
 import type {
   PersonalWaypointStore,
   PersonalWaypointStoreMutationResult,
@@ -92,6 +93,9 @@ function getEditConflict(
 export function usePersonalWaypointWorkflow(store: PersonalWaypointStore) {
   const [readResult, setReadResult] = useState(() => store.read())
   const [draft, setDraft] = useState<PersonalWaypointDraft>(() => createEmptyPersonalWaypointDraft())
+  // The value the draft started from. `isDirty` compares against it so a form can ask whether there
+  // is anything worth confirming before it is thrown away.
+  const [draftBaseline, setDraftBaseline] = useState<PersonalWaypointDraft>(() => createEmptyPersonalWaypointDraft())
   const [statusUpdate, setStatusUpdate] = useState<PersonalWaypointWorkflowStatus | null>(null)
   const statusRevision = useRef(0)
   const [issues, setIssues] = useState<readonly PersonalWaypointValidationIssue[]>([])
@@ -175,6 +179,26 @@ export function usePersonalWaypointWorkflow(store: PersonalWaypointStore) {
     'Order saved.',
   ), [updateCollection])
 
+  /**
+   * Renames a category, merging into an existing one when the name is already taken. Returns the
+   * saved collection so the caller can report the outcome, or null when nothing was written.
+   */
+  const renameCategory = useCallback((from: string, to: string): readonly PersonalWaypoint[] | null => {
+    const current = store.read()
+    setReadResult(current)
+    const blockedMessage = getBlockedMutationMessage(current)
+    if (blockedMessage) {
+      setStatus(blockedMessage, 'problem')
+      return null
+    }
+    if (current.kind !== 'ready') return null
+
+    const next = renamePersonalWaypointCategory(current.waypoints, from, to, { now: () => new Date().toISOString() })
+    if (!next) return null
+    const outcome = store.replaceAll(next, current.revision)
+    return finishMutation(outcome, 'saved', `Renamed ${from} to ${to}.`) ? next : null
+  }, [finishMutation, setStatus, store])
+
   const clearAll = useCallback((): boolean => {
     const current = store.read()
     setReadResult(current)
@@ -191,7 +215,9 @@ export function usePersonalWaypointWorkflow(store: PersonalWaypointStore) {
 
   const startDraft = useCallback((coordinate: WaypointCoordinate) => {
     setEditing(null)
-    setDraft(createEmptyPersonalWaypointDraft(coordinate))
+    const emptyDraft = createEmptyPersonalWaypointDraft(coordinate)
+    setDraft(emptyDraft)
+    setDraftBaseline(emptyDraft)
     setIssues([])
     clearStatus()
   }, [clearStatus])
@@ -217,18 +243,31 @@ export function usePersonalWaypointWorkflow(store: PersonalWaypointStore) {
       baseRevision: current.revision,
       conflict: null,
     })
-    setDraft({
+    const savedDraft = {
       name: savedWaypoint.name,
       category: savedWaypoint.category,
       note: savedWaypoint.note ?? '',
       coordinate: savedWaypoint.coordinate,
       markerColor: savedWaypoint.markerColor,
       markerIcon: savedWaypoint.markerIcon,
-    })
+    }
+    setDraft(savedDraft)
+    setDraftBaseline(savedDraft)
     setIssues([])
     clearStatus()
     return true
   }, [clearStatus, setStatus, store])
+
+  const isDraftDirty = draft.name !== draftBaseline.name
+    || draft.category !== draftBaseline.category
+    || (draft.note ?? '') !== (draftBaseline.note ?? '')
+    || draft.markerColor !== draftBaseline.markerColor
+    || draft.markerIcon !== draftBaseline.markerIcon
+    || draft.coordinate.latitude !== draftBaseline.coordinate.latitude
+    || draft.coordinate.longitude !== draftBaseline.coordinate.longitude
+
+  /** Marks the current draft as the new starting point, e.g. after saving. */
+  const acceptDraft = useCallback(() => setDraftBaseline(draft), [draft])
 
   const cancelEdit = useCallback(() => {
     setEditing(null)
@@ -383,6 +422,9 @@ export function usePersonalWaypointWorkflow(store: PersonalWaypointStore) {
     updateDraft,
     save,
     removeWaypoint,
+    isDraftDirty,
+    acceptDraft,
+    renameCategory,
     moveWaypoint,
     clearAll,
     resetUnreadableData,

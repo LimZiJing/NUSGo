@@ -17,6 +17,9 @@
 @import './controls/segmented-control.css';
 @import './controls/select.css';
 @import '../disclosure-chevron.css';
+@import '../disclosure-header.css';
+@import '../overflow-menu.css';
+@import '../confirm-dialog.css';
 @import './controls/search-field.css';
 @import './controls/scroll-area.css';
 @import './controls/navigate-button.css';

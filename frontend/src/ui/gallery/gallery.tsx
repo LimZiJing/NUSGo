@@ -5,6 +5,7 @@ import { GALLERY_THEMES } from '../themes/catalog'
 import type { Theme } from '../theme'
 import { Button, IconButton, type ButtonVariant, type ControlSize, type IconButtonVariant } from '../button'
 import { Chip } from '../chip'
+import { DisclosureHeader } from '../disclosure-header'
 import { CloseIcon, CupSodaIcon, NavigationIcon, SearchIcon } from '../icons'
 import { MenuItem } from '../menu-item'
 import { Pill } from '../pill'
@@ -135,6 +136,29 @@ export function GalleryPanel({ theme }: { readonly theme: Theme }) {
             onClick={noop}
           />
         ), ICON_VARIANTS)}
+      />
+      <StateGrid
+        title="DisclosureHeader"
+        rows={[
+          {
+            label: 'collapsed, opens a view',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded={false} onToggle={noop} />
+            ),
+          },
+          {
+            label: 'expanded',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded onToggle={noop} />
+            ),
+          },
+          {
+            label: 'expand disabled by search',
+            render: () => (
+              <DisclosureHeader label="Work" detail="3 places" expanded expandDisabled onToggle={noop} />
+            ),
+          },
+        ]}
       />
       <StateGrid
         title="MenuItem"

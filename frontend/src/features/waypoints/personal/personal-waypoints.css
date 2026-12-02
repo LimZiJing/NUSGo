@@ -1,5 +1,5 @@
 .personal-waypoints-home,
-.personal-waypoint-form { display: grid; gap: 8px; text-align: left; }
+.personal-waypoint-form { display: grid; gap: var(--space-3); text-align: left; }
 
 .personal-waypoints-home > p,
 .personal-waypoint-form > p,
@@ -516,19 +516,35 @@
   transform: translateY(-50%);
   transition: color 120ms ease, font-size 120ms ease, top 120ms ease, transform 120ms ease;
 }
+/* The floated label keeps a real line box: at `line-height: 1` the `overflow: hidden` used for
+   ellipsis clipped descenders, so "Category" lost the tails of its g and y. */
 .personal-waypoint-astryx-field:focus-within > label,
 .personal-waypoint-astryx-field:has(.personal-waypoint-field-control:not(:placeholder-shown)) > label {
-  top: var(--space-2);
+  top: 6px;
   font-size: var(--font-size-xs);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.3;
   transform: none;
+}
+.personal-waypoint-field[data-invalid='true'] .personal-waypoint-astryx-field > label {
+  color: var(--text-error-strong);
+}
+
+/* The box is the Astryx wrapper, not the <input>, so focus and error are drawn from the wrapper.
+   Focus uses the app's standard ring, as the community form's fields do. */
+.personal-waypoint-astryx-field .personal-waypoint-field-control:focus-within {
+  border-color: var(--accent);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}
+.personal-waypoint-field[data-invalid='true'] .personal-waypoint-field-control {
+  border-color: var(--text-error-strong);
 }
 /* The note is taller, so its label rests lower when the field is empty. */
 .personal-waypoint-note-astryx-field > label { top: var(--space-5); }
 .personal-waypoint-note-astryx-field:focus-within > label,
 .personal-waypoint-note-astryx-field:has(.personal-waypoint-field-control:not(:placeholder-shown)) > label {
-  top: var(--space-2);
+  top: 6px;
 }
 
 /* Astryx applies `controlClassName` to the wrapper it composes around the control, so the shared
@@ -615,17 +631,18 @@
   z-index: 40;
 }
 
+/* The red border already marks the field, so the message is plain text under it, inset to line up
+   with the field's own text rather than boxed in a second tinted panel. */
 .personal-waypoint-field-error {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--status-error-strong);
-  background: var(--status-error-surface);
+  padding: 0 var(--space-4);
+  color: var(--text-error-strong);
   font-size: var(--font-size-xs);
-  line-height: 1.25;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .personal-waypoint-field-error-icon { flex: 0 0 auto; }
@@ -740,9 +757,12 @@
 .personal-waypoint-edit-conflict dt { font-size: var(--font-size-xs); font-weight: 600; }
 .personal-waypoint-edit-conflict dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .personal-waypoint-error { color: var(--text-error-strong); font-size: var(--font-size-sm); }
+/* The location box mirrors the community form's (`community-waypoint-submission-coordinate`):
+   small grey heading, muted axis names over small values, and the button on the trailing edge. */
 .personal-waypoint-location {
   display: grid;
   gap: var(--space-2);
+  min-width: 0;
   padding: var(--space-3);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-control);
@@ -755,54 +775,53 @@
 }
 .personal-waypoint-location-content {
   display: flex;
-  flex-wrap: wrap;
   min-width: 0;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 .personal-waypoint-location-coordinate {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  flex: 1 1 180px;
+  gap: var(--space-2);
+  flex: 1 1 auto;
   min-width: 0;
-  gap: var(--space-3);
   margin: 0;
 }
-.personal-waypoint-location-coordinate > div {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-}
+.personal-waypoint-location-coordinate > div { min-width: 0; }
 .personal-waypoint-location-coordinate dt {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: var(--font-size-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  text-transform: uppercase;
 }
 .personal-waypoint-location-coordinate dd {
-  min-width: 0;
   overflow: hidden;
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.personal-waypoint-location .button { flex: 0 0 auto; margin-left: auto; }
-.personal-waypoint-save-note { color: var(--text-muted); font-size: var(--font-size-xs); }
+.personal-waypoint-location-content > .personal-waypoint-adjust-location-action { flex: 0 0 auto; margin-left: auto; }
+.personal-waypoint-save-note { margin: 0; color: var(--text-muted); font-size: var(--font-size-xs); }
 .personal-waypoint-appearance {
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-control);
   background: var(--surface-raised);
   text-align: left;
+}
+.personal-waypoint-appearance-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+}
+.personal-waypoint-appearance-summary {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.3;
 }
 
 .personal-waypoint-appearance-trigger,
@@ -814,6 +833,7 @@
 }
 
 .personal-waypoint-appearance-trigger {
+  justify-content: flex-start;
   width: 100%;
   min-height: var(--control-height-lg);
   padding: 0;
@@ -845,7 +865,8 @@
 .personal-waypoint-appearance-options {
   display: grid;
   gap: var(--space-3);
-  padding-top: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3) 0 var(--space-1);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -856,6 +877,8 @@
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
+  /* Centred in the same 36px lane as the location badge above it. */
+  margin: 0 4px;
   place-items: center;
   border: 2px solid var(--surface-card);
   border-radius: 50% 50% 50% 4px;
@@ -1019,16 +1042,19 @@
    losing to a stretched height, which is what made these ovals (18 x 21.8). The tap target stays the
    full cell; only the painted circle is smaller. */
 .personal-waypoint-form .personal-waypoint-astryx-radio-list .personal-waypoint-color-swatch {
+  display: grid;
   flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
   border-radius: 50%;
 }
 
+/* Selected: a gap in the panel colour, then a ring in the text colour, so it reads on every swatch. */
 .personal-waypoint-color-option:has(input:checked) .personal-waypoint-color-swatch {
-  outline: 2px solid var(--surface-card);
-  box-shadow: var(--ring-waypoint-color-selected);
+  box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--text-primary);
 }
+.personal-waypoint-color-check { width: 16px; height: 16px; }
 
 .personal-waypoint-color-option:has(input:focus-visible) .personal-waypoint-color-swatch {
   outline: var(--focus-outline);
@@ -1268,6 +1294,15 @@
 }
 
 .personal-waypoint-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
+/* The form's action row matches the community form's: a divider above, buttons at their natural width
+   on desktop, and an even split across the row on phones. */
+.personal-waypoint-form > .personal-waypoint-actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+@media (max-width: 768px) {
+  .personal-waypoint-form > .personal-waypoint-actions > .personal-waypoint-form-action { flex: 1 1 140px; }
+}
 
 .personal-waypoint-placement {
   position: absolute;

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import { Form } from '@base-ui/react/form'
+import { Button as AstryxButton } from '@astryxdesign/core/Button'
 import { TextArea } from '@astryxdesign/core/TextArea'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import type { PersonalWaypointDraft } from '../../../domain/waypoints/personal/create-personal-waypoint'
@@ -13,7 +14,7 @@ import {
   type PersonalWaypointValidationIssue,
 } from '../../../domain/waypoints/personal/personal-waypoint'
 import { Button } from '../../../ui/button'
-import { AlertCircleIcon, ChevronDownIcon } from '../../../ui/icons'
+import { AlertCircleIcon, ChevronDownIcon, LocateIcon } from '../../../ui/icons'
 import { PersonalWaypointAppearanceFields } from './components/personal-waypoint-appearance-fields'
 import { PersonalWaypointSummary } from './components/personal-waypoint-summary'
 
@@ -351,6 +352,7 @@ export function PersonalWaypointForm({
       role="group"
       aria-labelledby="personal-waypoint-location-label"
     >
+      {/* Same shape as the community form's location box, so the two forms read as one family. */}
       <strong id="personal-waypoint-location-label">Location</strong>
       <div className="personal-waypoint-location-content">
         <dl className="personal-waypoint-location-coordinate">
@@ -363,7 +365,12 @@ export function PersonalWaypointForm({
             <dd>{draft.coordinate.longitude.toFixed(6)}°</dd>
           </div>
         </dl>
-        <Button label="Adjust on map" onClick={onAdjustLocation} />
+        <AstryxButton
+          className="personal-waypoint-adjust-location-action"
+          label="Adjust on map"
+          icon={<LocateIcon size={15} />}
+          onClick={onAdjustLocation}
+        />
       </div>
     </div>
     <PersonalWaypointAppearanceFields draft={draft} onChange={onChange} />
@@ -382,11 +389,12 @@ export function PersonalWaypointForm({
     <p className="personal-waypoint-save-note">Saved in this browser.</p>
     {status && status !== validationSummary && <p className="personal-waypoint-error">{status}</p>}
     <div className="personal-waypoint-actions">
-      <Button label="Cancel" onClick={onCancel} />
-      <Button
+      <AstryxButton className="personal-waypoint-form-action" label="Cancel" variant="ghost" onClick={onCancel} />
+      <AstryxButton
+        className="personal-waypoint-form-action"
         type="submit"
         variant="primary"
-        disabled={submitDisabled}
+        isDisabled={submitDisabled}
         label={effectiveSubmitLabel}
       />
     </div>

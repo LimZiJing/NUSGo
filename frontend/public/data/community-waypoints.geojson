@@ -17,6 +17,99 @@
         "building": "PGP MPSH / Minimart",
         "floor": -1
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7717981,
+          1.2993791
+        ]
+      },
+      "properties": {
+        "id": "cw-f76581f1-a0c1-4538-8e85-9bc40646a28e",
+        "category": "printing",
+        "updatedAt": "2026-11-29",
+        "building": "E3",
+        "floor": 6,
+        "services": [
+          "print",
+          "photocopy"
+        ],
+        "colour": true,
+        "grayscalePriceCentsPerPage": 5,
+        "colourPriceCentsPerPage": 50
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.77170061731056,
+          1.298937124889676
+        ]
+      },
+      "properties": {
+        "id": "cw-a5cabba6-cd44-4b5b-8ffe-22a976b02db2",
+        "category": "water_cooler",
+        "updatedAt": "2026-11-29",
+        "building": "E4",
+        "floor": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7737746,
+          1.3043972
+        ]
+      },
+      "properties": {
+        "id": "cw-395a7593-95cb-4ab7-baba-0374084ec673",
+        "category": "water_cooler",
+        "updatedAt": "2026-11-29",
+        "building": "Town Plaza",
+        "floor": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7749843,
+          1.2986209
+        ]
+      },
+      "properties": {
+        "id": "cw-63a580c1-3de7-4f96-a4c9-527d31cea0b1",
+        "category": "toilet",
+        "updatedAt": "2026-11-29",
+        "building": "Yusof Ishak House",
+        "floor": 4,
+        "bidet": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          103.7750961,
+          1.2987238
+        ]
+      },
+      "properties": {
+        "id": "cw-2ebffadb-383e-4442-8fb2-181bf3ca2e7f",
+        "category": "water_cooler",
+        "updatedAt": "2026-11-29",
+        "building": "Yusof Ishak House",
+        "floor": 4
+      }
     }
   ]
 }

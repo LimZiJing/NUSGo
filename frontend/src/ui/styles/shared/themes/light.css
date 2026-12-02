@@ -1,4 +1,6 @@
 :root[data-theme='light'] {
+  /* Tells Astryx controls (which use light-dark()) and native controls which palette to draw. */
+  color-scheme: light;
   --map-basemap-tone: light;
   --surface: #f1f5f9;
   --surface-raised: #fff;

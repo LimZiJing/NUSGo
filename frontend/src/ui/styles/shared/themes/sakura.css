@@ -1,4 +1,6 @@
 :root[data-theme='sakura'] {
+  /* Tells Astryx controls (which use light-dark()) and native controls which palette to draw. */
+  color-scheme: light;
   --surface: #f4e7eb;
   --surface-raised: #e9d4db;
   --surface-muted: #dfc3cc;

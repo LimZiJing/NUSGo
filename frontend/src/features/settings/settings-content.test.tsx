@@ -79,6 +79,20 @@ describe('Settings navigation', () => {
     await user.click(screen.getByRole('button', { name: 'About' }))
     expect(screen.getByRole('region', { name: 'About' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'NUSGo on GitHub' }).getAttribute('href'))
+      .toBe('https://github.com/LimZiJing/NUSGo')
+  })
+
+  it('finds About by its repository and source-code terms', async () => {
+    const user = userEvent.setup()
+    render(<SettingsHarness />)
+
+    const search = screen.getByRole('combobox', { name: 'Search settings' })
+    for (const query of ['github', 'repo', 'source code']) {
+      await user.clear(search)
+      await user.type(search, query)
+      expect(screen.getByRole('option', { name: /About/ })).toBeTruthy()
+    }
   })
 
   it('opens the notifications section from the category list and from search', async () => {

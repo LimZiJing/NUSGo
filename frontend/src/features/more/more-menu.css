@@ -19,6 +19,7 @@
   font: inherit;
   cursor: pointer;
   text-align: left;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .more-menu-row-icon {
@@ -74,7 +75,12 @@
 
 @media (hover: hover) {
   /* Keep the established More row fill above Button's shared hover rule. */
-  .button.more-menu-row[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.more-menu-row:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: var(--surface-raised);
+  }
+
+  /* The native PWA install row keeps the neutral hover surface. */
+  .more-menu-row:not(.button):not(:disabled):not([aria-expanded='true']):hover {
+    background-color: var(--surface-control-hover);
   }
 }

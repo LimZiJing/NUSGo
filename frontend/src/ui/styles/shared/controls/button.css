@@ -13,6 +13,7 @@
   background: var(--surface-control);
   font: 500 var(--font-size-control)/1.2 var(--sans);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .button[data-content-layout='label'],
@@ -148,6 +149,7 @@
   font: 500 var(--font-size-control)/1.2 var(--sans);
   text-align: left;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .menu-item svg {

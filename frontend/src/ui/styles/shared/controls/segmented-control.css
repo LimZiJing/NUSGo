@@ -24,6 +24,7 @@
   background: transparent;
   font: 600 var(--font-size-md)/1.2 var(--sans);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .segmented-control-option[aria-pressed='true'] {

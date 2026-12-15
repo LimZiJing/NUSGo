@@ -166,6 +166,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .community-waypoint-switch::before,

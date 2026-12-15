@@ -112,7 +112,6 @@ export function Button({
       data-variant={variant}
       data-size={size}
       data-content-layout={children == null ? 'label' : 'custom'}
-      data-hover-treatment="custom"
       disabled={disabled}
       aria-pressed={pressed}
       aria-label={ariaLabel}
@@ -160,7 +159,6 @@ export function IconButton({
       type="button"
       data-variant={variant}
       data-size={size}
-      data-hover-treatment="custom"
       disabled={disabled}
       aria-pressed={pressed}
       aria-label={label}

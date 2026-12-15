@@ -1004,9 +1004,9 @@
 
 @media (hover: hover) {
   /* Keep result and journey surfaces' established hover fills above Button's shared rule. */
-  .button.plan-search-result[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
-  .button.journey-option-summary[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
-  .button.journey-option-collapse[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.plan-search-result:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+  .button.journey-option-summary:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+  .button.journey-option-collapse:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: var(--surface-muted);
   }
 }

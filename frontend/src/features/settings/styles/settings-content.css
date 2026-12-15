@@ -23,7 +23,6 @@
   gap: var(--space-3);
   min-width: 0;
   align-content: start;
-  text-align: start;
 }
 
 .settings-navigation {
@@ -396,7 +395,6 @@
 .settings-about {
   display: grid;
   gap: var(--space-6);
-  text-align: start;
 }
 
 .settings-about-group {

@@ -179,7 +179,7 @@
 
   @media (hover: hover) {
     /* Preserve the native toggle's transparent hover while Button supplies shared states. */
-    .button.stop-card-toggle[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+    .button.stop-card-toggle:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
       background: transparent;
     }
   }

@@ -172,6 +172,13 @@
   box-shadow: var(--glass-edge), var(--shadow-md);
   font: var(--font-size-md)/1.2 var(--sans);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .map-overlay-button:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+    background: var(--surface-control-hover);
+  }
 }
 
 .map-overlay-button svg {

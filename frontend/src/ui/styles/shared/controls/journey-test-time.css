@@ -54,6 +54,18 @@
   padding: 8px 12px;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.journey-test-time-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring-soft);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .journey-test-time-toggle:not(:disabled):not([aria-expanded='true']):hover {
+    background-color: var(--surface-control-hover);
+  }
 }
 
 .journey-test-time-panel {

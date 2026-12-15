@@ -70,7 +70,7 @@
 .button.saved-list-row-select:hover strong { color: var(--accent); }
 
 @media (hover: hover) {
-  .button.saved-list-row-select[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.saved-list-row-select:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: transparent;
   }
 }

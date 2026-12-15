@@ -30,13 +30,21 @@
 .gallery h1,
 .gallery-page h1 {
   margin: 0 0 var(--space-3);
+  color: var(--text-heading);
+  font-family: var(--heading);
   font-size: var(--font-size-3xl);
+  font-weight: 500;
   letter-spacing: 0;
 }
 
 .gallery h2 {
   margin: var(--space-4) 0 var(--space-2);
+  color: var(--text-heading);
+  font-family: var(--heading);
   font-size: var(--font-size-xl);
+  font-weight: 500;
+  line-height: 118%;
+  letter-spacing: -0.24px;
 }
 
 .gallery-row {

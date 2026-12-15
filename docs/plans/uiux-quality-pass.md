@@ -9,7 +9,7 @@ Ground rules for every item:
 - One coherent change per commit (Conventional Commits, body explains intent and verification). No WIP, fixup, or checkpoint commits.
 - Each item that touches UI or the map gets targeted browser evidence (390 × 844 and 1280 × 800), keyboard checks for overlays/menus/sheets, and a reduced-motion check where motion changes.
 - Final gates for each slice: `npm test`, `npm run lint`, `npm run build`, `git diff --check` (the shared checkout currently has empty linked `node_modules`, so gates run once dependencies are installed).
-- Items marked **Decision** change agreed behaviour, top-level UI, themes, or storage/URL surface and need maintainer sign-off before implementation.
+- Items marked **Decision** change agreed behaviour, top-level UI, themes, or storage/URL surface and need maintainer sign-off before implementation; outcomes are recorded in the Decisions table.
 
 ## Preserve (do not regress)
 
@@ -19,35 +19,45 @@ Ground rules for every item:
 
 ---
 
-## Decisions needed before implementation
+## Decisions
 
-| ID | Decision | Recommendation |
+Recorded 2026-12-15 (triage).
+
+| ID | Question | Status / outcome |
 | --- | --- | --- |
-| DEC-1 | UI library foundation: remove Astryx and keep NUSGo primitives + Base UI, or go all-in on Astryx | Remove Astryx (`@astryxdesign/core`, `@astryxdesign/cli`, `@stylexjs/stylex`). Its own inventory defers every component that is not a button; 0.7.16 lacks controlled `BottomSheet` detents (upstream issue #5087, recorded in `docs/research/astryx-bottom-sheet-detent-options.md`, untracked in the shared checkout); the pilot cost +102.61 kB gzip and the Settings slice +64.69 kB gzip (`docs/qa/settings-bundle-impact.md`). |
-| DEC-2 | Theme set: keep Light / Dark / NUS only, or keep Matcha / Sakura, and the fate of Rainroom | Keep Light, Dark, NUS as product themes; park Rainroom (417 lines, animated SVG rain layers, its own z-index rules) outside the picker or delete it. |
-| DEC-3 | URL and history state (`?view=`, `?stop=`, `?venue=`, `popstate`) | Approve a minimal URL state for view and selected stop/venue/route. Do not put personal waypoint data or coordinates in URLs. |
-| DEC-4 | Live buses default | Make the live-bus layer on by default after its pipeline is reworked; it is the app's best motion and currently hidden behind a toggle. |
-| DEC-5 | Tooling additions (CI bundle budget, committed visual smoke, formatter) | Approve bundle-size budget and visual smoke in CI; approve Prettier or at least `.editorconfig` + style autofix. |
+| DEC-1 | UI library foundation | **Resolved: keep NUSGo's own controls + Base UI; remove Astryx** (`@astryxdesign/core`, `@astryxdesign/cli`, `@stylexjs/stylex`). See A1/A2/A3. |
+| DEC-2 | Theme set: keep Light / Dark / NUS only, or keep Matcha / Sakura, and the fate of Rainroom | **Open.** Explanation supplied; awaiting decision. The count itself is cheap if themes are pure token swaps; the real costs are per-theme maintenance, tests, screenshots, doc drift, and Rainroom being a separate skin (417 CSS lines, animations, z-index overrides), not a palette. |
+| DEC-3 | URL and history state (`?view=`, `?stop=`, `?venue=`, `popstate`) | **Open.** Explanation supplied; awaiting decision. Scope stays view + selected stop/venue/route; never personal waypoint data or coordinates. |
+| DEC-4 | 3D live-bus marker layer default | **Resolved: no.** The opt-in 3D live-bus layer stays off by default. Live bus arrival timings are a separate, always-on feature and are not part of this decision. |
+| DEC-5 | Tooling additions (CI bundle budget, committed visual smoke, formatter) | **Resolved: no for now.** Items F1, F2 and E2 are deferred, not rejected permanently. Manual verification remains the guardrail until revisited. |
 
 ---
 
 ## A. Design system and libraries
 
-### A1. One UI foundation (DEC-1) — P0
-- **Problem:** three visible control systems coexist: NUSGo primitives, Astryx, and Base UI, with 18 `--color-*`/`--radius-*` bridge variables in `features/settings/styles/settings-content.css`. The same control has two implementations: Astryx `SegmentedControl` in Settings → Appearance, NUSGo `SegmentedControl` in Explore and Stops.
-- **Evidence:** `frontend/src/ui/styles/shared/index.css` imports the full `astryx.css`; Astryx used in 8 source files; `frontend/package.json` pins `@astryxdesign/core` 0.7.16; `docs/ui/astryx-inventory.md`; `docs/qa/settings-bundle-impact.md` (+169.59 kB gzip cumulative before-pilot → Settings).
-- **Action:** per DEC-1, either remove Astryx (revert 8 files to NUSGo primitives, remove the `astryx.css` import and bridges) or adopt it as the only foundation. Do not leave the half-migration in place.
-- **Done when:** one implementation per control type exists; no token-bridge blocks remain; the bundle delta is measured and recorded in the commit/PR.
+### A1. Remove Astryx; keep NUSGo controls + Base UI (DEC-1 resolved) — P0
+- **Problem:** three visible control systems coexist: NUSGo primitives, Astryx, and Base UI, with 18 `--color-*`/`--radius-*` bridge variables in `features/settings/styles/settings-content.css`. The same control has two implementations: Astryx `SegmentedControl` in Settings → Appearance, NUSGo `SegmentedControl` in Explore and Stops. `ui/styles/shared/index.css` imports the full `astryx.css` (+44.7 kB gzip CSS and +124.9 kB gzip JS cumulative before-pilot → Settings; `docs/qa/settings-bundle-impact.md`).
+- **Scope (current Astryx consumers to migrate to NUSGo primitives / Base UI):**
+  - `features/settings/components/appearance-section.tsx` — Astryx `SegmentedControl` → existing NUSGo `SegmentedControl`.
+  - `features/settings/settings-content.tsx` — Astryx `Button`, `TextInput` → NUSGo `Button`, `SearchField`/native input.
+  - `features/waypoints/community/submission/form.tsx`, `fields.tsx`, `floor-picker.tsx` — Astryx `TextInput`, `TextArea`, `NumberInput`, `RadioList`, `Collapsible`, `ToggleButton`, `Button`, `IconButton`, `Icon` → NUSGo controls + Base UI fields (see A3). This is the largest slice (748-line `fields.tsx`).
+  - `features/waypoints/personal/personal-waypoint-placement.tsx` — Astryx `Button`, `TextInput` → NUSGo `Button` and field input.
+  - `ui/map-overlay-icon-button.tsx` — Astryx-backed adapter → NUSGo `IconButton` with the existing 44px map-overlay styling and state/label props preserved.
+  - `ui/styles/shared/index.css` — remove `@import '@astryxdesign/core/astryx.css'`.
+  - Remove `@astryxdesign/core`, `@astryxdesign/cli` and `@stylexjs/stylex` from `frontend/package.json`; update the lockfile.
+  - Docs/guidance: remove the Astryx block and scope note from `AGENTS.md`; mark `docs/ui/astryx-inventory.md` superseded (or delete it); update the Astryx references in `docs/ui/controls.md` (migration checklist / MapOverlayIconButton wording). Keep `docs/qa/settings-bundle-impact.md` as a historical record.
+- **Action:** execute the slice in the order above, smallest first; re-run the theme-token and control tests; verify focus rings, touch highlights, 36/44px targets and the six-theme palettes for every migrated control.
+- **Done when:** no source file imports `@astryxdesign/*`; `astryx.css` is no longer loaded; the dependencies and docs are updated; the bundle delta is measured and recorded in the commit/PR.
 
 ### A2. Remove dead and oversized dependencies — P1
-- **Problem:** `@stylexjs/stylex` is declared in `frontend/package.json` and imported nowhere in `frontend/src`. `@dnd-kit/react` + `@dnd-kit/helpers` (two packages) exist only to reorder personal waypoints.
-- **Action:** decide why `@stylexjs/stylex` is declared (document as an Astryx runtime requirement or remove it). Replace drag reorder with Move up / Move down menu items, which are lighter and better for keyboard use, then remove `@dnd-kit`.
+- **Problem:** `@stylexjs/stylex` is declared in `frontend/package.json` and imported nowhere in `frontend/src` (removed with Astryx under A1). `@dnd-kit/react` + `@dnd-kit/helpers` (two packages) exist only to reorder personal waypoints.
+- **Action:** remove `@stylexjs/stylex` with Astryx. Replace drag reorder with Move up / Move down menu items, which are lighter and better for keyboard use, then remove `@dnd-kit`.
 - **Done when:** no direct dependency is unused; reorder works with keyboard and pointer without `@dnd-kit`.
 
-### A3. One form stack — P1
+### A3. Unify both waypoint forms on Base UI — P1
 - **Problem:** Personal Waypoint form uses Base UI (`Autocomplete`, `Field`, `Form`, `Radio`); Community Waypoint submission uses Astryx (`TextInput`, `TextArea`, `NumberInput`, `RadioList`, `Collapsible`, `ToggleButton`, `Button`). Recent commits (`6b4e1e21`, `c29e01b3`) fixed focus-ring/touch-highlight bugs that only existed in the Astryx path.
-- **Action:** choose one stack (Base UI is already installed) and rebuild the other form on it; delete the duplicate label/error/focus/touch CSS.
-- **Done when:** both waypoint forms share one field/error/focus implementation and test helper.
+- **Action:** rebuild the Community submission fields on Base UI + NUSGo primitives (the same stack as the Personal form) as part of A1; delete the duplicate label/error/focus/touch CSS and the `.settings-content` token bridges.
+- **Done when:** both waypoint forms share one field/error/focus implementation and test helper; no Astryx field remains.
 
 ### A4. Remove scaffold debris and the global button override — P0 quick win
 - **Problem:** `ui/styles/shared/base.css` still styles `#root { text-align: center; border-inline: 1px solid … }` and `h1`/`h2` display rules from the Vite starter (the 56px `h1` is used only by the dev gallery). A global `button:not(:disabled):not([aria-pressed='true'])…:hover` rule forces every custom control to opt out via `data-hover-treatment='custom'`, and is protected by a custom CSS linter (`frontend/scripts/lint-css.mjs`, `css-bare-button.test.mjs`) with an allowlist.
@@ -142,10 +152,10 @@ Ground rules for every item:
 - **Action:** tied to DEC-2 — remove Rainroom or keep it static and gated out of the default picker.
 - **Done when:** no infinite decorative animation runs in any shipped theme unless it carries status meaning (pulse dots, spinner).
 
-### C3. Make live data feel alive — P2
-- **Problem:** arrival numbers tick in place with no change cue; live buses (the one genuinely animated feature) are off by default (`liveBusesEnabled` initial state `false` in `app.tsx`). Motion-suppression machinery in `mobile-sheet.tsx:48-116` exists to stop disclosure transitions firing during sheet snaps.
-- **Action:** add the arrival-change tick (C1 item 4); revisit the live-bus default (DEC-4) after D5; once sheet motion is owned by the spec, retest whether the double-rAF/`getAnimations()` suppression is still needed.
-- **Done when:** arriving-again data changes visibly without layout shift; the sheet snap has one motion path with no suppression hack if possible.
+### C3. Make live arrival timings feel alive — P2
+- **Problem:** arrival numbers tick in place with no change cue (live bus arrival timings are always on and are not affected by DEC-4). The opt-in 3D live-bus marker layer stays off by default per DEC-4. Motion-suppression machinery in `mobile-sheet.tsx:48-116` exists to stop disclosure transitions firing during sheet snaps.
+- **Action:** add the arrival-change tick (C1 item 4) to the always-on Stops arrival rows; leave the 3D bus layer opt-in; once sheet motion is owned by the spec, retest whether the double-rAF/`getAnimations()` suppression is still needed.
+- **Done when:** changed arrival times are visibly animated without layout shift; the sheet snap has one motion path with no suppression hack if possible.
 
 ---
 
@@ -171,8 +181,8 @@ Ground rules for every item:
 - **Action:** put stops in a GeoJSON source rendered with circle + symbol layers; use feature-state for selected/nearby/dimmed/journey states; let MapLibre handle label collision (delete the obstacle hack and dual label layers); create one popup on click instead of 33 up front.
 - **Done when:** no per-stop DOM markers or eager popups exist; zooming does not run a JS loop over stops; visual parity in screenshots; map tests rewritten at the adapter boundary (see E1).
 
-### D5. Simplify the live-bus pipeline — P1
-- **Problem:** on each vehicle update `getNextStop` (`live-bus-markers.ts:62-81`) calls `snapToRoute` for every stop on the route; `updateRecord` rebuilds the popup DOM with `renderToStaticMarkup` every update (`:461-463`); each vehicle owns a `requestAnimationFrame` loop calling `marker.setLngLat` every frame (`:338-362`).
+### D5. Simplify the opt-in 3D live-bus pipeline — P2
+- **Problem:** on each vehicle update `getNextStop` (`live-bus-markers.ts:62-81`) calls `snapToRoute` for every stop on the route; `updateRecord` rebuilds the popup DOM with `renderToStaticMarkup` every update (`:461-463`); each vehicle owns a `requestAnimationFrame` loop calling `marker.setLngLat` every frame (`:338-362`). The 3D layer is opt-in and off by default (DEC-4), so this is lower priority than D4.
 - **Action:** precompute per-route stop progress once; update popup content only while the popup is open (or on click); share one animation tick across vehicles and only run while the layer is visible; if markers move to a layer, update one source per refresh and interpolate only when needed.
 - **Done when:** per-update work is O(vehicles), not O(stops × vehicles); no popup DOM is rebuilt for closed popups; reduced-motion and stale/expiry behaviour tests still pass.
 
@@ -190,9 +200,10 @@ Ground rules for every item:
 - **Action:** keep behaviour tests; move implementation-detail assertions into a few integration tests around the map adapter's public interface; split the giant files by concern as they are touched; delete fake-DOM assertions replaced by adapter contract tests.
 - **Done when:** D4/D5 land with rewritten adapter-boundary tests and no new large test files.
 
-### E2. Formatting tooling — P2
+### E2. Formatting tooling — Deferred (DEC-5)
+- **Status:** deferred on 2026-12-15 — no tooling additions for now. Revisit when the plan is triaged again.
 - **Problem:** no `.editorconfig` or Prettier in root or frontend; style rules exist only in `docs/agents/coding-standards.md:49-55`, which explicitly rejects a formatter. With many contributors and agents, style drift and noisy diffs are likely.
-- **Action:** per DEC-5, add Prettier (document the reversal in coding-standards) or add `.editorconfig` plus ESLint autofix rules for quotes/semicolons/trailing commas.
+- **Action (when revisited):** add Prettier (document the reversal in coding-standards) or add `.editorconfig` plus ESLint autofix rules for quotes/semicolons/trailing commas.
 - **Done when:** one command formats a file to the project style; coding standards match the tooling.
 
 ### E3. Docs consolidation and drift — P2
@@ -209,14 +220,16 @@ Ground rules for every item:
 
 ## F. Developer experience
 
-### F1. Bundle budget and performance check that runs on main — P1
+### F1. Bundle budget and performance check that runs on main — Deferred (DEC-5)
+- **Status:** deferred on 2026-12-15 — no tooling additions for now. Bundle-size changes are recorded manually in commit/PR bodies (same method as `docs/qa/settings-bundle-impact.md`) until this is revisited.
 - **Problem:** `docs/qa/performance-comparison.md` records that the guarded performance collector rejects current `main` and requires pinned historical snapshots plus `NUSGO_GUARDED_PERFORMANCE_COLLECTION=1`. There is no per-PR performance or bundle budget, so regressions like the Astryx +169.59 kB gzip slice are caught only in hindsight.
-- **Action:** add a PR check that compares gzip JS/CSS totals (same method as `docs/qa/settings-bundle-impact.md`) and one Lighthouse-CI or trace run of the preview URL (LCP/INP/TBT). Keep the historical harness for investigations.
+- **Action (when revisited):** add a PR check that compares gzip JS/CSS totals and one Lighthouse-CI or trace run of the preview URL (LCP/INP/TBT). Keep the historical harness for investigations.
 - **Done when:** a PR that adds >N kB gzip fails or comments; the check runs on current main without manual snapshot rebuilding.
 
-### F2. Committed visual smoke and a state catalog — P1
+### F2. Committed visual smoke and a state catalog — Deferred (DEC-5)
+- **Status:** deferred on 2026-12-15 — no tooling additions for now. Visual changes rely on the existing manual screenshot/QA routine and the dev gallery.
 - **Problem:** the 25-image theme screenshot script is not committed (`docs/qa/surface-layering-baseline-629.md:173` ran an ad-hoc Playwright install), so captures go stale silently (the doc notes two re-runs). `/?gallery` covers control states only, not screens or page states.
-- **Action:** commit a small screenshot harness for 5 key screens × 2–3 themes (plus 390 × 844 mobile for Explore/Stops/Plan) runnable in CI; extend the dev gallery into a state catalog covering empty, loading, error, long-content and reduced-motion states.
+- **Action (when revisited):** commit a small screenshot harness for 5 key screens × 2–3 themes (plus 390 × 844 mobile for Explore/Stops/Plan) runnable in CI; extend the dev gallery into a state catalog covering empty, loading, error, long-content and reduced-motion states.
 - **Done when:** CI captures and diffs the screenshot set; the gallery renders the page states without a backend.
 
 ### F3. Optional privacy-first UX signals — P2 (optional)
@@ -228,12 +241,15 @@ Ground rules for every item:
 
 ## Suggested sequencing
 
-1. **Phase 0 — decisions:** DEC-1 to DEC-5.
+1. **Phase 0 — open decisions:** DEC-2 (theme set and Rainroom), DEC-3 (URL/history state).
 2. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
-3. **Phase 2 — foundations:** A1/A2/A3 library and form consolidation, C1 motion spec (with doc), B1 recipes and B2 empty states.
-4. **Phase 3 — structural:** D4 map layers, D5 live-bus pipeline, D6 code splitting, D3 data payload, B8 URL state.
-5. **Phase 4 — polish and guardrails:** B5 touch targets, B6 loading states, B9 map a11y, B10 mobile chrome, B11 settings, A5 scales, A6 theme set, C2/C3, E1–E4, F1–F3.
+3. **Phase 2 — deprecate Astryx:** A1 removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, C1 motion spec and doc.
+4. **Phase 3 — polish:** B1 visual recipes, B2 empty states, B5 touch targets, B6 loading states, B11 settings simplification.
+5. **Phase 4 — structural:** D4 map layers, D6 code splitting, D3 startup data payload, B8 URL state (if approved), D5 3D live-bus pipeline (P2).
+6. **Phase 5 — later:** A5 scales, A6 theme set (after DEC-2), B9 map accessibility, B10 mobile chrome, C2 decorative noise, C3 arrival timings motion, E1 test coupling, E3 docs drift, E4 CSS ownership, F3 optional UX signals. **Deferred per DEC-5:** E2 formatting tooling, F1 bundle budget/CI perf check, F2 committed visual smoke and state catalog.
 
 ## Verification record
 
 Each slice records in its commit/PR: exact `npm test`, `npm run lint`, `npm run build`, `git diff --check` results; browser checks with viewport sizes, head commit and interactions; any evidence made stale by later pushes. Performance claims cite measured numbers from the same method used before the change (bundle gzip totals, parse time, or interaction timing) — no unmeasured claims.
+
+Because DEC-5 deferred CI tooling, bundle and performance deltas for the Astryx removal and data/loading changes are recorded manually in the commit/PR body using the `docs/qa/settings-bundle-impact.md` method, and visual checks use the existing manual screenshot/QA routine.

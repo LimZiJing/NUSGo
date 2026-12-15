@@ -1,6 +1,6 @@
 ---
 name: NUSGo
-description: Warm, approachable campus wayfinding for finding places and planning bus-and-walking journeys.
+description: Map-first campus wayfinding for finding places and planning bus-and-walking journeys.
 colors:
   light-accent: "#1d4ed8"
   dark-accent: "#60a5fa"
@@ -9,17 +9,6 @@ colors:
   nus-brand-orange: "#ef7c00"
   matcha-accent: "#3b6347"
   sakura-accent: "#963b56"
-  rainroom-accent: "#f28a24"
-  rainroom-lamplight: "#f28a24"
-  rainroom-amber: "#e8b466"
-  rainroom-slate: "#152a40"
-  rainroom-wood: "#845638"
-  rainroom-dark-oak: "#4a3427"
-  rainroom-moss: "#586b50"
-  rainroom-pine: "#5f7b59"
-  rainroom-surface: "#0c1924"
-  rainroom-surface-raised: "#122330"
-  rainroom-surface-step: "#263a46"
 typography:
   display:
     fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
@@ -169,27 +158,27 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Quiet Wayfinder"**
+**Map-first campus wayfinding.**
 
-NUSGo is warm, approachable, and grounded in the campus it helps people navigate. The shared map remains the main spatial reference; Explore, Stops, and Plan place focused workflows over it so people can keep their bearings while searching, checking arrivals, or planning a trip. Familiar system typography, soft tonal surfaces, and rounded controls make the interface welcoming without taking attention away from places and routes.
+NUSGo is a map-first campus wayfinding app. The shared map is the main spatial reference; Explore, Stops, and Plan place one focused workflow over it at a time, so people can keep their bearings while searching, checking arrivals, or planning a trip. The interface stays calm and neutral — familiar system typography, soft tonal surfaces, rounded controls, and theme-aware accents across Light, Dark, NUS, Matcha, and Sakura.
 
-The same control and status language carries across Light, Dark, NUS, Matcha, Sakura, and Rainroom. Soft shadows give panels and floating controls structural separation from the map. Official route colors appear in route-specific contexts; the wider network stays neutral.
+The same control and status language carries across Light, Dark, NUS, Matcha, and Sakura. Soft shadows give panels and floating controls structural separation from the map. Official route colors appear in route-specific contexts; the wider network stays neutral.
 
 **Key Characteristics:**
 - The map carries campus geography while panels carry the current workflow.
-- Theme-aware surfaces and accents preserve the same control language across all six palettes.
-- Rounded controls and softly separated cards keep dense transit information approachable.
+- Theme-aware surfaces and accents preserve the same control language across all five palettes.
+- Rounded controls and softly separated cards keep dense transit information readable.
 - Route color stays contextual to the selected route.
 
 ## Colors
 
-The interface offers six named themes that share semantic accent, surface, text, border, and status roles. System preference resolves to Light or Dark. The frontmatter records the theme accent values; shared components use semantic CSS variables so the selected theme remains in control. Rainroom uses deep slate-blue surfaces for a gloomy blue-hour mood. Lamplight orange is the primary color for actions, focus, and selected controls. Amber and walnut form the two-layer wood-toned navigation selection, framed by a 2px dark-oak rim; lamplight supplies the orange edge glow. Workflow sheets stay cool slate-blue. Rain streaks keep their slow falling motion while droplet highlights fade in place; reduced-motion settings keep the atmosphere still. Avoid tiled botanical or woodgrain illustrations. Glass-like blur stays on floating navigation and controls, and decorative motion respects reduced-motion preferences.
+The interface offers five named themes that share semantic accent, surface, text, border, and status roles. System preference resolves to Light or Dark. The frontmatter records the theme accent values; shared components use semantic CSS variables so the selected theme remains in control.
 
 ### Primary
-The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Rainroom uses lamplight orange for primary actions, focus, and selected generic chips.
+The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Accent color marks primary actions, focus, and selected generic chips.
 
 ### Secondary
-Rainroom pairs amber and walnut on the selected navigation pill and panel seams. Official bus-route colors remain separate from the theme palette and appear on the selected route.
+The NUS theme’s blue and orange pair belongs to that theme. Official bus-route colors remain separate from the theme palette and appear on the selected route.
 
 ### Neutral
 Surfaces, text, control borders, and dividers shift with the selected theme. Keep these roles semantic with the existing surface, text, and border variables rather than hard-coding a single palette into shared components.

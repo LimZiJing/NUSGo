@@ -8,8 +8,23 @@ Ground rules for every item:
 
 - One coherent change per commit (Conventional Commits, body explains intent and verification). No WIP, fixup, or checkpoint commits.
 - Each item that touches UI or the map gets targeted browser evidence (390 × 844 and 1280 × 800), keyboard checks for overlays/menus/sheets, and a reduced-motion check where motion changes.
-- Final gates for each slice: `npm test`, `npm run lint`, `npm run build`, `git diff --check` (the shared checkout currently has empty linked `node_modules`, so gates run once dependencies are installed).
+- Final gates for each slice: `npm test`, `npm run lint`, `npm run build`, `git diff --check` (the worktree toolchain is set up — see Local environment below).
 - Items marked **Decision** change agreed behaviour, top-level UI, themes, or storage/URL surface and need maintainer sign-off before implementation; outcomes are recorded in the Decisions table.
+
+## Design constraints for this pass
+
+- **Layout stays the same.** Preserve the current screen layout, navigation model, panel structure and map-first composition. This is a consistency and neatness pass (spacing, hierarchy, shared recipes, states, copy), not a redesign. Any structural change must be required by a specific item and noted in that item.
+- **No information overload.** One primary task control per screen. Secondary content is small, quiet, optional, data-driven, and hidden when there is nothing to show (see B2).
+- **Icon-first, text-short.** Conventional icons with accessible names for universal actions; icon + short label where an icon is ambiguous; visible text stays where it carries meaning (status, data, unclear actions). See A7 and B12.
+
+## Local environment (worktree)
+
+The worktree's dependencies are linked from an existing install instead of reinstalled (same lockfile dependency set):
+
+- Source install: `C:\NUS\Personal Github Repos\NUSGo\.claude\worktrees\settings-about-feedback-form\node_modules` (vite 8.2.2, vitest 5.0.1, react 19.2.8, typescript 6.0.3, maplibre-gl 6.8.0, `@astryxdesign/*` 0.7.16, `@base-ui/react` 1.8.0, `@dnd-kit/*` 0.5.3, lucide-react 1.52.0, jsdom 29.1.1).
+- Layout: this worktree has a real `node_modules/` directory containing per-package NTFS junctions to that install (except `@nusgo`), `@nusgo/shared`, `@nusgo/backend` and `@nusgo/frontend` junctions to this worktree's own directories, a `.bin` junction, and a copied `.package-lock.json`. `frontend/node_modules` and `backend/node_modules` are empty writable directories for caches.
+- Verified: `vite --version` → 8.2.2, `tsc --version` → 6.0.3, and `vitest run src/ui/theme.test.ts` → 12 tests passed.
+- If the source worktree is removed these junctions break: re-point them with the same procedure or run `npm ci` inside this worktree after `node scripts/worktree/setup.mjs --unlink`. Before removing this worktree, unlink its directory junctions first.
 
 ## Preserve (do not regress)
 
@@ -82,19 +97,40 @@ Recorded 2026-12-15 (triage).
 - **Action:** remove in the order above; verify the gallery (`/?gallery`) and Settings → Appearance still render all five themes; run theme-token tests.
 - **Done when:** no `rainroom` references remain in source or active docs; the picker offers five themes; unknown/stored Rainroom preference safely resolves to `system`; theme-token tests pass.
 
+### A7. One icon source: Lucide → UI wrappers and map icons — P1
+- **Problem:** the icon set exists twice. `ui/icons/index.tsx` wraps 57 Lucide icons for React use, while `infrastructure/map/svg-icons.ts` hand-copies the path data of 10 of the same Lucide glyphs (`circle-dot`, `armchair`, `coffee`, `tree-pine`, `star`, `droplets`, `printer`, `toilet`, `cup-soda`, `navigation`) as raw `d` strings for MapLibre markers and popups. If Lucide changes a glyph, the two copies diverge silently. `features/waypoints/personal/components/personal-waypoint-details.tsx:1` also imports `FileText` directly from `lucide-react`, bypassing the wrapper rule in `ui/README.md`.
+- **Action:**
+  - Keep `lucide-react` as the only icon package; make `ui/icons` the only module that imports it. Add the missing `FileTextIcon` wrapper and use it in `personal-waypoint-details.tsx`.
+  - Generate `svg-icons.ts`'s node table from Lucide's own exported icon data rather than hand-copied paths: each `lucide-react/dist/esm/icons/<name>.mjs` exports `__iconData.node` as `[tag, attrs]` tuples (same shape `svg-icons.ts` already uses), so a small build-time or checked-in generated table keeps the map subset in lockstep with the UI icons.
+  - Add a test that compares the map icon table against the corresponding Lucide `__iconData` nodes so future divergence fails tests.
+  - Keep `ui/brand-assets/` separate (product and external brand SVGs are not UI icons).
+- **Done when:** only `ui/icons/index.tsx` imports `lucide-react`; every map icon traces to the same Lucide source and the parity test passes; no hand-edited duplicate path data remains; adding a new icon means adding one wrapper plus an entry in the map subset when needed.
+
 ---
 
 ## B. Visual polish and UX
 
-### B1. Visual identity pass — P1
+### B1. Consistency and neatness pass — layout unchanged — P1
 - **Problem:** the design brief ("warm, approachable, The Quiet Wayfinder") is not visible in the product: system-ui everywhere, neutral cards, no product typography hierarchy; feature stylesheets each invent padding/type for cards and rows (10/12/16px paddings; `controls.md` lists a long set of locally styled surfaces).
-- **Action:** define and apply one recipe each for card, list row, section heading, chip row and status row; make the type scale visible in product screens; remove one-off padding and type declarations from feature CSS where the recipe applies; update `DESIGN.md`.
-- **Done when:** Explore, Stops, Plan and More use the shared recipes for their primary cards/rows and the before/after screenshots show consistent density.
+- **Constraint:** keep the existing layout, screen structure and control placement. The work is standardising what is already there — not moving, adding or removing panels.
+- **Action:** define one recipe each for card, list row, section heading, chip row and status row; apply them in place to Explore, Stops, Plan and More; replace one-off padding/type values with the recipes and tokens without changing element order or layout; remove dead and contradictory declarations; update `DESIGN.md` recipes.
+- **Done when:** before/after screenshots keep the same layout skeleton and show consistent spacing, type, radii and states across the four areas; `controls.md`'s locally styled surface list shrinks.
 
-### B2. Empty states with real content — P1
+### B2. Minimal default content on root screens — definition and bounds — P1
 - **Problem:** root screens are mostly empty space with one line of text — Explore's empty state is an icon plus "Search for a venue"; Plan is two inputs in a 360px column; More is four rows above a large empty area. The app already holds 729 venues, 39 food venues, favourites, and personal waypoints.
-- **Action:** give each root screen useful content: Explore (categories: Rooms, Food, Buildings, Bus stops + recent searches/venues), Plan (recent trips, favourites, saved waypoints, quick destinations), More (grouped destinations with one-line descriptions).
-- **Done when:** all three root screens have useful first-run content with no new data source required.
+- **What "useful content" means here:** a small set of shortcuts to things the user can act on immediately, built only from data the app already has. It is not filler, explanation, or a feed. Hard limits:
+  - At most **one** compact block per root screen, max **4 rows** (or one row of 4 chips). No multiple blocks stacked.
+  - Only shown when it has real items. Recent searches/places appear only after the user has history; favourites only when saved; saved waypoints only when present. An empty block is **hidden**, never replaced with placeholder or explanatory text.
+  - No explanatory paragraphs or promotional copy; at most a single short label (e.g. "Recent"). Icons + short labels preferred over sentences.
+  - Lower visual weight than the primary control (search field / endpoint inputs): use existing muted text and secondary surfaces; sits below the primary control and disappears when the user starts typing.
+  - No new network requests, no new data source, no sorting/ranking logic beyond recency from existing local storage.
+  - Keyboard order follows the visual order; shortcuts are real buttons/links with accessible names.
+- **Per screen:**
+  - **Explore:** search field (primary); below it one row of four shortcuts — Rooms, Food, Buildings, Bus stops — using the existing venue-kind icons, each opening that filter/list. Optionally one "Recent" row of up to 3 recent searches/places, only after history exists. Nothing else.
+  - **Stops:** already populated (Nearby list). No new block; the existing location notice stays.
+  - **Plan:** origin/destination inputs (primary); optionally up to 3 rows of recent trips or saved places (personal waypoints), only when they exist. If none exist, leave the space empty.
+  - **More:** no new content. Four rows and open space are fine.
+- **Done when:** screenshots show at most one bounded block per root screen; blocks vanish when there is no data; no new network traffic; no screen gains an explanatory paragraph.
 
 ### B3. Map clarity and themed map chrome — P1
 - **Problem:** the legend always shows five entries including Origin/Destination when no journey exists, and "On selected route" vs "Other bus stop" use near-identical hollow circles (`ui/styles/shared/map.css:115`). Stop labels and basemap labels collide at default zoom (`docs/qa/screenshots/issue-629-after/*-explore.jpg`, `*-stops.jpg`). MapLibre's stock `NavigationControl` (`infrastructure/map/lifecycle.ts:126`) is unthemed white in dark themes and Rainroom (`dark-plan.jpg`). The dev-only "Test time" control is gated by `import.meta.env.DEV` and is not a production issue.
@@ -140,6 +176,16 @@ Recorded 2026-12-15 (triage).
 - **Problem:** Appearance stacks a Light/Dark/System segmented control, a separate "Other themes" select and a minute-format segmented control — three controls of chrome for preferences with limited effect.
 - **Action:** fold the theme choice into one control (one select or one grid of swatches) and keep minute format as a compact choice; verify contrast tokens still pass.
 - **Done when:** Appearance shows one theme control and one minute-format control with unchanged keyboard behaviour.
+
+### B12. Icon-first controls and text restraint — P1
+- **Problem:** several actions and states are carried by text alone even where a conventional icon exists (e.g. the label-only `BackButton` mode, `"Clear search"` text button at `features/waypoints/personal/components/personal-waypoint-list.tsx:261`, `"Try again"` recovery button), and some screens rely on sentences where an icon + short label would scan faster. The product rule is still: never icon-only without an accessible name, and never rely on an icon to carry meaning the label does not state.
+- **Action:**
+  - Audit every text-only control and apply the rule: universal actions (back, close, search, clear, favourite, locate, refresh, swap, more) → icon or icon + short label with an accessible name; ambiguous actions → icon + short label, not icon-only.
+  - Convert the `BackButton` label-only/compact modes to the standard icon-with-accessible-name (coordinate with B5 so the target reaches 36px).
+  - Use the existing `SearchField` clear control instead of a separate "Clear search" text button.
+  - Keep visible text for status, arrival data, route names, form actions (`Cancel`, `Done`), and anything a user must read to decide; no explanatory paragraphs in panels (matches B4 and B2).
+  - Never let an icon be the only carrier of a state; keep paired text/aria semantics and the existing colour-not-alone rules.
+- **Done when:** the control audit list has an icon decision per control; converted controls have accessible names and keyboard activation; screenshots show no icon-only controls without labels for assistive technology; `controls.md` documents the icon convention.
 
 ---
 
@@ -251,8 +297,8 @@ Recorded 2026-12-15 (triage).
 All decisions are now resolved (DEC-1 to DEC-5); no decision blocks implementation.
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
-2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, C1 motion spec and doc.
-3. **Phase 3 — polish:** B1 visual recipes, B2 empty states, B5 touch targets, B6 loading states, B11 settings simplification.
+2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.
+3. **Phase 3 — polish:** B1 consistency pass (layout unchanged), B2 bounded default content, B5 touch targets, B6 loading states, B12 icon-first controls, B11 settings simplification.
 4. **Phase 4 — structural:** D4 map layers, D6 code splitting, D3 startup data payload, B8 minimal URL state, D5 3D live-bus pipeline (P2).
 5. **Phase 5 — later:** A5 scales, B9 map accessibility, B10 mobile chrome, C3 arrival timings motion, E1 test coupling, E3 docs drift, E4 CSS ownership, F3 optional UX signals. **Deferred per DEC-5:** E2 formatting tooling, F1 bundle budget/CI perf check, F2 committed visual smoke and state catalog.
 

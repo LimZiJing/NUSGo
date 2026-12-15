@@ -5,7 +5,6 @@ import {
   createValidTransitNetwork,
 } from '../../domain/transit/test-fixtures'
 import { createTransitIndex } from '../../domain/transit'
-import { generateShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
 import type { Path } from '@nusgo/shared/routing/path'
 import type { Venue } from '@nusgo/shared/venue/types'
@@ -342,7 +341,6 @@ function createTransitData(routeId = 'A1', color = '#123456') {
     network: index.network,
     geometry,
     index,
-    shuttleTiming: generateShuttleTimingData(index.network, geometry, '2026-09-22'),
   }
 }
 
@@ -404,7 +402,6 @@ function createTwoRouteTransitData() {
     network: index.network,
     geometry,
     index,
-    shuttleTiming: generateShuttleTimingData(index.network, geometry, '2026-09-22'),
   }
 }
 
@@ -455,7 +452,6 @@ function createJourneyStopTransitData() {
     network: index.network,
     geometry,
     index,
-    shuttleTiming: generateShuttleTimingData(index.network, geometry, '2026-09-22'),
   }
 }
 
@@ -1630,7 +1626,6 @@ describe('MapSession', () => {
       network: secondIndex.network,
       geometry: firstTransitData.geometry,
       index: secondIndex,
-      shuttleTiming: firstTransitData.shuttleTiming,
     }, {
       route: null,
       overlappingRouteIds: new Set(),

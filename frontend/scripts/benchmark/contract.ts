@@ -1,4 +1,5 @@
 import type { LoadedTransitData } from '../../src/app/contracts/data.js'
+import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { WalkingRouteEngine } from '../../../backend/src/pathfinding/walking/walking-contracts.js'
 import type { ShuttleArrivalClient } from '../../src/app/contracts/shuttle-arrivals.js'
 import type { ShuttleArrivalSnapshot } from '../../src/domain/transit/arrivals.js'
@@ -10,6 +11,11 @@ import type { BuildingIndex } from '../../../backend/src/pathfinding/endpoints.j
 import type { WalkingStopGraph } from '@nusgo/shared/routing/walking-stop-graph'
 import type { ShuttleServiceHoursClient } from '../../src/infrastructure/shuttle-service-hours/client.js'
 import type { PathfindingBenchmarkGroup, PathfindingBenchmarkScenario, PathfindingBenchmarkTimingProfile } from './manifest.js'
+
+/** Frontend transit data plus timing records, which only the offline benchmark reads. */
+export interface BenchmarkTransitData extends LoadedTransitData {
+  readonly shuttleTiming: ShuttleTimingData
+}
 
 export interface PathfindingBenchmarkExpectation {
   readonly outcome: 'path' | 'no-route'
@@ -34,7 +40,7 @@ export interface PathfindingBenchmarkCase {
   readonly timingProfile?: PathfindingBenchmarkTimingProfile
   readonly arrivalRouteIds?: readonly string[]
   readonly arrivalSnapshot?: ShuttleArrivalSnapshot
-  readonly transit?: LoadedTransitData
+  readonly transit?: BenchmarkTransitData
   readonly expected: PathfindingBenchmarkExpectation
   readonly durationBoundsSeconds?: PathfindingBenchmarkDurationBounds
   readonly searchInput: PathSearchInput
@@ -57,7 +63,7 @@ export type PathfindingBenchmarkRunner = (
 ) => Promise<PathfindingBenchmarkOutcome>
 
 export interface PathfindingBenchmarkContext {
-  readonly transit: LoadedTransitData
+  readonly transit: BenchmarkTransitData
   readonly venues: VenueMap
   readonly buildings: BuildingIndex
   readonly walkingGraph: WalkingStopGraph

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createValidTransitNetwork } from '../domain/transit/test-fixtures'
 import { createTransitIndex } from '../domain/transit'
-import { generateShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { TripEndpoint, TripEndpointRole } from '../domain/trip/types'
 import type { PersonalWaypoint } from '../domain/waypoints/personal/personal-waypoint'
 import type { Path } from '@nusgo/shared/routing/path'
@@ -109,7 +108,6 @@ function createDependencies(
     network: index.network,
     geometry,
     index,
-    shuttleTiming: generateShuttleTimingData(index.network, geometry, '2026-09-22'),
   }
   const venues: LoadedVenueData = {
     venues: {

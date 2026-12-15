@@ -8,10 +8,7 @@ import {
   composeVenueData,
   getVenueCount,
 } from '@nusgo/shared/venue/validation'
-import { validateShuttleTimingData } from '@nusgo/shared/transit/timing'
-import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { BuildingCatalogue } from '@nusgo/shared/venue/buildings'
-import type { TransitNetwork } from '@nusgo/shared/transit/types'
 import { buildBuildingIndex, EMPTY_BUILDING_INDEX } from '../../domain/venue/building-index'
 import { fetchJson } from './json'
 
@@ -72,24 +69,11 @@ export async function loadTransitMapData(
   signal: AbortSignal,
   fetcher: JsonFetcher = fetchJson,
 ): Promise<LoadedTransitData> {
-  const [networkInput, geometryInput, timingInput] = await Promise.all([
+  const [networkInput, geometryInput] = await Promise.all([
     fetcher('/data/shuttle-network.json', signal, 'bus network'),
     fetcher('/data/shuttle-routes.geojson', signal, 'bus route geometry'),
-    fetcher('/data/shuttle-timing.json', signal, 'bus timing'),
   ])
   const { network, geometry } = validateTransitMapData(networkInput, geometryInput)
   const index = createTransitNetworkIndex(network)
-  const shuttleTiming = validateShuttleTimingData(timingInput, index.network)
-  return { network: index.network, geometry, index, shuttleTiming }
-}
-
-export async function loadShuttleTimingData(
-  network: TransitNetwork,
-  signal: AbortSignal,
-  fetcher: JsonFetcher = fetchJson,
-): Promise<ShuttleTimingData> {
-  return validateShuttleTimingData(
-    await fetcher('/data/shuttle-timing.json', signal, 'bus timing'),
-    network,
-  )
+  return { network: index.network, geometry, index }
 }

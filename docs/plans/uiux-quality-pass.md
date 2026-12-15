@@ -6,7 +6,7 @@ This document consolidates the UI/UX, animation, library, performance, and maint
 
 Ground rules for every item:
 
-- One coherent change per commit (Conventional Commits, body explains intent and verification). No WIP, fixup, or checkpoint commits.
+- Commits are small and focused: one coherent change may be split into several small Conventional Commits, each a buildable step with its tests or docs where relevant and a body explaining intent and verification. Never WIP, fixup, temporary, or checkpoint commits.
 - Each item that touches UI or the map gets targeted browser evidence (390 × 844 and 1280 × 800), keyboard checks for overlays/menus/sheets, and a reduced-motion check where motion changes.
 - Final gates for each slice: `npm test`, `npm run lint`, `npm run build`, `git diff --check` (the worktree toolchain is set up — see Local environment below).
 - Items marked **Decision** change agreed behaviour, top-level UI, themes, or storage/URL surface and need maintainer sign-off before implementation; outcomes are recorded in the Decisions table.

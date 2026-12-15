@@ -26,8 +26,8 @@ Recorded 2026-12-15 (triage).
 | ID | Question | Status / outcome |
 | --- | --- | --- |
 | DEC-1 | UI library foundation | **Resolved: keep NUSGo's own controls + Base UI; remove Astryx** (`@astryxdesign/core`, `@astryxdesign/cli`, `@stylexjs/stylex`). See A1/A2/A3. |
-| DEC-2 | Theme set: keep Light / Dark / NUS only, or keep Matcha / Sakura, and the fate of Rainroom | **Open.** Explanation supplied; awaiting decision. The count itself is cheap if themes are pure token swaps; the real costs are per-theme maintenance, tests, screenshots, doc drift, and Rainroom being a separate skin (417 CSS lines, animations, z-index overrides), not a palette. |
-| DEC-3 | URL and history state (`?view=`, `?stop=`, `?venue=`, `popstate`) | **Open.** Explanation supplied; awaiting decision. Scope stays view + selected stop/venue/route; never personal waypoint data or coordinates. |
+| DEC-2 | Theme set and Rainroom | **Resolved: remove Rainroom; keep Light, Dark, NUS, Matcha, Sakura.** See A6 (Rainroom removal scope) and C2 (merged into A6). A stored `rainroom` preference must fall back to `system`. |
+| DEC-3 | URL and history state | **Resolved: approved — minimal scope.** View + selected stop/venue/route in the query string with `pushState`/`popstate`. Never personal waypoint data or coordinates. See B8. |
 | DEC-4 | 3D live-bus marker layer default | **Resolved: no.** The opt-in 3D live-bus layer stays off by default. Live bus arrival timings are a separate, always-on feature and are not part of this decision. |
 | DEC-5 | Tooling additions (CI bundle budget, committed visual smoke, formatter) | **Resolved: no for now.** Items F1, F2 and E2 are deferred, not rejected permanently. Manual verification remains the guardrail until revisited. |
 
@@ -69,10 +69,18 @@ Recorded 2026-12-15 (triage).
 - **Action:** collapse radii to 4 roles (control, card, panel, pill), finish the 10px spacing migration where the rounding rule in `scales.md` applies, remove display-size literals that no product screen uses, and update `scales.md`.
 - **Done when:** the token tables match what the code uses; the CSS checks pass; no unused scale tokens remain.
 
-### A6. Theme scope and documentation drift (DEC-2) — P0 decision, P2 work
+### A6. Remove Rainroom; keep five themes (DEC-2 resolved) — P1
 - **Problem:** the app ships six themes; `frontend/DESIGN.md` still says "five named themes"; `docs/ui/controls.md` documents Rainroom as a sixth. Rainroom adds 417 CSS lines, two animated SVG layers, a component, and theme-specific z-index overrides for a decorative effect that contradicts the "Quiet Wayfinder" brief.
-- **Action:** decide the theme set; park or delete Rainroom; align `DESIGN.md`, `PRODUCT.md`, `controls.md`, and the theme catalog/tests with the shipped set.
-- **Done when:** catalog, token tests, `DESIGN.md` and the picker agree.
+- **Scope (removal):**
+  - Delete `frontend/src/ui/themes/rainroom/` (`index.css`, `index.ts`, `metadata.ts`, `rainroom-atmosphere.tsx`, `rainroom-drops.svg`, `rainroom-rain.svg`, `theme.test.ts`).
+  - `frontend/src/ui/themes/catalog.ts` — remove `RAINROOM_THEME`; `THEME_CATALOG` becomes the five core themes (`light`, `dark`, `nus`, `matcha`, `sakura`).
+  - `frontend/src/app/app.tsx` — remove the `RainroomAtmosphere` import (`:16`) and render (`:1271`).
+  - `frontend/src/features/settings/settings-content.tsx` — remove `rainroom` from the Settings search terms (`:49`).
+  - `frontend/src/ui/styles/shared/theme-tokens.test.ts` — drop the `../themes/<id>/index.css` layout branch and its Rainroom comment; the test keeps enumerating `THEME_CATALOG` files in `themes/`.
+  - Confirm `readThemePreference()` (`ui/theme.ts`) falls back to `system` for a stored `rainroom` value (it validates via `isTheme`, so removing the catalog entry is sufficient — add/keep a test).
+  - Docs: update `docs/ui/controls.md` (theme description, `--control-border` table, Rainroom rationale paragraphs), `docs/ui/behaviour.md:94` (Appearance description), `docs/agents/architecture.md:21` (Rainroom ownership bullet). `frontend/DESIGN.md`'s five-theme wording becomes accurate again. `docs/research/rainroom-theme-effects.md` stays as a historical note.
+- **Action:** remove in the order above; verify the gallery (`/?gallery`) and Settings → Appearance still render all five themes; run theme-token tests.
+- **Done when:** no `rainroom` references remain in source or active docs; the picker offers five themes; unknown/stored Rainroom preference safely resolves to `system`; theme-token tests pass.
 
 ---
 
@@ -113,10 +121,10 @@ Recorded 2026-12-15 (triage).
 - **Action:** add a root error boundary with a Reload action, and one around each lazily loaded feature (once D6 exists) so one screen's failure does not take down the map shell.
 - **Done when:** a thrown render error in a feature shows a user-safe fallback and leaves the rest of the app usable.
 
-### B8. URL and history state (DEC-3) — P1
+### B8. Minimal URL and history state (DEC-3 resolved) — P1
 - **Problem:** the only URL parsing is `parsePushClickTarget` (`pwa/push-click.ts`, `?stop=` / `?view=stops`); `app.tsx:492` only clears the query. Refresh resets to Explore, nothing is shareable, and the browser/OS back gesture leaves the app instead of stepping back a panel.
-- **Action:** sync view and selected stop/venue/route (and plan endpoints only if approved) to query params via `history.pushState` with `popstate` handling; keep personal waypoint data out of the URL.
-- **Done when:** reload, share link, and back/forward restore view and selection in a browser check.
+- **Action (minimal approved scope):** sync view and selected stop/venue/route to query params via `history.pushState` with `popstate` handling; reuse the existing `?view=`/`?stop=` shapes so push links stay compatible. Keep personal waypoint data, notes and coordinates out of the URL. Do not conflict with `scheduleLaunchPushClick`'s query clearing.
+- **Done when:** reload, share link, and back/forward restore view and selection in a browser check; stored/pushed notifications still deep-link.
 
 ### B9. Map accessibility — P2
 - **Problem:** `infrastructure/map/lifecycle.ts` sets no `role`, `aria-label` or focus handling on the MapLibre canvas; map selection and route geometry are pointer-only. Stop markers are DOM buttons that become focusable when visible.
@@ -147,10 +155,9 @@ Recorded 2026-12-15 (triage).
   Apply the primitives to panel switches, detail open/back, search results, route stops and journey results. Every primitive has a reduced-motion equivalent.
 - **Done when:** motion values live only in tokens; the four primitives cover all state changes; reduced-motion check shows no movement.
 
-### C2. Reduce decorative noise — P2
+### C2. Decorative noise — resolved by A6
 - **Problem:** Rainroom runs two infinite background animations (rain fall + three clip-path droplet layers) plus glow/blend modes over the map. It is the only always-on decoration in the app.
-- **Action:** tied to DEC-2 — remove Rainroom or keep it static and gated out of the default picker.
-- **Done when:** no infinite decorative animation runs in any shipped theme unless it carries status meaning (pulse dots, spinner).
+- **Resolution:** removed with Rainroom under A6 (DEC-2). No separate work remains; the done-when is covered by A6 — no infinite decorative animation runs in any shipped theme unless it carries status meaning (pulse dots, spinner).
 
 ### C3. Make live arrival timings feel alive — P2
 - **Problem:** arrival numbers tick in place with no change cue (live bus arrival timings are always on and are not affected by DEC-4). The opt-in 3D live-bus marker layer stays off by default per DEC-4. Motion-suppression machinery in `mobile-sheet.tsx:48-116` exists to stop disclosure transitions firing during sheet snaps.
@@ -241,12 +248,13 @@ Recorded 2026-12-15 (triage).
 
 ## Suggested sequencing
 
-1. **Phase 0 — open decisions:** DEC-2 (theme set and Rainroom), DEC-3 (URL/history state).
-2. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
-3. **Phase 2 — deprecate Astryx:** A1 removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, C1 motion spec and doc.
-4. **Phase 3 — polish:** B1 visual recipes, B2 empty states, B5 touch targets, B6 loading states, B11 settings simplification.
-5. **Phase 4 — structural:** D4 map layers, D6 code splitting, D3 startup data payload, B8 URL state (if approved), D5 3D live-bus pipeline (P2).
-6. **Phase 5 — later:** A5 scales, A6 theme set (after DEC-2), B9 map accessibility, B10 mobile chrome, C2 decorative noise, C3 arrival timings motion, E1 test coupling, E3 docs drift, E4 CSS ownership, F3 optional UX signals. **Deferred per DEC-5:** E2 formatting tooling, F1 bundle budget/CI perf check, F2 committed visual smoke and state catalog.
+All decisions are now resolved (DEC-1 to DEC-5); no decision blocks implementation.
+
+1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
+2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, C1 motion spec and doc.
+3. **Phase 3 — polish:** B1 visual recipes, B2 empty states, B5 touch targets, B6 loading states, B11 settings simplification.
+4. **Phase 4 — structural:** D4 map layers, D6 code splitting, D3 startup data payload, B8 minimal URL state, D5 3D live-bus pipeline (P2).
+5. **Phase 5 — later:** A5 scales, B9 map accessibility, B10 mobile chrome, C3 arrival timings motion, E1 test coupling, E3 docs drift, E4 CSS ownership, F3 optional UX signals. **Deferred per DEC-5:** E2 formatting tooling, F1 bundle budget/CI perf check, F2 committed visual smoke and state catalog.
 
 ## Verification record
 

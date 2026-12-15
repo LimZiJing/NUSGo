@@ -71,8 +71,17 @@ Recorded 2026-12-15 (triage).
 
 ### A3. Unify both waypoint forms on Base UI — P1
 - **Problem:** Personal Waypoint form uses Base UI (`Autocomplete`, `Field`, `Form`, `Radio`); Community Waypoint submission uses Astryx (`TextInput`, `TextArea`, `NumberInput`, `RadioList`, `Collapsible`, `ToggleButton`, `Button`). Recent commits (`6b4e1e21`, `c29e01b3`) fixed focus-ring/touch-highlight bugs that only existed in the Astryx path.
-- **Action:** rebuild the Community submission fields on Base UI + NUSGo primitives (the same stack as the Personal form) as part of A1; delete the duplicate label/error/focus/touch CSS and the `.settings-content` token bridges.
-- **Done when:** both waypoint forms share one field/error/focus implementation and test helper; no Astryx field remains.
+- **Action (confirmed in triage 2026-12-15):** rebuild the Community submission fields on Base UI + NUSGo primitives as part of A1, using Base UI wherever it adds real behaviour (`@base-ui/react` 1.8.0 ships `Field`, `Input`, `NumberField`, `Radio`/`RadioGroup`, `Collapsible`, `Toggle`/`ToggleGroup`, `Fieldset`, `Form`):
+  - `TextInput` → `Field` + `Input`.
+  - `TextArea` → `Field` + `Field.Control render={<textarea />}` (Base UI has no Textarea primitive; keeps label/error wiring in Base UI).
+  - `NumberInput` → `NumberField` (style the spinbutton/steppers).
+  - `RadioList` → `RadioGroup` + `Radio`.
+  - `Collapsible` → `Collapsible`.
+  - `ToggleButton` → `Toggle` composed with NUSGo `Button` through `render` where clean, otherwise NUSGo `Button` + `aria-pressed`.
+  - `Button`/`IconButton`/`Icon` stay NUSGo `Button`/`IconButton` and `ui/icons` wrappers.
+  - Remap feature CSS from Astryx classes/data attributes to Base UI state attributes; give `NumberField` and `Collapsible` extra test and browser attention (spinbutton/stepper behaviour, disclosure state).
+  - Delete the duplicate label/error/focus/touch CSS and the `.settings-content` token bridges.
+- **Done when:** both waypoint forms share one field/error/focus implementation and test helper; no Astryx field remains; keyboard, focus and touch-highlight behaviour verified in the browser (390 × 844 and 1280 × 800).
 
 ### A4. Remove scaffold debris and the global button override — P0 quick win
 - **Problem:** `ui/styles/shared/base.css` still styles `#root { text-align: center; border-inline: 1px solid … }` and `h1`/`h2` display rules from the Vite starter (the 56px `h1` is used only by the dev gallery). A global `button:not(:disabled):not([aria-pressed='true'])…:hover` rule forces every custom control to opt out via `data-hover-treatment='custom'`, and is protected by a custom CSS linter (`frontend/scripts/lint-css.mjs`, `css-bare-button.test.mjs`) with an allowlist.
@@ -99,12 +108,13 @@ Recorded 2026-12-15 (triage).
 
 ### A7. One icon source: Lucide → UI wrappers and map icons — P1
 - **Problem:** the icon set exists twice. `ui/icons/index.tsx` wraps 57 Lucide icons for React use, while `infrastructure/map/svg-icons.ts` hand-copies the path data of 10 of the same Lucide glyphs (`circle-dot`, `armchair`, `coffee`, `tree-pine`, `star`, `droplets`, `printer`, `toilet`, `cup-soda`, `navigation`) as raw `d` strings for MapLibre markers and popups. If Lucide changes a glyph, the two copies diverge silently. `features/waypoints/personal/components/personal-waypoint-details.tsx:1` also imports `FileText` directly from `lucide-react`, bypassing the wrapper rule in `ui/README.md`.
-- **Action:**
+- **Action (confirmed in triage 2026-12-15):**
   - Keep `lucide-react` as the only icon package; make `ui/icons` the only module that imports it. Add the missing `FileTextIcon` wrapper and use it in `personal-waypoint-details.tsx`.
-  - Generate `svg-icons.ts`'s node table from Lucide's own exported icon data rather than hand-copied paths: each `lucide-react/dist/esm/icons/<name>.mjs` exports `__iconData.node` as `[tag, attrs]` tuples (same shape `svg-icons.ts` already uses), so a small build-time or checked-in generated table keeps the map subset in lockstep with the UI icons.
-  - Add a test that compares the map icon table against the corresponding Lucide `__iconData` nodes so future divergence fails tests.
+  - Keep the hand-written `iconNodes` table in `svg-icons.ts` as the runtime source — no generation script and no build step.
+  - Add a parity test that renders each of the 10 Lucide icons through `@testing-library/react` and compares the rendered SVG shape nodes (tag + geometry attributes, ignoring `key`/styling attributes) against the table. A Lucide glyph change fails the test and names the icon.
+  - Do not import Lucide's internal `dist/esm/icons/*.mjs` modules at runtime: they are not a public entry point and ship without type declarations.
   - Keep `ui/brand-assets/` separate (product and external brand SVGs are not UI icons).
-- **Done when:** only `ui/icons/index.tsx` imports `lucide-react`; every map icon traces to the same Lucide source and the parity test passes; no hand-edited duplicate path data remains; adding a new icon means adding one wrapper plus an entry in the map subset when needed.
+- **Done when:** only `ui/icons/index.tsx` imports `lucide-react`; the parity test passes for every map icon; the map subset stays in lockstep with the wrapped Lucide icons; adding a new icon means adding one wrapper plus an entry in the map subset when needed.
 
 ---
 
@@ -113,8 +123,18 @@ Recorded 2026-12-15 (triage).
 ### B1. Consistency and neatness pass — layout unchanged — P1
 - **Problem:** the design brief ("warm, approachable, The Quiet Wayfinder") is not visible in the product: system-ui everywhere, neutral cards, no product typography hierarchy; feature stylesheets each invent padding/type for cards and rows (10/12/16px paddings; `controls.md` lists a long set of locally styled surfaces).
 - **Constraint:** keep the existing layout, screen structure and control placement. The work is standardising what is already there — not moving, adding or removing panels.
-- **Action:** define one recipe each for card, list row, section heading, chip row and status row; apply them in place to Explore, Stops, Plan and More; replace one-off padding/type values with the recipes and tokens without changing element order or layout; remove dead and contradictory declarations; update `DESIGN.md` recipes.
-- **Done when:** before/after screenshots keep the same layout skeleton and show consistent spacing, type, radii and states across the four areas; `controls.md`'s locally styled surface list shrinks.
+- **Action (recipes approved in triage 2026-12-15, using existing tokens only):** define one recipe each for card, list row, section heading, chip row and status row; apply them in place to Explore, Stops, Plan and More; replace one-off padding/type values with the recipes and tokens without changing element order or layout; remove dead and contradictory declarations; update `DESIGN.md` recipes.
+  - Card: `--surface-card`, 1px `--border-card`, radius 10px (`--radius-card`), padding 12px.
+  - List row: 12px vertical / 8px horizontal padding, 36px minimum height.
+  - Section heading: 16px, weight 600; panel titles stay 20px (`--font-size-xl`) so hierarchy is not flattened.
+  - Chip row: 8px gap. Status row: 12px text + status dot.
+  - Typography stays `--sans` (no new font).
+  - Grouped list rows (Plan journey summaries, route timeline) stay borderless with radius 0 as the "row inside a card" variant.
+- **Known differences from the current UI (accepted with the recipes):**
+  - Explore result cards: radius 12px → 10px, padding `10px 12px` → 12px, background `--surface-muted` → `--surface-card`.
+  - Primary list rows shrink: More rows `min-height: 54px` → 36px; Explore results `min-height: 3.5rem` → 36px; row padding `8px 10px` → `12px 8px`.
+  - Stop cards already use `--surface-card` / `--radius-card` / `--border-card`; the recipe mainly removes their shadow variance and normalises padding.
+- **Done when:** before/after screenshots keep the same layout skeleton and show consistent spacing, type, radii and states across the four areas; the recipe deltas above are visible and intentional; `controls.md`'s locally styled surface list shrinks.
 
 ### B2. Minimal default content on root screens — definition and bounds — P1
 - **Problem:** root screens are mostly empty space with one line of text — Explore's empty state is an icon plus "Search for a venue"; Plan is two inputs in a 360px column; More is four rows above a large empty area. The app already holds 729 venues, 39 food venues, favourites, and personal waypoints.
@@ -133,9 +153,9 @@ Recorded 2026-12-15 (triage).
 - **Done when:** screenshots show at most one bounded block per root screen; blocks vanish when there is no data; no new network traffic; no screen gains an explanatory paragraph.
 
 ### B3. Map clarity and themed map chrome — P1
-- **Problem:** the legend always shows five entries including Origin/Destination when no journey exists, and "On selected route" vs "Other bus stop" use near-identical hollow circles (`ui/styles/shared/map.css:115`). Stop labels and basemap labels collide at default zoom (`docs/qa/screenshots/issue-629-after/*-explore.jpg`, `*-stops.jpg`). MapLibre's stock `NavigationControl` (`infrastructure/map/lifecycle.ts:126`) is unthemed white in dark themes and Rainroom (`dark-plan.jpg`). The dev-only "Test time" control is gated by `import.meta.env.DEV` and is not a production issue.
-- **Action:** render only the legend rows relevant to the current state, differentiate stop marker shapes, declutter labels at low zoom (native collision once B4/D4 land), and theme or replace the MapLibre zoom/compass control.
-- **Done when:** screenshots in all themes show a themed map control, a contextual legend, and no overlapping label clusters at the default camera.
+- **Problem:** the legend always shows five entries including Origin/Destination when no journey exists, and "On selected route" vs "Other bus stop" use near-identical hollow circles (`ui/styles/shared/map.css:115`). Stop labels and basemap labels collide at default zoom (`docs/qa/screenshots/issue-629-after/*-explore.jpg`, `*-stops.jpg`). MapLibre's stock `NavigationControl` (`infrastructure/map/lifecycle.ts:126`) is unthemed white in dark themes. The dev-only "Test time" control is gated by `import.meta.env.DEV` and is not a production issue.
+- **Action (confirmed in triage 2026-12-15):** render only the legend rows relevant to the current state (hide Origin/Destination unless a journey exists; hide route rows unless a route is selected); differentiate stop marker shapes (selected/on-route stop = filled accent marker, other stop = hollow muted ring, origin/destination keep their own glyphs); replace the stock `NavigationControl` with a NUSGo-themed map control built from `IconButton` + theme tokens (do not restyle MapLibre's CSS); label decluttering is handled by D4's native MapLibre collision, not in this item.
+- **Done when:** screenshots in all five themes show a themed map control, a contextual legend, and no overlapping label clusters at the default camera (label cleanliness arrives with D4).
 
 ### B4. Copy and terminology alignment — P0 quick win
 - **Problem:** one screen uses four names for the same workflow: "Find venue" (segmented control), "Find a venue" (heading, `features/explore/explore-content.tsx:57-62`), "Search for a venue" (empty state), "Search places or bus stops" (placeholder). `CONTEXT.md` defines the canonical term as **Find venue**.
@@ -193,12 +213,13 @@ Recorded 2026-12-15 (triage).
 
 ### C1. Write and apply a motion spec — P1
 - **Problem:** there is no motion system. 50 CSS files contain 6 `@keyframes` and 25 transitions; `--motion-duration-fast/standard/panel` appear in only 9 stylesheets. Panels, tabs, search results, venue details and journey results switch with `[hidden]`/conditional render — hard cuts — while a few controls animate.
-- **Action:** add `docs/ui/motion.md` defining four primitives and their tokens:
-  1. Press/hover (≈120ms, `--motion-duration-fast`).
-  2. Panel/detail transition (slide + fade, ≈180–220ms).
-  3. Result/list enter (6–8px rise + fade, ~30ms stagger, capped).
-  4. Number-change tick for arrivals; plus a velocity handoff for sheet snaps.
-  Apply the primitives to panel switches, detail open/back, search results, route stops and journey results. Every primitive has a reduced-motion equivalent.
+- **Action (values confirmed in triage 2026-12-15):** add `docs/ui/motion.md` defining four primitives and their tokens, grounded in Material 3 tokens (duration `short3` 150ms, `short4` 200ms, `medium1` 250ms; easing `emphasized` `cubic-bezier(0.2, 0, 0, 1)`, `emphasized-decelerate` `cubic-bezier(0.05, 0.7, 0.1, 1)`, `emphasized-accelerate` `cubic-bezier(0.3, 0, 0.8, 0.15)`) and Material's mobile timing guidance (enters 225ms, exits 195ms, mobile transitions ~300ms, desktop 150–200ms):
+  1. Press/hover: **140ms** (`--motion-duration-fast`), standard easing.
+  2. Panel/detail transition: enter **180ms** (`--motion-duration-standard`) with emphasized-decelerate, 8px slide + fade; exit **140ms** with emphasized-accelerate. Larger panel/sheet moves keep `--motion-duration-panel` (220ms). Leave Base UI Drawer's own sheet transition as-is (drop the velocity-handoff idea).
+  3. Result/list enter: **180ms**, 6px rise + fade, **30ms stagger capped at 4 items** (worst case 270ms).
+  4. Number-change tick for arrivals: **200ms** crossfade/slide with tabular numerals, no layout shift.
+  - Add easing tokens `--motion-ease-standard`, `--motion-ease-decelerate`, `--motion-ease-accelerate`; reuse the existing duration tokens (reduced-motion already zeroes them in `tokens.css`).
+  - Apply the primitives to panel switches, detail open/back, search results, route stops and journey results. Every primitive has a reduced-motion equivalent.
 - **Done when:** motion values live only in tokens; the four primitives cover all state changes; reduced-motion check shows no movement.
 
 ### C2. Decorative noise — resolved by A6
@@ -220,9 +241,9 @@ Recorded 2026-12-15 (triage).
 - **Done when:** the browser never requests `shuttle-timing.json`; backend tests unchanged; startup payload drops ~293 KB.
 
 ### D2. Stop shipping and precaching backend-only data — P0
-- **Problem:** `frontend/public/data/walking-stop-graph.json` (143 KB) is only used by the backend/planning side (the frontend references only its validator in a generator script). `frontend/public` is copied to `dist` and the service-worker plugin (`vite.config.ts:55-59`) precaches every public file, so each install downloads and caches it. Review `lta-public-bus-stops.json` and `transit-verification.json` the same way.
-- **Action:** move backend-only files out of `public/` (serve from the API/backend data dir) or exclude them from the precache list; keep the checked-in canonical source working with the deploy docs (`docs/local-services.md`).
-- **Done when:** a production build's precache list and assets contain only files the browser uses; docs updated.
+- **Problem:** `frontend/public/data/walking-stop-graph.json` (143 KB) is used by the backend and by frontend benchmark/generator scripts, never at app runtime; `lta-public-bus-stops.json` is backend-only; `transit-verification.json` is read only by a frontend test. `frontend/public` is copied to `dist` and the service-worker plugin (`vite.config.ts:55-59`) precaches every public file, so each install downloads and caches them.
+- **Action (confirmed in triage 2026-12-15):** add those three files to the service-worker precache ignore list in `vite.config.ts`. Do not move the files — keep the checked-in canonical paths working with the backend's `NUSGO_DATA_DIR` and `scripts/generate-walking-stop-graph.mjs` (see `docs/local-services.md`).
+- **Done when:** a production build's precache manifest excludes the three files and contains only files the browser uses at runtime; the canonical checked-in files and backend/script paths are unchanged.
 
 ### D3. Reduce the remaining startup data and validation cost — P1
 - **Problem:** after D1, startup still parses and validates ~540 KB of JSON (`venues.json` 121 KB, `buildings.json` 140 KB, `shuttle-routes.geojson` 261 KB, `shuttle-network.json` 13 KB, `food.json` 6 KB) with full validators on the main thread before the app is usable.
@@ -292,9 +313,21 @@ Recorded 2026-12-15 (triage).
 
 ---
 
+## Triage status
+
+Recorded 2026-12-15. "Ready" means all specifics are confirmed and only execution remains; "Awaiting triage input" means a choice or investigation is still open (see the item).
+
+| Status | Items |
+| --- | --- |
+| **Ready for execution** | A4, D1, D2, B3, B4, B7 (Phase 1); A1 (includes the confirmed A3 mapping), A2, A6, A7, C1 (Phase 2); B1, B5, B6, B12 (Phase 3); D4, D6, D5 (Phase 4); B9, E1, E4 (Phase 5). A1's only open wording choice is whether `docs/ui/astryx-inventory.md` is marked superseded or deleted. |
+| **Awaiting triage input** | B2 (optional Recent blocks / recents storage), B11 (select vs swatch grid), B8 (query-param contract), D3 (direction for deferring route geometry), A5 (radius-token role mapping), B10 (full-detent tab bar / handle target), C3 (depends on C1 arrival tick; suppression retest), E3 (owner doc for UI rules), F3 (maintainer acceptance). |
+| **Deferred per DEC-5** | E2, F1, F2. |
+
+---
+
 ## Suggested sequencing
 
-All decisions are now resolved (DEC-1 to DEC-5); no decision blocks implementation.
+All decisions are now resolved (DEC-1 to DEC-5), and the Phase 1/2 triage specifics above are confirmed; items still awaiting triage input are listed above and do not block the ready items.
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
 2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.

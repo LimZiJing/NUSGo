@@ -76,7 +76,7 @@ export function VenueSearch({
         <SearchField
           id="explore-venue-search-input"
           aria-labelledby="explore-content-heading"
-          placeholder="Search places or bus stops"
+          placeholder="Search venues or bus stops"
           value={query}
           inputRef={inputRef}
           onFocus={() => {
@@ -90,7 +90,7 @@ export function VenueSearch({
           <IconButton
             variant="plain"
             className="explore-content-search-clear"
-            label="Clear venue search"
+            label="Clear search"
             icon={<CloseIcon />}
             onClick={() => {
               onQueryChange('')
@@ -102,10 +102,10 @@ export function VenueSearch({
       <div className="navigation-panel-content explore-content-search-body">
         {!venues || searchState.failed ? (
           <p className="explore-content-status" role="status" aria-live="polite">
-            Venue search is unavailable right now. Bus route browsing is still available.
+            Find venue is unavailable right now. Bus route browsing is still available.
           </p>
         ) : query.trim() ? (
-          <ScrollArea className="navigation-panel-scroll-content explore-content-results" aria-label="Venue search results">
+          <ScrollArea className="navigation-panel-scroll-content explore-content-results" aria-label="Find venue results">
             {searchState.results.length > 0 ? (
               searchState.results.map((item) => {
                 if (item.kind === 'stop') {
@@ -172,14 +172,14 @@ export function VenueSearch({
               })
             ) : (
               <p className="explore-content-status" role="status" aria-live="polite">
-                No matching places or bus stops.
+                No matching venues or bus stops.
               </p>
             )}
           </ScrollArea>
         ) : (
           <div className="explore-content-search-prompt">
             <SearchIcon />
-            <p>Search for a place or bus stop</p>
+            <p>Search for a venue or bus stop</p>
           </div>
         )}
       </div>

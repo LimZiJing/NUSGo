@@ -38,7 +38,7 @@ function getStops(source: ExploreSearchSources['stops']): readonly TransitStop[]
 }
 
 /**
- * Find-a-venue search over bus stops, buildings, rooms and foods, returned as one ranked list.
+ * Find venue search over bus stops, buildings, rooms and foods, returned as one ranked list.
  * Results rank by match quality first (exact, then prefix, then partial), then stops before
  * buildings before rooms and foods, then by key. A room that is itself a whole building appears once,
  * as that building; foods keep their own results. Venues without coordinates

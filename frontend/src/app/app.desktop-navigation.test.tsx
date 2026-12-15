@@ -734,12 +734,12 @@ describe('desktop shared navigation shell', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'Explore' }))
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Stops' }))
     await user.click(screen.getByRole('button', { name: 'Explore' }))
 
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Find venue' }).getAttribute('aria-pressed')).toBe('true')
   })
 

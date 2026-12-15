@@ -83,6 +83,6 @@ describe('VenueSearch', () => {
     renderSearch('')
     expect(screen.queryByLabelText('Place category')).toBeNull()
     expect(screen.queryByRole('combobox')).toBeNull()
-    expect(screen.getByText('Search for a place or bus stop')).toBeTruthy()
+    expect(screen.getByText('Search for a venue or bus stop')).toBeTruthy()
   })
 })

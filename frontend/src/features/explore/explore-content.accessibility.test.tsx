@@ -142,7 +142,7 @@ describe('ExploreContent accessibility workflows', () => {
     expect(screen.getByRole('region', { name: 'Bus routes' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Bus routes' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('button', { name: 'Find venue' }).getAttribute('aria-pressed')).toBe('false')
-    expect(screen.queryByRole('searchbox', { name: 'Find a venue' })).toBeNull()
+    expect(screen.queryByRole('searchbox', { name: 'Find venue' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Explore' })).toBeNull()
   })
 
@@ -152,8 +152,8 @@ describe('ExploreContent accessibility workflows', () => {
 
     await user.click(screen.getByRole('button', { name: 'Find venue' }))
 
-    expect(screen.getByRole('region', { name: 'Find a venue' })).toBeTruthy()
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Find venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
   })
 
   it('does not handle Escape while its tab is inactive', async () => {
@@ -162,7 +162,7 @@ describe('ExploreContent accessibility workflows', () => {
 
     await user.keyboard('{Escape}')
 
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
   })
 
   it('closes a map popup before handling Escape in the current context', async () => {
@@ -176,7 +176,7 @@ describe('ExploreContent accessibility workflows', () => {
     await user.keyboard('{Escape}')
 
     expect(onDismissMapPopup).toHaveBeenCalledOnce()
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
   })
 
   it('does not show successful resource counts in Explore or Bus routes modes', async () => {
@@ -258,7 +258,7 @@ describe('ExploreContent accessibility workflows', () => {
       </PanelWithOutsideControls>,
     )
     const mapControl = screen.getByRole('button', { name: 'Map control' })
-    const exploreSearch = screen.getByRole('searchbox', { name: 'Find a venue' })
+    const exploreSearch = screen.getByRole('searchbox', { name: 'Find venue' })
     const otherControl = screen.getByRole('button', { name: 'Other visible control' })
 
     mapControl.focus()
@@ -298,16 +298,16 @@ describe('ExploreContent accessibility workflows', () => {
 
   it('uses labelled native structure for venue search', () => {
     render(<PanelHarness initialState={venueSearchState} />)
-    const search = screen.getByRole('searchbox', { name: 'Find a venue' })
+    const search = screen.getByRole('searchbox', { name: 'Find venue' })
 
     expect(search).toBeTruthy()
 
-    const panel = screen.getByRole('region', { name: 'Find a venue' })
+    const panel = screen.getByRole('region', { name: 'Find venue' })
     expect(panel.getAttribute('aria-labelledby')).toBe('explore-content-heading')
     expect(panel.querySelector('.navigation-panel-content')).toBeTruthy()
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByText('Venue search opened.')).toBeTruthy()
-    expect(screen.getByText('Search for a place or bus stop')).toBeTruthy()
+    expect(screen.getByText('Find venue opened.')).toBeTruthy()
+    expect(screen.getByText('Search for a venue or bus stop')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Bus routes' })).toBeTruthy()
     expect(screen.queryByText('Search by venue code or room name.')).toBeNull()
   })
@@ -315,11 +315,11 @@ describe('ExploreContent accessibility workflows', () => {
   it('preserves query history, operates by keyboard, and focuses venue details', async () => {
     const user = userEvent.setup()
     render(<PanelHarness initialState={venueSearchState} />)
-    const search = screen.getByRole('searchbox', { name: 'Find a venue' })
+    const search = screen.getByRole('searchbox', { name: 'Find venue' })
 
     await user.type(search, 'COM1')
     await user.tab()
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear venue search' }))
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear search' }))
     await user.tab()
     const result = screen.getByRole('button', { name: /COM1-0210/ })
     expect(result.getAttribute('aria-label')).toBe('COM1-0210, room, Computing 1, Level 2')
@@ -337,7 +337,7 @@ describe('ExploreContent accessibility workflows', () => {
     expect(screen.queryByRole('button', { name: 'Bus routes' })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Find venue' }))
-    const restoredSearch = await screen.findByRole('searchbox', { name: 'Find a venue' })
+    const restoredSearch = await screen.findByRole('searchbox', { name: 'Find venue' })
     await waitFor(() => expect((restoredSearch as HTMLInputElement).value).toBe('COM1'))
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /COM1-0210/ })))
   })
@@ -347,7 +347,7 @@ describe('ExploreContent accessibility workflows', () => {
     const onNavigateToVenue = vi.fn()
     render(<PanelHarness initialState={venueSearchState} onNavigateToVenue={onNavigateToVenue} />)
 
-    await user.type(screen.getByRole('searchbox', { name: 'Find a venue' }), 'COM1-0210')
+    await user.type(screen.getByRole('searchbox', { name: 'Find venue' }), 'COM1-0210')
     await user.click(screen.getByRole('button', { name: /COM1-0210/ }))
     await user.click(screen.getByRole('button', { name: 'Navigate' }))
 
@@ -373,7 +373,7 @@ describe('ExploreContent accessibility workflows', () => {
       />,
     )
 
-    await user.type(screen.getByRole('searchbox', { name: 'Find a venue' }), 'yih')
+    await user.type(screen.getByRole('searchbox', { name: 'Find venue' }), 'yih')
     await user.click(await screen.findByRole('button', { name: 'YIH (Central Square), Canteen' }))
     expect(await screen.findByRole('heading', { name: 'YIH (Central Square), Canteen' })).toBeTruthy()
     expect(screen.getByText('Venue details opened for YIH (Central Square).')).toBeTruthy()
@@ -386,7 +386,7 @@ describe('ExploreContent accessibility workflows', () => {
     const user = userEvent.setup()
     render(<PanelHarness initialState={venueSearchState} />)
 
-    await user.type(screen.getByRole('searchbox', { name: 'Find a venue' }), 'COM1')
+    await user.type(screen.getByRole('searchbox', { name: 'Find venue' }), 'COM1')
     await user.click(screen.getByRole('button', { name: 'Bus routes' }))
     expect(screen.getByRole('button', { name: 'Bus routes' }).getAttribute('aria-pressed')).toBe('true')
     expect(screen.queryByRole('button', { name: 'Hide explore panel' })).toBeNull()
@@ -397,7 +397,7 @@ describe('ExploreContent accessibility workflows', () => {
     const venueSegment = screen.getByRole('button', { name: 'Find venue' })
     expect(venueSegment.getAttribute('aria-pressed')).toBe('true')
     await waitFor(() => expect(document.activeElement).toBe(venueSegment))
-    expect((screen.getByRole('searchbox', { name: 'Find a venue' }) as HTMLInputElement).value)
+    expect((screen.getByRole('searchbox', { name: 'Find venue' }) as HTMLInputElement).value)
       .toBe('COM1')
   })
 
@@ -421,7 +421,7 @@ describe('ExploreContent accessibility workflows', () => {
     await user.click(screen.getByRole('button', { name: 'Find venue' }))
     const venueSegment = screen.getByRole('button', { name: 'Find venue' })
     expect(venueSegment.getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('searchbox', { name: 'Find a venue' })).toBeTruthy()
+    expect(screen.getByRole('searchbox', { name: 'Find venue' })).toBeTruthy()
     await waitFor(() => expect(document.activeElement).toBe(venueSegment))
   })
 

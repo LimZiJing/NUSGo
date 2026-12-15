@@ -58,7 +58,7 @@ function getExplorePanelHeading(state: ExploreState, communityMode: boolean): st
   if (communityMode) return 'Community Waypoints'
   if (state.mode === 'bus-routes') return EXPLORE_LABELS.busRoutes
   if (state.mode === 'venue-detail') return 'Venue details'
-  return 'Find a venue'
+  return EXPLORE_LABELS.venue
 }
 
 function getExplorePanelAnnouncement(
@@ -73,8 +73,7 @@ function getExplorePanelAnnouncement(
     const venue = state.selectedVenue.venue
     return `Venue details opened for ${venue.kind === 'food' ? venue.name : venue.roomName}.`
   }
-  if (state.mode === 'venue-search') return 'Venue search opened.'
-  if (state.mode === 'neutral') return 'Venue search opened.'
+  if (state.mode === 'venue-search' || state.mode === 'neutral') return 'Find venue opened.'
   return 'Map context closed.'
 }
 

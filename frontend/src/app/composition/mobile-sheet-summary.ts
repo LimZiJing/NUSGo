@@ -71,5 +71,5 @@ export function getExploreSheetSummary(
   if (state.mode === 'bus-routes') {
     return selectedRoute ? `Explore · Route ${selectedRoute.id}` : 'Explore · Bus routes'
   }
-  return 'Explore · Search venues'
+  return 'Explore · Find venue'
 }

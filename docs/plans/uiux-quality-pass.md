@@ -60,8 +60,8 @@ Recorded 2026-12-15 (triage).
   - `ui/map-overlay-icon-button.tsx` — Astryx-backed adapter → NUSGo `IconButton` with the existing 44px map-overlay styling and state/label props preserved.
   - `ui/styles/shared/index.css` — remove `@import '@astryxdesign/core/astryx.css'`.
   - Remove `@astryxdesign/core`, `@astryxdesign/cli` and `@stylexjs/stylex` from `frontend/package.json`; update the lockfile.
-  - Docs/guidance: remove the Astryx block and scope note from `AGENTS.md`; mark `docs/ui/astryx-inventory.md` superseded (or delete it); update the Astryx references in `docs/ui/controls.md` (migration checklist / MapOverlayIconButton wording). Keep `docs/qa/settings-bundle-impact.md` as a historical record.
-- **Action:** execute the slice in the order above, smallest first; re-run the theme-token and control tests; verify focus rings, touch highlights, 36/44px targets and the six-theme palettes for every migrated control.
+  - Docs/guidance: remove the Astryx block and scope note from `AGENTS.md`; delete `docs/ui/astryx-inventory.md` (its PR-scoped bundle history already lives in `docs/qa/settings-bundle-impact.md`); update the Astryx references in `docs/ui/controls.md` (migration checklist / MapOverlayIconButton wording). Keep `docs/qa/settings-bundle-impact.md` as a historical record.
+- **Action:** execute the slice in the order above, smallest first; re-run the theme-token and control tests; verify focus rings, touch highlights, 36/44px targets and all five theme palettes for every migrated control.
 - **Done when:** no source file imports `@astryxdesign/*`; `astryx.css` is no longer loaded; the dependencies and docs are updated; the bundle delta is measured and recorded in the commit/PR.
 
 ### A2. Remove dead and oversized dependencies — P1
@@ -90,8 +90,8 @@ Recorded 2026-12-15 (triage).
 
 ### A5. Consolidate design scales — P2
 - **Problem:** `docs/ui/scales.md` defines type/radius/spacing scales, and `type-scale.test.ts` enforces font sizes, but radius still has 10 tokens (`sm` through `pill` including `status`, `panel`, `timeline`), `--space` is bypassed by 561 raw `px` values in feature CSS, 10px spacing is explicitly "not migrated yet", and display sizes above 24px are literals.
-- **Action:** collapse radii to 4 roles (control, card, panel, pill), finish the 10px spacing migration where the rounding rule in `scales.md` applies, remove display-size literals that no product screen uses, and update `scales.md`.
-- **Done when:** the token tables match what the code uses; the CSS checks pass; no unused scale tokens remain.
+- **Action (mapping confirmed in triage 2026-12-15):** collapse radii to 4 roles: `control` 10px (keep `md` 8px for the nested inner radius), `card` 10px, `panel` 6px, `pill` 999px; snap `sm` (4px) and `status` (5px) → `panel`, `md` (8px) → `control`, `lg` (12px) and `timeline` (14px) → `card`. Keep the old alias names in `tokens.css` until stylesheets are migrated, then delete them. Finish the 10px spacing migration where the rounding rule in `scales.md` applies, remove display-size literals no product screen uses (30/36/56px; 56px survives only in the dev gallery removed by A4), and update `scales.md` and `DESIGN.md`'s frontmatter.
+- **Done when:** the token tables match what the code uses (only the four radius roles remain); the CSS checks pass; no unused scale tokens remain.
 
 ### A6. Remove Rainroom; keep five themes (DEC-2 resolved) — P1
 - **Problem:** the app ships six themes; `frontend/DESIGN.md` still says "five named themes"; `docs/ui/controls.md` documents Rainroom as a sixth. Rainroom adds 417 CSS lines, two animated SVG layers, a component, and theme-specific z-index overrides for a decorative effect that contradicts the "Quiet Wayfinder" brief.
@@ -140,16 +140,17 @@ Recorded 2026-12-15 (triage).
 - **Problem:** root screens are mostly empty space with one line of text — Explore's empty state is an icon plus "Search for a venue"; Plan is two inputs in a 360px column; More is four rows above a large empty area. The app already holds 729 venues, 39 food venues, favourites, and personal waypoints.
 - **What "useful content" means here:** a small set of shortcuts to things the user can act on immediately, built only from data the app already has. It is not filler, explanation, or a feed. Hard limits:
   - At most **one** compact block per root screen, max **4 rows** (or one row of 4 chips). No multiple blocks stacked.
-  - Only shown when it has real items. Recent searches/places appear only after the user has history; favourites only when saved; saved waypoints only when present. An empty block is **hidden**, never replaced with placeholder or explanatory text.
-  - No explanatory paragraphs or promotional copy; at most a single short label (e.g. "Recent"). Icons + short labels preferred over sentences.
+  - Only shown when it has real items. Blocks appear only when backed by existing data; an empty block is **hidden**, never replaced with placeholder or explanatory text.
+  - No explanatory paragraphs or promotional copy; at most a single short label (e.g. "Saved places"). Icons + short labels preferred over sentences.
   - Lower visual weight than the primary control (search field / endpoint inputs): use existing muted text and secondary surfaces; sits below the primary control and disappears when the user starts typing.
-  - No new network requests, no new data source, no sorting/ranking logic beyond recency from existing local storage.
+  - No new network requests, no new data source, no new local storage, no sorting/ranking logic.
   - Keyboard order follows the visual order; shortcuts are real buttons/links with accessible names.
 - **Per screen:**
-  - **Explore:** search field (primary); below it one row of four shortcuts — Rooms, Food, Buildings, Bus stops — using the existing venue-kind icons, each opening that filter/list. Optionally one "Recent" row of up to 3 recent searches/places, only after history exists. Nothing else.
+  - **Explore:** search field (primary); below it one row of four shortcuts — Rooms, Food, Buildings, Bus stops — using the existing venue-kind icons, each opening that filter/list. Always shown (venue data exists). No Recent row and no recents storage in this pass. Nothing else.
   - **Stops:** already populated (Nearby list). No new block; the existing location notice stays.
-  - **Plan:** origin/destination inputs (primary); optionally up to 3 rows of recent trips or saved places (personal waypoints), only when they exist. If none exist, leave the space empty.
+  - **Plan:** origin/destination inputs (primary); up to 3 rows of saved places (existing personal waypoints), only when they exist. No recent-trips storage; if none exist, leave the space empty.
   - **More:** no new content. Four rows and open space are fine.
+- **Confirmed in triage 2026-12-15:** optional Recent blocks are dropped from this pass — no new localStorage key, no privacy surface. Only existing data backs the blocks.
 - **Done when:** screenshots show at most one bounded block per root screen; blocks vanish when there is no data; no new network traffic; no screen gains an explanatory paragraph.
 
 ### B3. Map clarity and themed map chrome — P1
@@ -179,7 +180,11 @@ Recorded 2026-12-15 (triage).
 
 ### B8. Minimal URL and history state (DEC-3 resolved) — P1
 - **Problem:** the only URL parsing is `parsePushClickTarget` (`pwa/push-click.ts`, `?stop=` / `?view=stops`); `app.tsx:492` only clears the query. Refresh resets to Explore, nothing is shareable, and the browser/OS back gesture leaves the app instead of stepping back a panel.
-- **Action (minimal approved scope):** sync view and selected stop/venue/route to query params via `history.pushState` with `popstate` handling; reuse the existing `?view=`/`?stop=` shapes so push links stay compatible. Keep personal waypoint data, notes and coordinates out of the URL. Do not conflict with `scheduleLaunchPushClick`'s query clearing.
+- **Action (minimal approved scope; param contract confirmed in triage 2026-12-15):**
+  - Query params: `?view=explore|stops|plan|more`, `?stop=<id>`, `?venue=<id>`, `?route=<id>`. Unknown or invalid values are ignored with the same untrusted-input handling as `parsePushClickTarget`. Existing `?view=stops` and `?stop=<id>` shapes stay compatible so push links still deep-link.
+  - Use `history.pushState` for user-initiated view/selection changes so Back steps in-app; use `replaceState` when the current entry is corrected or cleared.
+  - After `scheduleLaunchPushClick` handles and clears the query, do not write params back until the next user action.
+  - Keep personal waypoint data, notes, coordinates and search text out of the URL.
 - **Done when:** reload, share link, and back/forward restore view and selection in a browser check; stored/pushed notifications still deep-link.
 
 ### B9. Map accessibility — P2
@@ -189,13 +194,13 @@ Recorded 2026-12-15 (triage).
 
 ### B10. Mobile chrome budget — P2
 - **Problem:** the tab bar stays visible at the full sheet detent (`ui/mobile/styles/sheet.css:149`, `ui/mobile/styles/layout.css:26-36`), so a "full" sheet never reaches the top content area; the collapsed handle row is a documented 24px target.
-- **Action:** review whether full detent should hide/recede the tab bar and whether the handle target can reach 36px without breaking the grabber spacing.
-- **Done when:** mobile screenshots at 390 × 844 show the chosen behaviour and `controls.md` exceptions match.
+- **Action (confirmed in triage 2026-12-15):** at the full sheet detent hide the tab bar (fade it out); switching tabs still works by collapsing the sheet. Keep the tab bar visible at the partial detent. Keep the handle visually 24px but extend its hit area to at least 36px via invisible padding or a pseudo-element, preserving the 10px spacing above and below. Update `docs/ui/controls.md` exceptions and `frontend/DESIGN.md` (Layout and Mobile Sheet currently say the full position stays above the tab bar / keep the bottom tab bar reachable).
+- **Done when:** mobile screenshots at 390 × 844 show the chosen behaviour (tab bar hidden at full detent) and `controls.md` exceptions match.
 
 ### B11. Settings simplification — P2
 - **Problem:** Appearance stacks a Light/Dark/System segmented control, a separate "Other themes" select and a minute-format segmented control — three controls of chrome for preferences with limited effect.
-- **Action:** fold the theme choice into one control (one select or one grid of swatches) and keep minute format as a compact choice; verify contrast tokens still pass.
-- **Done when:** Appearance shows one theme control and one minute-format control with unchanged keyboard behaviour.
+- **Action (confirmed in triage 2026-12-15):** replace the Light/Dark/System segmented control and "Other themes" dropdown with one existing NUSGo `Select` listing System, Light, Dark, NUS, Matcha and Sakura. Keep minute format as its own compact control. Verify contrast tokens still pass.
+- **Done when:** Appearance shows one theme control (six options) and one minute-format control with unchanged keyboard behaviour.
 
 ### B12. Icon-first controls and text restraint — P1
 - **Problem:** several actions and states are carried by text alone even where a conventional icon exists (e.g. the label-only `BackButton` mode, `"Clear search"` text button at `features/waypoints/personal/components/personal-waypoint-list.tsx:261`, `"Try again"` recovery button), and some screens rely on sentences where an icon + short label would scan faster. The product rule is still: never icon-only without an accessible name, and never rely on an icon to carry meaning the label does not state.
@@ -228,8 +233,8 @@ Recorded 2026-12-15 (triage).
 
 ### C3. Make live arrival timings feel alive — P2
 - **Problem:** arrival numbers tick in place with no change cue (live bus arrival timings are always on and are not affected by DEC-4). The opt-in 3D live-bus marker layer stays off by default per DEC-4. Motion-suppression machinery in `mobile-sheet.tsx:48-116` exists to stop disclosure transitions firing during sheet snaps.
-- **Action:** add the arrival-change tick (C1 item 4) to the always-on Stops arrival rows; leave the 3D bus layer opt-in; once sheet motion is owned by the spec, retest whether the double-rAF/`getAnimations()` suppression is still needed.
-- **Done when:** changed arrival times are visibly animated without layout shift; the sheet snap has one motion path with no suppression hack if possible.
+- **Action (confirmed in triage 2026-12-15):** fold C3 into C1 as its final slice, using C1's confirmed number-change primitive (200ms crossfade/slide, tabular numerals, no layout shift) on the always-on Stops arrival rows. Leave the 3D bus layer opt-in. Keep the `mobile-sheet.tsx` double-rAF/`getAnimations()` suppression in place by default; remove it only if a test proves a single motion path works.
+- **Done when:** changed arrival times are visibly animated without layout shift; reduced-motion and stale/expiry behaviour tests still pass.
 
 ---
 
@@ -247,8 +252,8 @@ Recorded 2026-12-15 (triage).
 
 ### D3. Reduce the remaining startup data and validation cost — P1
 - **Problem:** after D1, startup still parses and validates ~540 KB of JSON (`venues.json` 121 KB, `buildings.json` 140 KB, `shuttle-routes.geojson` 261 KB, `shuttle-network.json` 13 KB, `food.json` 6 KB) with full validators on the main thread before the app is usable.
-- **Action:** measure what is actually needed at first paint versus on demand; trim fields the UI never displays; consider serving a pre-processed client payload from the API or deferring route geometry until Explore → Bus routes or a selected route needs it.
-- **Done when:** initial parse/validation time and bytes are measured before and after; the app remains correct with data unavailable (existing fail-closed rules).
+- **Action (direction confirmed in triage 2026-12-15):** defer loading `shuttle-routes.geojson` (261 KB) until Explore → Bus routes or a selected route needs it, loading and validating it on demand. Do not add an API-preprocessed client payload in this pass. Trim fields the UI never displays only where validation permits without contract churn. Record before/after parse time and bytes.
+- **Done when:** initial parse/validation time and bytes are measured before and after; route geometry is not loaded at first paint; the app remains correct with data unavailable (existing fail-closed rules).
 
 ### D4. Render bus stops as map layers — P1
 - **Problem:** `infrastructure/map/shuttle-stops.ts` creates a DOM `Marker` and a prebuilt `Popup` with DOM content for every stop at startup (`:441-490`), plus an invisible obstacle symbol layer and two label layers (`:48-109`, `:192-337`) to make MapLibre labels avoid DOM dots; every `zoom` event loops all markers and writes classes/styles/aria (`:379-393`, `:492`).
@@ -281,8 +286,8 @@ Recorded 2026-12-15 (triage).
 - **Done when:** one command formats a file to the project style; coding standards match the tooling.
 
 ### E3. Docs consolidation and drift — P2
-- **Problem:** duplicated and stale UI rules: `DESIGN.md` says five themes vs six shipped; `docs/ui/astryx-inventory.md` records PR-scoped bundle numbers as if current; `AGENTS.md`, `docs/agents/*`, `docs/ui/*`, and `CONTEXT.md` overlap; the handoff check asks contributors to grep docs for stale wording. `docs/ui/controls.md` carries long rationale blocks for token percentages.
-- **Action:** make one UI doc the owner for controls, scales, themes and motion (with the others linking to it); remove superseded prose and historical measurements (move measurements to `docs/qa/`); keep `AGENTS.md` as links only.
+- **Problem:** duplicated and stale UI rules: `DESIGN.md` says five themes vs six shipped; `docs/ui/astryx-inventory.md` records PR-scoped bundle numbers as if current; `AGENTS.md`, `docs/agents/*`, `docs/ui/*`, and `CONTEXT.md` overlap; the handoff check asks contributors to grep docs for stale wording. `docs/ui/controls.md` carries long rationale blocks for token percentages. `frontend/DESIGN.md` also contradicts the shipped design system: its frontmatter repeats old token values (56px/36px display sizes, 18px/16px body, letter-spacing, the 10-token radius scale) that disagree with `docs/ui/scales.md`, and its Layout/Mobile Sheet sections say the full sheet stays above the tab bar and the tab bar stays reachable (contradicted by B10).
+- **Action (confirmed in triage 2026-12-15):** keep topic owners rather than merging into one file — `docs/ui/controls.md` owns controls and themes, `docs/ui/scales.md` owns scales, `docs/ui/motion.md` owns motion — and add `docs/ui/README.md` as the single index. Reduce `AGENTS.md` to links. Move historical measurements to `docs/qa/` (the Astryx inventory is deleted by A1). Revise `frontend/DESIGN.md` to match the shipped design: keep the "Quiet Wayfinder" identity and calm, map-first, neutral character, but replace the aspirational "warm, approachable" wording; remove token values that duplicate or contradict `scales.md` (or link to it instead); update the Layout/Mobile Sheet notes to match B10; keep its colour roles and do/don't rules.
 - **Done when:** each UI rule has one home, and DESIGN/controls/scales/motion agree with the code.
 
 ### E4. CSS ownership follows code splitting — P2
@@ -306,28 +311,29 @@ Recorded 2026-12-15 (triage).
 - **Action (when revisited):** commit a small screenshot harness for 5 key screens × 2–3 themes (plus 390 × 844 mobile for Explore/Stops/Plan) runnable in CI; extend the dev gallery into a state catalog covering empty, loading, error, long-content and reduced-motion states.
 - **Done when:** CI captures and diffs the screenshot set; the gallery renders the page states without a backend.
 
-### F3. Optional privacy-first UX signals — P2 (optional)
+### F3. Optional privacy-first UX signals — P2 (optional, deferred out of this pass)
+- **Status:** deferred out of this pass on 2026-12-15 — not part of the quality pass; revisit later.
 - **Problem:** nothing records aggregate failures (zero-result searches, journey errors, location denials, arrival fetch failures), so UX changes are guesses.
-- **Action:** if maintainers accept, add minimal aggregate counters (server-side counts or local-only diagnostics in Settings). No identifiers, no per-user tracking; check `docs/agents/coding-standards.md` privacy rules first.
+- **Action (when revisited):** local-only diagnostic counters in Settings first (no backend, no identifiers), with the privacy review in `docs/agents/coding-standards.md`.
 - **Done when:** the chosen mechanism is documented and privacy-reviewed.
 
 ---
 
 ## Triage status
 
-Recorded 2026-12-15. "Ready" means all specifics are confirmed and only execution remains; "Awaiting triage input" means a choice or investigation is still open (see the item).
+Recorded 2026-12-15. "Ready" means all specifics are confirmed and only execution remains.
 
 | Status | Items |
 | --- | --- |
-| **Ready for execution** | A4, D1, D2, B3, B4, B7 (Phase 1); A1 (includes the confirmed A3 mapping), A2, A6, A7, C1 (Phase 2); B1, B5, B6, B12 (Phase 3); D4, D6, D5 (Phase 4); B9, E1, E4 (Phase 5). A1's only open wording choice is whether `docs/ui/astryx-inventory.md` is marked superseded or deleted. |
-| **Awaiting triage input** | B2 (optional Recent blocks / recents storage), B11 (select vs swatch grid), B8 (query-param contract), D3 (direction for deferring route geometry), A5 (radius-token role mapping), B10 (full-detent tab bar / handle target), C3 (depends on C1 arrival tick; suppression retest), E3 (owner doc for UI rules), F3 (maintainer acceptance). |
+| **Ready for execution** | All work items: A1–A7, B1–B12, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice). |
+| **Deferred out of this pass** | F3 (optional privacy-first UX signals — local-only counters if revisited). |
 | **Deferred per DEC-5** | E2, F1, F2. |
 
 ---
 
 ## Suggested sequencing
 
-All decisions are now resolved (DEC-1 to DEC-5), and the Phase 1/2 triage specifics above are confirmed; items still awaiting triage input are listed above and do not block the ready items.
+All decisions (DEC-1 to DEC-5) and all item-specific triage questions are resolved; every non-deferred item is ready to execute.
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
 2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.

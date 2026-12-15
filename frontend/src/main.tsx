@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './ui/theme-startup'
 import './index.css'
 import App from './app/app.tsx'
+import { ErrorBoundary } from './ui/error-boundary'
 import { checkApiDataVersion } from './infrastructure/api/compatibility'
 import { refreshPwaInstallationStatus, registerPwaServiceWorker } from './infrastructure/pwa/pwa-runtime'
 
@@ -24,8 +25,10 @@ if (import.meta.env.DEV || __NUSGO_API_ORIGIN__) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {showGallery && Gallery
-      ? <Suspense fallback={null}><Gallery /></Suspense>
-      : <App />}
+    <ErrorBoundary variant="root">
+      {showGallery && Gallery
+        ? <Suspense fallback={null}><Gallery /></Suspense>
+        : <App />}
+    </ErrorBoundary>
   </StrictMode>,
 )

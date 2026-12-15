@@ -5,6 +5,7 @@ import { MainNavigation } from '../../ui/main-navigation'
 import { NavigationPanelShell } from '../../ui/navigation-panel-shell'
 import { NavigationViewShell } from '../../ui/navigation-view-shell'
 import { MorePanelSurface, type MorePanelPage } from '../../ui/more-panel-surface'
+import { ErrorBoundary } from '../../ui/error-boundary'
 import type { MobileSheetDetent, NavigationState } from '../navigation/navigation-state'
 import { getExploreSheetSummary, getPlanSheetSummary } from './mobile-sheet-summary'
 
@@ -94,7 +95,9 @@ export function AppViews({
             sectionProps={{ 'aria-label': 'Trip endpoints' }}
             shellRef={planSheetRef}
           >
-            <PlanContent {...views.plan} />
+            <ErrorBoundary>
+              <PlanContent {...views.plan} />
+            </ErrorBoundary>
           </NavigationPanelShell>
         </NavigationViewShell>
         <NavigationViewShell id="explore-panel" active={!morePanel.open && !waypointPlacementActive && navigation.activeView === 'explore'}>
@@ -121,17 +124,19 @@ export function AppViews({
             sectionProps={{ 'aria-labelledby': 'explore-content-heading' }}
             shellRef={exploreSheetRef}
           >
-            <ExploreContent
-              {...views.explore}
-              routeStopFocusRequest={navigation.activeView === 'explore'
-                ? views.explore.routeStopFocusRequest
-                : null}
-              sheetDetent={isMobileViewport ? navigation.sheets.explore.detent : 'partial'}
-            />
+            <ErrorBoundary>
+              <ExploreContent
+                {...views.explore}
+                routeStopFocusRequest={navigation.activeView === 'explore'
+                  ? views.explore.routeStopFocusRequest
+                  : null}
+                sheetDetent={isMobileViewport ? navigation.sheets.explore.detent : 'partial'}
+              />
+            </ErrorBoundary>
           </NavigationPanelShell>
         </NavigationViewShell>
         <NavigationViewShell id="stops-panel" active={!morePanel.open && !waypointPlacementActive && navigation.activeView === 'stops'}>
-          {views.stops}
+          <ErrorBoundary>{views.stops}</ErrorBoundary>
         </NavigationViewShell>
         <NavigationViewShell id="more-panel" active={morePanel.open}>
           <NavigationPanelShell
@@ -162,7 +167,7 @@ export function AppViews({
               initialFocusRef={morePanel.initialFocusRef}
               onClose={morePanel.onClose}
             >
-              {morePanel.content}
+              <ErrorBoundary>{morePanel.content}</ErrorBoundary>
             </MorePanelSurface>
           </NavigationPanelShell>
         </NavigationViewShell>

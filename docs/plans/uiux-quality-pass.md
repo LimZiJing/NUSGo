@@ -163,6 +163,7 @@ Recorded 2026-12-15 (triage).
 - **Problem:** one screen uses four names for the same workflow: "Find venue" (segmented control), "Find a venue" (heading, `features/explore/explore-content.tsx:57-62`), "Search for a venue" (empty state), "Search places or bus stops" (placeholder). `CONTEXT.md` defines the canonical term as **Find venue**.
 - **Action:** align headings, placeholders, empty states and live announcements to `CONTEXT.md` terms.
 - **Done when:** a search of UI copy finds one term per concept.
+- **Status:** Done 2026-12-15 — commit `b63d0cc2` aligns the panel heading, live announcement, placeholder, prompt, empty state, unavailable status, results label, clear-button label and mobile sheet summary to **Find venue** / **Venue**. Gates: lint + `git diff --check` passed; frontend build passed; targeted Explore/app tests 188 passed; `npm test` same single pre-existing `community-waypoints.test.ts` failure (1694 frontend tests passed). Browser (1280×800 and 390×844 on the commit, real mouse tap Explore → Find venue): heading `Find venue`, placeholder `Search venues or bus stops`, prompt `Search for a venue or bus stop`, unmatched query status `No matching venues or bus stops.`
 
 ### B5. Resolve undersized touch targets — P1
 - **Problem:** `docs/ui/controls.md:103` records three shipping controls below the 36px standard: inline `BackButton` 23px, compact `RouteChip` 24px, Plan search filter chips 28px. These are high-frequency mobile controls.

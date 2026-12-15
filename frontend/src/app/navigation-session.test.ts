@@ -69,6 +69,7 @@ function createMapDouble(ready: Promise<void> = Promise.resolve()) {
     dismissPopup: vi.fn(() => false),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
+    resetNorth: vi.fn(),
     resetView: vi.fn(),
     selectVenue: vi.fn(),
     refitSelectedVenue: vi.fn(),
@@ -319,6 +320,19 @@ describe('navigation session', () => {
 
     expect(session.dismissStopPopup()).toBe(false)
     expect(dependencies.map.dismissStopPopup).toHaveBeenCalledOnce()
+  })
+
+  it('forwards map navigation controls to the map session', () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+
+    session.zoomIn()
+    session.zoomOut()
+    session.resetNorth()
+
+    expect(dependencies.map.zoomIn).toHaveBeenCalledOnce()
+    expect(dependencies.map.zoomOut).toHaveBeenCalledOnce()
+    expect(dependencies.map.resetNorth).toHaveBeenCalledOnce()
   })
 
   it('forwards saved waypoint marker updates without applying a camera action', () => {

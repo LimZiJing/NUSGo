@@ -386,10 +386,11 @@ describe('map lifecycle style readiness', () => {
         onEmptyMapClick: vi.fn(),
       })
       const map = fakeMapState.maps.at(-1) as FakeMap
-      const attributionControl = map.addedControls[1] as {
+      const attributionControl = map.addedControls[0] as {
         onAdd(): { readonly innerHTML: string }
       }
       const container = attributionControl.onAdd()
+      expect(map.addedControls).toHaveLength(1)
 
       expect(map.options).toEqual(expect.objectContaining({ attributionControl: false }))
       expect(container.innerHTML).toContain('OpenStreetMap')
@@ -540,7 +541,7 @@ describe('map lifecycle style readiness', () => {
 
     expect(onMapError).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).toHaveBeenCalledOnce()
-    expect(map.removeControl).toHaveBeenCalledTimes(2)
+    expect(map.removeControl).toHaveBeenCalledTimes(1)
     expect(map.remove).toHaveBeenCalledOnce()
     expect(map.off).toHaveBeenCalledWith('error', expect.any(Function))
     expect(map.off).toHaveBeenCalledWith('click', expect.any(Function))

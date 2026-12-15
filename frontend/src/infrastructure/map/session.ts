@@ -754,6 +754,11 @@ export function createMapSession(options: MapSessionOptions): MapSession {
       map.zoomOut({ duration: 200 })
     },
 
+    resetNorth() {
+      if (disposed) return
+      map.resetNorth()
+    },
+
     resetView(target: MapResetTarget) {
       if (disposed) return
       pendingCameraFit = null

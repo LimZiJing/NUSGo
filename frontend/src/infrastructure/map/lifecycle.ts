@@ -1,6 +1,5 @@
 import {
   Map,
-  NavigationControl,
   setWorkerUrl,
   type StyleSpecification,
   type MapMouseEvent,
@@ -123,7 +122,6 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
     zoom: 15,
     attributionControl: false,
   })
-  const navigationControl = new NavigationControl()
   const attributionControl = new NusgoAttributionControl()
   let disposed = false
   let viewportInsets: MapViewportInsets = { top: 0, right: 0, bottom: 0, left: 0 }
@@ -363,7 +361,6 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
     options.onEmptyMapClick([event.lngLat.lng, event.lngLat.lat])
   }
 
-  map.addControl(navigationControl, 'top-right')
   map.addControl(attributionControl, 'bottom-right')
   map.on('error', handleMapError)
   map.on('click', handleMapClick)
@@ -438,7 +435,6 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
       if (options.onMapCenterChange) {
         map.off('resize', reportMapCenter)
       }
-      map.removeControl(navigationControl)
       map.removeControl(attributionControl)
       map.remove()
     },

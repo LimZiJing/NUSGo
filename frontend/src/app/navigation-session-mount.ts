@@ -164,6 +164,7 @@ export interface NavigationSessionCommands {
   readonly dismissMapPopup: () => boolean
   readonly zoomIn: () => void
   readonly zoomOut: () => void
+  readonly resetNorth: () => void
   readonly fitJourneyRoutes: () => void
   readonly fitSelectedJourney: () => void
   readonly resetView: () => void
@@ -228,6 +229,7 @@ function createNavigationSessionCommands(
     dismissMapPopup: () => session?.dismissMapPopup() ?? false,
     zoomIn: () => session?.zoomIn(),
     zoomOut: () => session?.zoomOut(),
+    resetNorth: () => session?.resetNorth(),
     fitJourneyRoutes: () => session?.fitJourneyRoutes(),
     fitSelectedJourney: () => session?.fitSelectedJourney(),
     resetView: () => session?.resetView(),

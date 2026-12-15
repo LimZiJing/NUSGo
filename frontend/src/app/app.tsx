@@ -30,6 +30,8 @@ import {
 import type { NavigationView } from '../ui/navigation-view'
 import { createMapSession } from '../infrastructure/map/session'
 import { MoreEntryButton } from '../ui/more-entry-button'
+import { MapNavigationControl } from '../ui/map-navigation-control'
+import { MapLegend } from '../ui/map-legend'
 import type { MorePanelPage } from '../ui/more-panel-surface'
 import {
   applyTheme,
@@ -1228,6 +1230,11 @@ function App() {
           className="map"
           style={{ '--map-overlay-bottom-inset': `var(--map-sheet-presentation-bottom-inset, ${mapInsets.bottom}px)` } as CSSProperties}
         />
+        <MapNavigationControl
+          onZoomIn={commands.zoomIn}
+          onZoomOut={commands.zoomOut}
+          onResetNorth={commands.resetNorth}
+        />
         {morePage === 'placing' && <PersonalWaypointPlacement
           coordinate={personalWaypoints.draft.coordinate}
           onUseMapCentre={mapCenter && !isMapMoving ? () => updatePersonalWaypointDraft({ coordinate: mapCenter }) : undefined}
@@ -1316,24 +1323,11 @@ function App() {
               (liveVehicles.snapshot?.unavailableRouteIds?.length ?? 0) > 0
             ) && <p className="live-bus-status" role="status">Live buses unavailable</p>}
           </div>
-          <aside
-            className="map-legend"
-            aria-label="Map legend"
-            style={{ '--bus-stop-selected-color': selectedRouteColor } as CSSProperties}
-          >
-            <div><span className="legend-marker venue-marker" /> Venues</div>
-            <div><span className="legend-marker community-waypoint-legend-marker" /> Community Waypoints</div>
-            <div className="bus-stop-legend-item">
-              <span className="bus-stop-legend-marker bus-stop-legend-marker-selected" aria-hidden="true" />
-              On selected route
-            </div>
-            <div className="bus-stop-legend-item">
-              <span className="bus-stop-legend-marker bus-stop-legend-marker-other" aria-hidden="true" />
-              Other bus stop
-            </div>
-            <div><span className="legend-marker origin-marker" /> Origin</div>
-            <div><span className="legend-marker destination-marker" /> Destination</div>
-          </aside>
+          <MapLegend
+            hasSelectedRoute={state.selectedRouteId !== null}
+            hasJourney={state.path.displayedCandidates.length > 0}
+            selectedRouteColor={selectedRouteColor}
+          />
         </div>
       </div>
       <MobileSheetMetricsContext.Provider value={mobileSheetMetrics}>

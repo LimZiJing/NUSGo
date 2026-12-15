@@ -37,6 +37,7 @@ import {
   MapPinPlus,
   LocateFixed,
   Microwave,
+  Minus,
   Monitor,
   MoreHorizontal,
   Navigation,
@@ -217,6 +218,10 @@ export function PaletteIcon(props: IconProps) {
 }
 export function PlusIcon(props: IconProps) {
   return renderDecorativeIcon(Plus, props)
+}
+
+export function MinusIcon(props: IconProps) {
+  return renderDecorativeIcon(Minus, props)
 }
 
 export function RouteIcon(props: IconProps) {

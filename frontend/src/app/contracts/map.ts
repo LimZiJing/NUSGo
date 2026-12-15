@@ -155,6 +155,8 @@ export interface MapSession {
   dismissPopup(): boolean
   zoomIn(): void
   zoomOut(): void
+  /** Resets the map bearing to north. */
+  resetNorth(): void
   resetView(target: MapResetTarget): void
   selectVenue(venue: Venue): void
   /** Re-applies the selected venue or building fit with the current insets, without waiting for an inset report. */

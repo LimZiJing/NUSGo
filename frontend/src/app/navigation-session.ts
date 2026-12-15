@@ -169,6 +169,7 @@ export interface NavigationSession {
   dismissMapPopup(): boolean
   zoomIn(): void
   zoomOut(): void
+  resetNorth(): void
   fitJourneyRoutes(): void
   fitSelectedJourney(): void
   resetView(): void
@@ -1098,6 +1099,11 @@ export function createNavigationSession(
     zoomOut() {
       if (disposed) return
       dependencies.map.zoomOut()
+    },
+
+    resetNorth() {
+      if (disposed) return
+      dependencies.map.resetNorth()
     },
 
     fitJourneyRoutes() {

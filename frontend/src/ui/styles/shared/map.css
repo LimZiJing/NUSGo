@@ -66,6 +66,25 @@
   pointer-events: auto;
 }
 
+.map-navigation-control {
+  position: absolute;
+  z-index: 13;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: var(--space-1);
+  pointer-events: auto;
+}
+
+.button.map-navigation-control-button {
+  border-radius: var(--radius-panel);
+  border-color: var(--border-control);
+  background: var(--surface-overlay);
+  -webkit-backdrop-filter: var(--blur-overlay);
+  backdrop-filter: var(--blur-overlay);
+  box-shadow: var(--glass-edge), var(--shadow-md);
+}
+
 .map-control-actions {
   display: grid;
   gap: var(--space-2);
@@ -286,7 +305,7 @@
   padding: 0;
   border: 2px solid var(--map-marker-neutral);
   border-radius: 50%;
-  background: var(--map-marker-surface);
+  background: transparent;
   box-shadow: var(--shadow-map-stop-marker);
   box-sizing: border-box;
   cursor: pointer;
@@ -623,9 +642,10 @@
   box-shadow: var(--ring-map-nearby-location);
 }
 
+/* A selected or on-route stop fills with the route colour (or the theme accent); other stops stay hollow muted rings. */
 .bus-stop-marker-selected {
-  border-color: var(--bus-stop-selected-color, var(--map-stop-selected));
-  background: var(--map-stop-selected-surface);
+  border-color: var(--bus-stop-selected-color, var(--accent));
+  background: var(--bus-stop-selected-color, var(--accent));
   box-shadow: var(--shadow-map-selected-stop);
 }
 
@@ -711,14 +731,15 @@
 }
 
 .bus-stop-legend-marker-selected {
-  border-color: var(--bus-stop-selected-color, var(--map-stop-selected));
-  background: var(--surface-subtle);
+  border-color: var(--bus-stop-selected-color, var(--accent));
+  background: var(--bus-stop-selected-color, var(--accent));
   box-shadow: var(--shadow-map-selected-stop-legend);
 }
 
 .bus-stop-legend-marker-other {
-  border-color: var(--text-muted);
-  background: var(--surface-raised);
+  border-color: var(--map-marker-neutral);
+  background: transparent;
+  box-shadow: none;
 }
 
 .trip-endpoint-marker {

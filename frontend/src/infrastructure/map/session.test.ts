@@ -119,6 +119,7 @@ vi.mock('maplibre-gl', () => {
     readonly flyTo = vi.fn()
     readonly zoomIn = vi.fn()
     readonly zoomOut = vi.fn()
+    readonly resetNorth = vi.fn()
     readonly queryRenderedFeatures = vi.fn(() => [])
     readonly remove = vi.fn()
 
@@ -1373,6 +1374,7 @@ describe('MapSession', () => {
       flyTo: ReturnType<typeof vi.fn>
       zoomIn: ReturnType<typeof vi.fn>
       zoomOut: ReturnType<typeof vi.fn>
+      resetNorth: ReturnType<typeof vi.fn>
     }
     const insets = { top: 88, right: 12, bottom: 196, left: 12 }
 
@@ -1416,8 +1418,10 @@ describe('MapSession', () => {
     }))
     session.zoomIn()
     session.zoomOut()
+    session.resetNorth()
     expect(map.zoomIn).toHaveBeenCalledWith({ duration: 200 })
     expect(map.zoomOut).toHaveBeenCalledWith({ duration: 200 })
+    expect(map.resetNorth).toHaveBeenCalledOnce()
 
     session.dispose()
     vi.unstubAllGlobals()
@@ -1852,7 +1856,7 @@ describe('MapSession', () => {
       (popup as { remove: ReturnType<typeof vi.fn> }).remove.mock.calls.length === 1
     ))).toBe(true)
     expect(map.off).toHaveBeenCalled()
-    expect(map.removeControl).toHaveBeenCalledTimes(2)
+    expect(map.removeControl).toHaveBeenCalledTimes(1)
     expect(map.remove).toHaveBeenCalledOnce()
 
     const markerCount = map.addedMarkers.length

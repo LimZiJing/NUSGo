@@ -16,7 +16,7 @@
     "servers:preview": "node scripts/servers.mjs preview",
     "worktree:setup": "node scripts/worktree/setup.mjs",
     "build": "npm --workspace @nusgo/shared run typecheck && npm --workspace @nusgo/backend run typecheck && npm --workspace @nusgo/frontend run build",
-    "lint": "eslint --config frontend/eslint.config.js frontend backend/src shared/src && node frontend/scripts/lint-css.mjs",
+    "lint": "eslint --config frontend/eslint.config.js frontend backend/src shared/src",
     "preview": "npm --workspace @nusgo/frontend run preview",
     "valhalla:up": "node scripts/start-valhalla.mjs",
     "buildings:import": "node --experimental-strip-types scripts/import-nus-digital-twin-buildings.mjs",

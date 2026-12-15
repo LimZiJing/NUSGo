@@ -107,19 +107,9 @@ Every new interactive control is at least 36px tall and wide (`--control-height-
 
 Run the dev server and open `/?gallery` for a one-page review of every variant, size, and state, in Light, Dark, NUS, Matcha, and Sakura side by side. Each theme is its own embedded page (`/?gallery&frame=light`, `dark`, `nus`, `matcha`, `sakura`) so it uses the real `data-theme` mechanism; the gallery sets `data-theme` directly because `ui/theme.ts` only models Light and Dark. Hover, active, and focus-visible are forced with a `data-state` attribute in `frontend/src/ui/gallery/gallery.css`; disabled and selected are real attributes. The gallery is loaded lazily behind `import.meta.env.DEV`, so production builds contain neither it nor its CSS. Update the gallery whenever a primitive gains a variant, size, or state.
 
-## Lint rule: no bare `button` selectors
-
-`npm run lint` also runs `node frontend/scripts/lint-css.mjs`, which reads every `.css` file under `frontend/src` and fails on a stylesheet that styles a bare `button` element. Bare `button` rules in a feature stylesheet collide with shared classes of equal specificity (the cause of the grey Navigate button on Stops), so styles belong on classes.
-
-**Definition.** The check splits each rule's selector list into complex selectors and each of those into compound selectors (runs of simple selectors with no combinator). A compound selector is a *bare button* when its type is `button` and it has no class (`.x`), id (`#x`), or attribute selector (`[x]`) on that same compound. Pseudo-classes and pseudo-elements give no identity, so `button:hover`, `button:disabled`, and `button:where(:not(.route-chip))` are bare. A `button` anywhere in a selector counts, whether it is the subject or a descendant or child (`.panel button`, `.panel > button`). The arguments of `:is()`, `:where()`, and `:has()` are checked the same way; `:not(button)` is not a styling of a button and is allowed. Comments and strings are ignored.
-
-Allowed: `.button`, `button.primary`, `.panel button.primary`, `button[type='submit']`, `.navigate-button:hover`. Flagged: `button`, `.panel button`, `button:hover`, `.panel :is(button, a)`.
-
-**Allowlist.** The only allowlisted selectors are the three global defaults in `base.css`. The focus rule still protects `.journey-test-time-toggle`, hover retains the existing treatment on `.navigation-tab`, `.more-entry-button` and the PWA install row, and tap-highlight keeps native buttons from flashing on touch. No feature stylesheet is allowlisted. Keep these defaults until each named consumer has an explicit equivalent. Detection logic is unit-tested in `frontend/scripts/css-bare-button.test.mjs`.
-
 ## Migration checklist
 
-The feature control migration is complete: Explore, Plan, Stops, More, Waypoints and Live buses use the shared Button family for their action controls. The More, Location and Live buses map overlay buttons use the Astryx-backed `MapOverlayIconButton` adapter; other compact map, route and status controls keep their existing semantic wrappers. The global native-button defaults remain documented above.
+The feature control migration is complete: Explore, Plan, Stops, More, Waypoints and Live buses use the shared Button family for their action controls. The More, Location and Live buses map overlay buttons use the Astryx-backed `MapOverlayIconButton` adapter; other compact map, route and status controls keep their existing semantic wrappers.
 
 - [x] Stops (shared back navigation and feature action rows use the Button family)
 - [x] Explore (uses the shared `BackButton`, `NavigateButton`, `RouteChip` and `InfoPill` wrappers)

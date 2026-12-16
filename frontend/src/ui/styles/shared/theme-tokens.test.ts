@@ -334,7 +334,7 @@ describe('control token contrast', () => {
     }
   })
 
-  it('keeps selected Astryx map overlay controls on NUSGo theme tokens', () => {
+  it('keeps selected map overlay controls on NUSGo theme tokens', () => {
     const styles = readStyleFile('map.css')
 
     expect(styles).toContain(".map-overlay-button[aria-pressed='true']")

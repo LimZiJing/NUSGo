@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Button } from '@astryxdesign/core/Button'
-import { TextInput } from '@astryxdesign/core/TextInput'
+import { Field } from '@base-ui/react/field'
+import { Input } from '@base-ui/react/input'
 import { parseCoordinateInput } from '../../../domain/waypoints/parse-coordinate-input'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
+import { Button } from '../../../ui/button'
 import { MapPinIcon } from '../../../ui/icons'
 import { getIsMobileViewport } from '../../../ui/mobile/mobile-viewport'
 
@@ -121,28 +122,32 @@ export function PersonalWaypointPlacement({
           </strong>
           {editing
             ? <form className="personal-waypoint-coordinate-entry" data-owns-escape="true" onSubmit={submit} noValidate>
-              <TextInput
-                ref={inputRef}
-                id="personal-waypoint-coordinate-input"
-                label="Selected location"
-                isLabelHidden
-                type="text"
-                inputMode="decimal"
-                htmlName="coordinate"
-                value={inputValue}
-                placeholder="1.2966, 103.7764"
-                hasSpellCheck={false}
-                autoComplete="off"
-                autoCapitalize="off"
-                enterKeyHint="done"
-                status={error ? { type: 'error' } : undefined}
-                containerClassName="personal-waypoint-coordinate-astryx-field"
-                controlClassName="personal-waypoint-coordinate-astryx-control"
-                aria-description="Latitude, then longitude, in decimal degrees"
-                aria-describedby={error ? 'personal-waypoint-coordinate-error' : undefined}
-                onChange={(value) => { setTyped(value); setError(null) }}
-                onKeyDown={handleKeyDown}
-              />
+              <Field.Root className="personal-waypoint-coordinate-field" name="coordinate" invalid={Boolean(error)}>
+                <Field.Label
+                  className="visually-hidden"
+                  htmlFor="personal-waypoint-coordinate-input"
+                >
+                  Selected location
+                </Field.Label>
+                <Input
+                  ref={inputRef}
+                  id="personal-waypoint-coordinate-input"
+                  type="text"
+                  inputMode="decimal"
+                  name="coordinate"
+                  value={inputValue}
+                  placeholder="1.2966, 103.7764"
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  enterKeyHint="done"
+                  aria-description="Latitude, then longitude, in decimal degrees"
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? 'personal-waypoint-coordinate-error' : undefined}
+                  onChange={(event) => { setTyped(event.target.value); setError(null) }}
+                  onKeyDown={handleKeyDown}
+                />
+              </Field.Root>
             </form>
             : <span className="personal-waypoint-selected-location-coordinate" aria-live="polite">
               {formatSelectedCoordinate(coordinate)}
@@ -151,7 +156,7 @@ export function PersonalWaypointPlacement({
         <Button
           ref={editButtonRef}
           label={editing ? 'Close' : 'Edit'}
-          aria-label={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          ariaLabel={editing ? 'Close coordinate entry' : 'Edit coordinates'}
           variant="ghost"
           onClick={editing ? closeEdit : openEdit}
         />
@@ -162,17 +167,23 @@ export function PersonalWaypointPlacement({
         <Button
           className="personal-waypoint-use-centre personal-waypoint-location-action"
           label="Use map centre"
-          isDisabled={!onUseMapCentre}
+          disabled={!onUseMapCentre}
+          aria-disabled={!onUseMapCentre || undefined}
           onClick={() => onUseMapCentre?.()}
         />
         {showCurrentLocationAction && <Button
           className="personal-waypoint-use-current-location personal-waypoint-location-action"
           label="Use current location"
-          isDisabled={!onUseCurrentLocation}
-          tooltip={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}
+          disabled={!onUseCurrentLocation}
+          aria-disabled={!onUseCurrentLocation || undefined}
+          title={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}
+          ariaDescribedBy={!onUseCurrentLocation ? 'personal-waypoint-current-location-unavailable' : undefined}
           onClick={() => onUseCurrentLocation?.()}
         />}
       </div>
+      <span id="personal-waypoint-current-location-unavailable" className="visually-hidden">
+        {!onUseCurrentLocation ? 'Current location is unavailable' : ''}
+      </span>
     </div>
     <div className="personal-waypoint-actions">
       <Button label="Cancel" onClick={onCancel} />

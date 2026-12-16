@@ -2,6 +2,11 @@ const CACHE_PREFIX = 'nusgo-pwa-'
 const CACHE_NAME = __NUSGO_PWA_CACHE_NAME__
 const PRECACHE_URLS = __NUSGO_PWA_PRECACHE_URLS__
 const STATIC_DESTINATIONS = new Set(['font', 'image', 'manifest', 'script', 'style', 'worker'])
+// OpenFreeMap serves the basemap style, TileJSON, sprites, glyphs and tiles. Keep them in a
+// cache that survives app updates so a stale or offline network does not leave the map blank.
+const BASEMAP_ORIGIN = 'https://tiles.openfreemap.org'
+const BASEMAP_CACHE_NAME = 'nusgo-basemap-v1'
+const BASEMAP_CACHE_LIMIT = 500
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -104,6 +109,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
+  if (url.origin === BASEMAP_ORIGIN) {
+    event.respondWith(basemapFirst(event, request))
+    return
+  }
   if (url.origin !== self.location.origin || url.pathname.split('/').some((segment) => segment.toLowerCase() === 'api')) return
 
   const scope = new URL(self.registration.scope)
@@ -121,6 +130,40 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(cacheFirst(request))
 })
+
+async function basemapFirst(event, request) {
+  const cache = await caches.open(BASEMAP_CACHE_NAME)
+  const cached = await cache.match(request, { ignoreVary: true })
+  const refresh = fetch(request).then(async (response) => {
+    const noStore = /\bno-store\b/i.test(response.headers.get('Cache-Control') ?? '')
+    if (response.status === 200 && !noStore) {
+      try {
+        await cache.put(request, response.clone())
+        await trimBasemapCache(cache)
+      } catch (error) {
+        console.warn('NUSGo could not cache a basemap asset.', error)
+      }
+    }
+    return response
+  })
+  // Serve a stored basemap asset at once and refresh it in the background.
+  if (cached) {
+    event.waitUntil(refresh.catch(() => undefined))
+    return cached
+  }
+  try {
+    return await refresh
+  } catch {
+    return new Response('', { status: 504, statusText: 'Offline' })
+  }
+}
+
+async function trimBasemapCache(cache) {
+  if (typeof cache.keys !== 'function' || typeof cache.delete !== 'function') return
+  const keys = await cache.keys()
+  if (keys.length <= BASEMAP_CACHE_LIMIT) return
+  for (const key of keys.slice(0, keys.length - BASEMAP_CACHE_LIMIT)) await cache.delete(key)
+}
 
 async function appShellFirst(request, appShellUrl) {
   const cache = await caches.open(CACHE_NAME)

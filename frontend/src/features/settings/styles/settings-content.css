@@ -1,24 +1,4 @@
 .settings-content {
-  /* Bridge Astryx controls to the active NUSGo palette without changing theme tokens. */
-  --color-accent: var(--accent);
-  --color-accent-muted: var(--accent-soft);
-  --color-background-body: var(--surface);
-  --color-background-card: var(--surface-card);
-  --color-background-muted: var(--surface-control);
-  --color-background-surface: var(--surface-card);
-  --color-border-emphasized: var(--border-control);
-  --color-icon-accent: var(--accent);
-  --color-icon-primary: var(--text-primary);
-  --color-icon-secondary: var(--text-secondary);
-  --color-neutral: var(--surface-segmented-control);
-  --color-overlay-hover: var(--surface-control-hover);
-  --color-overlay-pressed: var(--accent-selected);
-  --color-shadow: var(--shadow-soft);
-  --color-text-accent: var(--accent);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --radius-element: var(--radius-control);
-
   display: grid;
   gap: var(--space-3);
   min-width: 0;

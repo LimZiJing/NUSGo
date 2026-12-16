@@ -1,12 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentType, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Button } from '@astryxdesign/core/Button'
-import { Collapsible } from '@astryxdesign/core/Collapsible'
-import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
-import { TextArea } from '@astryxdesign/core/TextArea'
-import { TextInput } from '@astryxdesign/core/TextInput'
-import { ToggleButton } from '@astryxdesign/core/ToggleButton'
+import { Collapsible } from '@base-ui/react/collapsible'
+import { Field } from '@base-ui/react/field'
+import { Input } from '@base-ui/react/input'
+import { NumberField } from '@base-ui/react/number-field'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import {
   COMMUNITY_WAYPOINT_CATEGORIES,
   COMMUNITY_WAYPOINT_PRINTING_SERVICES,
@@ -22,9 +21,11 @@ import {
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
 import type { BuildingIndex } from '../../../../domain/venue/building-index'
 import { describeBuildingEntry, searchBuildings } from '../../../../domain/venue/building-index'
+import { Button, IconButton } from '../../../../ui/button'
 import {
   AlertCircleIcon,
   BuildingIcon,
+  CloseIcon,
   LocateIcon,
   SearchIcon,
   type IconProps,
@@ -50,9 +51,20 @@ const AVAILABILITY_ANSWERS = [
 
 // HTML maxLength counts UTF-16 code units; allow one trimmed character at each edge.
 const MAX_SUBMISSION_TEXT_CODE_UNITS = (COMMUNITY_WAYPOINT_SUBMISSION_TEXT_LIMIT + 1) * 2
+const MAX_BUILDING_TEXT_CODE_UNITS = (COMMUNITY_WAYPOINT_TEXT_LIMITS.building + 1) * 2
 
 function coordinateValue(value: number, positiveDirection: string, negativeDirection: string): string {
   return `${Math.abs(value).toFixed(6)}° ${value < 0 ? negativeDirection : positiveDirection}`
+}
+
+function categoryError(error: string | undefined) {
+  if (!error) return null
+  return (
+    <p id="community-submission-category-error" className="community-waypoint-field-error">
+      <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
+      <span>{error}</span>
+    </p>
+  )
 }
 
 function CategoryField({
@@ -69,27 +81,33 @@ function CategoryField({
   if (isCorrection) {
     return (
       <div className="community-waypoint-category-field">
-        <RadioList
-          label="Category"
-          isLabelHidden
-          isOptional
+        <RadioGroup
+          aria-label="Category"
+          name="category"
+          className="community-waypoint-category-options community-waypoint-category-options--correction"
           value={draft.category}
-          htmlName="category"
-          status={errors.category ? { type: 'error' } : undefined}
-          controlClassName="community-waypoint-category-options community-waypoint-category-options--correction"
-          onChange={(value) => onFieldChange('category', value)}
+          onValueChange={(value) => onFieldChange('category', value)}
+          aria-describedby={errors.category ? 'community-submission-category-error' : undefined}
         >
-          <RadioListItem label="No change proposed" value="" className="community-waypoint-category-option" />
-          {COMMUNITY_WAYPOINT_CATEGORIES.map(({ value, label }) => (
-            <RadioListItem
-              key={value}
-              value={value}
-              label={label}
-              startContent={<CommunityWaypointCategoryIcon category={value} size={20} />}
-              className="community-waypoint-category-option"
+          <label className="community-waypoint-category-option">
+            <Radio.Root
+              value=""
+              className="community-waypoint-category-radio"
             />
+            <span className="community-waypoint-category-option-label">No change proposed</span>
+          </label>
+          {COMMUNITY_WAYPOINT_CATEGORIES.map(({ value, label }) => (
+            <label key={value} className="community-waypoint-category-option">
+              <Radio.Root
+                value={value}
+                className="community-waypoint-category-radio"
+              />
+              <CommunityWaypointCategoryIcon category={value} size={20} />
+              <span className="community-waypoint-category-option-label">{label}</span>
+            </label>
           ))}
-        </RadioList>
+        </RadioGroup>
+        {categoryError(errors.category)}
       </div>
     )
   }
@@ -97,30 +115,26 @@ function CategoryField({
   return (
     <fieldset className="community-waypoint-category-picker">
       <legend>Choose a category</legend>
-      <RadioList
-        label="Choose a category"
-        isLabelHidden
-        isRequired
+      <RadioGroup
+        aria-label="Choose a category"
+        name="category"
+        className="community-waypoint-category-options"
         value={draft.category}
-        htmlName="category"
-        status={errors.category ? { type: 'error' } : undefined}
-        controlClassName="community-waypoint-category-options"
-        onChange={(value) => onFieldChange('category', value)}
+        onValueChange={(value) => onFieldChange('category', value)}
+        aria-describedby={errors.category ? 'community-submission-category-error' : undefined}
       >
         {COMMUNITY_WAYPOINT_CATEGORIES.map(({ value, label }) => (
-          <RadioListItem
-            key={value}
-            value={value}
-            label={label}
-            startContent={<CommunityWaypointCategoryIcon category={value} size={23} />}
-            className="community-waypoint-category-option"
-          />
+          <label key={value} className="community-waypoint-category-option">
+            <Radio.Root
+              value={value}
+              className="community-waypoint-category-radio"
+            />
+            <CommunityWaypointCategoryIcon category={value} size={23} />
+            <span className="community-waypoint-category-option-label">{label}</span>
+          </label>
         ))}
-      </RadioList>
-      {errors.category && <p id="community-submission-category-error" className="community-waypoint-field-error">
-        <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
-        <span>{errors.category}</span>
-      </p>}
+      </RadioGroup>
+      {categoryError(errors.category)}
     </fieldset>
   )
 }
@@ -174,7 +188,7 @@ function LocationField({
           label="Adjust on map"
           icon={<LocateIcon size={15} />}
           onClick={(event) => onAdjustLocation(event.currentTarget)}
-          aria-describedby={error ? 'community-submission-coordinate-error' : undefined}
+          ariaDescribedBy={error ? 'community-submission-coordinate-error' : undefined}
         />
       </div>
       {error && <p id="community-submission-coordinate-error" className="community-waypoint-field-error">
@@ -200,9 +214,6 @@ function BuildingField({
   const [activeIndex, setActiveIndex] = useState(-1)
   const [popupPosition, setPopupPosition] = useState({ top: 0, left: 0, width: 0, maxHeight: 256 })
   const inputRef = useRef<HTMLInputElement>(null)
-  useLayoutEffect(() => {
-    if (inputRef.current) inputRef.current.maxLength = (COMMUNITY_WAYPOINT_TEXT_LIMITS.building + 1) * 2
-  }, [])
   const results = useMemo(
     () => buildingIndex && value.trim() ? searchBuildings(buildingIndex, value) : [],
     [buildingIndex, value],
@@ -262,36 +273,61 @@ function BuildingField({
   }
 
   return (
-    <div className="community-waypoint-field community-waypoint-field--search">
+    <Field.Root
+      className="community-waypoint-field community-waypoint-field--search"
+      name="building"
+      invalid={Boolean(error)}
+    >
+      <Field.Label
+        className="community-waypoint-field-label"
+        htmlFor="community-submission-building"
+      >
+        Building or landmark
+      </Field.Label>
       <div className="community-waypoint-building-combobox">
-        <TextInput
-          ref={inputRef}
-          id="community-submission-building"
-          label="Building or landmark"
-          htmlName="building"
-          type="text"
-          value={value}
-          placeholder="Search buildings or landmarks"
-          hasClear
-          autoComplete="off"
-          inputMode="search"
-          enterKeyHint="search"
-          hasAutoCorrect={false}
-          hasSpellCheck={false}
-          startIcon={<SearchIcon />}
-          status={error ? { type: 'error', message: error } : undefined}
-          containerClassName="community-waypoint-building-astryx-field"
-          controlClassName="community-waypoint-building-input-group"
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={isOpen}
-          aria-controls="community-submission-building-listbox"
-          aria-activedescendant={isOpen && activeIndex >= 0 ? resultId(activeIndex) : undefined}
-          onFocus={() => setIsOpen(true)}
-          onBlur={() => { setIsOpen(false); setActiveIndex(-1) }}
-          onChange={(nextValue) => { onChange(nextValue); setIsOpen(true); setActiveIndex(-1) }}
-          onKeyDown={handleKeyDown}
-        />
+        <div className="community-waypoint-building-input-group">
+          <SearchIcon className="community-waypoint-building-input-icon" />
+          <Input
+            ref={inputRef}
+            id="community-submission-building"
+            name="building"
+            type="text"
+            className="community-waypoint-building-input"
+            value={value}
+            placeholder="Search buildings or landmarks"
+            autoComplete="off"
+            inputMode="search"
+            enterKeyHint="search"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={MAX_BUILDING_TEXT_CODE_UNITS}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={isOpen}
+            aria-controls="community-submission-building-listbox"
+            aria-activedescendant={isOpen && activeIndex >= 0 ? resultId(activeIndex) : undefined}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? 'community-submission-building-error' : undefined}
+            onFocus={() => setIsOpen(true)}
+            onBlur={() => { setIsOpen(false); setActiveIndex(-1) }}
+            onChange={(event) => { onChange(event.target.value); setIsOpen(true); setActiveIndex(-1) }}
+            onKeyDown={handleKeyDown}
+          />
+          {value && (
+            <IconButton
+              variant="plain"
+              className="community-waypoint-building-clear"
+              label="Clear Building or landmark"
+              icon={<CloseIcon />}
+              onClick={() => {
+                onChange('')
+                setIsOpen(true)
+                setActiveIndex(-1)
+                inputRef.current?.focus()
+              }}
+            />
+          )}
+        </div>
         {isOpen && createPortal(<div
           id="community-submission-building-listbox"
           className="community-waypoint-building-popup"
@@ -324,7 +360,15 @@ function BuildingField({
           </div>}
         </div>, document.body)}
       </div>
-    </div>
+      {error && <Field.Error
+        id="community-submission-building-error"
+        className="community-waypoint-field-error"
+        match={Boolean(error)}
+      >
+        <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
+        <span>{error}</span>
+      </Field.Error>}
+    </Field.Root>
   )
 }
 
@@ -347,25 +391,35 @@ function TextField({
   readonly maxLength: number
   readonly onChange: (value: string) => void
 }) {
+  const errorId = `${id}-error`
   return (
-    <div className="community-waypoint-field community-waypoint-field--multiline">
-      <span className="community-waypoint-field-label">{label}</span>
-      <TextArea
+    <Field.Root
+      className="community-waypoint-field community-waypoint-field--multiline"
+      name={name}
+      invalid={Boolean(error)}
+    >
+      <Field.Label className="community-waypoint-field-label" htmlFor={id}>{label}</Field.Label>
+      <Field.Control
         id={id}
-        label={label}
-        isLabelHidden
-        htmlName={name}
+        className="community-waypoint-field-control community-waypoint-field-control--multiline"
         placeholder=" "
-        rows={2}
         value={value}
-        isRequired={required}
-        htmlMaxLength={maxLength}
-        status={error ? { type: 'error', message: error } : undefined}
-        containerClassName="community-waypoint-astryx-field"
-        controlClassName="community-waypoint-field-control community-waypoint-field-control--multiline"
-        onChange={(nextValue) => onChange(nextValue)}
+        required={required}
+        maxLength={maxLength}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(event) => onChange(event.target.value)}
+        render={<textarea name={name} rows={2} />}
       />
-    </div>
+      {error && <Field.Error
+        id={errorId}
+        className="community-waypoint-field-error"
+        match={Boolean(error)}
+      >
+        <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
+        <span>{error}</span>
+      </Field.Error>}
+    </Field.Root>
   )
 }
 
@@ -389,13 +443,14 @@ function PillChoices<T extends string>({
         {options.map(({ value, label }) => {
           const Icon = icons?.[value]
           return (
-            <ToggleButton
+            <Button
               key={value}
               label={label}
               className="community-waypoint-choice"
+              variant="ghost"
               icon={Icon ? <Icon size={15} /> : undefined}
-              isPressed={selected.includes(value)}
-              onPressedChange={() => onToggle(value)}
+              pressed={selected.includes(value)}
+              onClick={() => onToggle(value)}
             />
           )
         })}
@@ -424,64 +479,53 @@ function PriceInput({
   readonly onChange: (value: string) => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [lastCommittedValue, setLastCommittedValue] = useState<number | null>(() => {
-    const parsed = Number(value)
-    return value.trim() !== '' && Number.isFinite(parsed) ? parsed : null
-  })
-  const [hasEntryError, setHasEntryError] = useState(false)
-  const hasEntryErrorRef = useRef(false)
-  const parsedValue = Number(value)
-  const numberValue = value.trim() === ''
-    ? null
-    : Number.isFinite(parsedValue)
-      ? parsedValue
-      : lastCommittedValue
+  const trimmedValue = value.trim()
+  const parsedValue = trimmedValue === '' ? null : Number(trimmedValue)
+  const numberValue = parsedValue !== null && Number.isFinite(parsedValue) ? parsedValue : null
+  const errorId = `${id}-error`
 
   return (
-    <div className="community-waypoint-details-price-field">
-      <span className="community-waypoint-details-price-label">{label}</span>
+    <Field.Root className="community-waypoint-details-price-field" invalid={Boolean(error)}>
+      <Field.Label className="community-waypoint-details-price-label" htmlFor={id}>{label}</Field.Label>
       <div className="community-waypoint-details-price-input-group">
         <span className="community-waypoint-details-currency" aria-hidden="true">S$</span>
-        <NumberInput
-          ref={inputRef}
+        <NumberField.Root
           id={id}
-          label={`${label} price per page in Singapore dollars`}
-          isLabelHidden
-          htmlName={name}
+          name={name}
+          className="community-waypoint-details-number-field"
           value={numberValue}
           min={0}
           step={0.01}
-          hasClear
-          hasNumberSteppers={false}
-          isWheelEnabled={false}
-          formatValue={(nextValue) => nextValue.toFixed(2)}
-          statusVariant="tooltip"
-          status={error
-            ? { type: 'error', message: error }
-            : hasEntryError
-              ? { type: 'error', message: 'Enter a price with up to 2 decimal places.' }
-              : undefined}
-          containerClassName="community-waypoint-details-price-astryx-field"
-          controlClassName="community-waypoint-details-input"
-          onChange={(nextValue) => {
-            setLastCommittedValue(nextValue)
-            onChange(nextValue === null ? '' : String(nextValue))
+          onValueChange={(nextValue) => onChange(nextValue === null ? '' : String(nextValue))}
+        >
+          <NumberField.Input
+            ref={inputRef}
+            className="community-waypoint-details-input"
+            aria-label={`${label} price per page in Singapore dollars`}
+            aria-describedby={error ? errorId : undefined}
+            placeholder=" "
+          />
+        </NumberField.Root>
+        {value && <IconButton
+          variant="plain"
+          className="community-waypoint-details-clear"
+          label={`Clear ${label} price`}
+          icon={<CloseIcon />}
+          onClick={() => {
+            onChange('')
+            inputRef.current?.focus()
           }}
-          onEntryErrorChange={(entryError) => {
-            const hadEntryError = hasEntryErrorRef.current
-            hasEntryErrorRef.current = entryError !== null
-            setHasEntryError(entryError !== null)
-            if (entryError) {
-              const currentValue = Number(value)
-              setLastCommittedValue(value.trim() !== '' && Number.isFinite(currentValue) ? currentValue : null)
-              onChange(entryError.text)
-            } else if (hadEntryError && inputRef.current) {
-              onChange(inputRef.current.value)
-            }
-          }}
-        />
+        />}
       </div>
-    </div>
+      {error && <Field.Error
+        id={errorId}
+        className="community-waypoint-field-error"
+        match={Boolean(error)}
+      >
+        <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
+        <span>{error}</span>
+      </Field.Error>}
+    </Field.Root>
   )
 }
 
@@ -620,26 +664,26 @@ function MoreDetailsField({
       : draft.items.length + draft.prep.length
 
   return (
-    <Collapsible
+    <Collapsible.Root
       className="community-waypoint-more-details"
-      isOpen={isOpen}
+      open={isOpen}
       onOpenChange={onOpenChange}
-      trigger={(
-        <>
+    >
+      <Collapsible.Trigger className="community-waypoint-more-details-trigger">
         <span>More details</span>
         <span className="community-waypoint-more-details-count">
           {filledCount > 0 ? `· ${filledCount} added` : '(optional)'}
         </span>
-        </>
-      )}
-    >
-      <CategoryDetailsFields
-        category={category}
-        draft={draft}
-        errors={errors}
-        onFieldChange={onFieldChange}
-      />
-    </Collapsible>
+      </Collapsible.Trigger>
+      <Collapsible.Panel className="community-waypoint-more-details-panel" keepMounted>
+        <CategoryDetailsFields
+          category={category}
+          draft={draft}
+          errors={errors}
+          onFieldChange={onFieldChange}
+        />
+      </Collapsible.Panel>
+    </Collapsible.Root>
   )
 }
 

@@ -8,19 +8,16 @@
 }
 
 .community-waypoint-submission-target {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.4;
-}
-
-.community-waypoint-submission-target {
   display: grid;
   gap: var(--space-1);
+  margin: 0;
   padding: var(--space-2) var(--space-3);
   border-left: 2px solid var(--accent);
   border-radius: var(--radius-sm);
+  color: var(--text-secondary);
   background: var(--surface-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
 }
 
 .community-waypoint-submission-target strong {
@@ -37,43 +34,27 @@
 }
 
 .community-waypoint-field-label {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--community-waypoint-control-height) / 2);
-  left: var(--space-4);
-  max-width: calc(100% - 24px);
-  overflow: hidden;
   color: var(--text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: 500;
-  line-height: 1.2;
-  pointer-events: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transform: translateY(-50%);
-  transition: color 120ms ease, font-size 120ms ease, top 120ms ease, transform 120ms ease;
-}
-
-.community-waypoint-field:focus-within > .community-waypoint-field-label,
-.community-waypoint-field:has(.community-waypoint-field-control:not(:placeholder-shown)) > .community-waypoint-field-label {
-  top: var(--space-2);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: 600;
-  line-height: 1;
-  transform: none;
+  line-height: 1.2;
 }
 
 .community-waypoint-field-label span { color: var(--text-muted); font-weight: 400; }
 
 .community-waypoint-field--search {
-  gap: 0;
   --community-waypoint-building-icon-inset: var(--space-3);
+  gap: var(--space-1);
+}
+
+.community-waypoint-field--floor {
+  gap: var(--space-2);
 }
 
 .community-waypoint-field-control {
   width: 100%;
   min-height: var(--community-waypoint-control-height);
-  padding: var(--space-6) var(--space-4) var(--space-1);
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   color: var(--text-primary);
@@ -85,47 +66,146 @@
 .community-waypoint-field-control:focus { border-color: var(--accent); }
 .community-waypoint-field-control[aria-invalid='true'] { border-color: var(--text-error-strong); }
 
-.community-waypoint-field--select > .community-waypoint-field-label {
-  top: var(--space-2);
+.community-waypoint-field--multiline { gap: 0; }
+
+.community-waypoint-field--multiline > .community-waypoint-field-label {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-3);
+  left: var(--space-3);
   font-size: var(--font-size-xs);
   font-weight: 600;
-  line-height: 1;
-  transform: none;
 }
 
-.community-waypoint-field--select select {
-  padding-top: var(--space-6);
-  padding-right: var(--space-8);
+.community-waypoint-field-control--multiline {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(var(--space-8) + var(--control-height-lg));
+  padding: var(--space-8) var(--space-3) var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  font: var(--font-size-control)/1.4 var(--sans);
+  resize: vertical;
 }
 
-.community-waypoint-field--floor {
+.community-waypoint-field-control--multiline:focus-within {
+  border-color: var(--accent);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.community-waypoint-field-control--multiline[aria-invalid='true'] {
+  border-color: var(--text-error-strong);
+}
+
+.community-waypoint-field-error {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--status-error-strong);
+  background: var(--status-error-surface);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+}
+
+.community-waypoint-field-error-icon { flex: 0 0 auto; }
+.community-waypoint-field-error span { min-width: 0; }
+
+.community-waypoint-category-picker {
+  display: grid;
   gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.community-waypoint-field--floor > .community-waypoint-field-label {
-  position: static;
-  top: auto;
-  left: auto;
-  max-width: 100%;
-  overflow: visible;
+.community-waypoint-category-picker legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  line-height: 1.2;
-  transform: none;
-  transition: none;
 }
 
-.community-waypoint-field--floor:focus-within > .community-waypoint-field-label,
-.community-waypoint-field--floor:has(.community-waypoint-field-control:not(:placeholder-shown)) > .community-waypoint-field-label {
-  top: auto;
-  left: auto;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  line-height: 1.2;
-  transform: none;
+.community-waypoint-category-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.community-waypoint-category-options--correction { grid-template-columns: minmax(0, 1fr); }
+
+.community-waypoint-category-option {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 60px;
+  align-items: center;
+  box-sizing: border-box;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface-card);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.community-waypoint-category-option > svg {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
+.community-waypoint-category-option-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-align: start;
+  white-space: normal;
+}
+
+.community-waypoint-category-radio,
+.community-waypoint-floor-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.community-waypoint-category-option:has(.community-waypoint-category-radio[data-checked]) {
+  border-color: var(--accent);
+  background: var(--surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.community-waypoint-category-option:has(.community-waypoint-category-radio[data-checked]) > svg {
+  color: var(--accent);
+}
+
+.community-waypoint-category-option:has(.community-waypoint-category-radio:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: 2px;
 }
 
 .community-waypoint-floor-scroll {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
   padding: 2px;
   scroll-padding-inline-start: 2px;
   scroll-snap-type: x proximity;
@@ -145,9 +225,16 @@
 }
 
 .route-chip.community-waypoint-floor-option {
+  position: relative;
+  display: inline-flex;
   min-width: 40px;
   min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
   background: var(--surface-card);
@@ -155,9 +242,11 @@
   font-weight: 500;
   scroll-snap-align: start;
   white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.route-chip.community-waypoint-floor-option[aria-checked='true'] {
+.community-waypoint-floor-option:has(.community-waypoint-floor-radio[data-checked]) {
   border-color: var(--accent);
   color: var(--text-primary);
   background: var(--accent-soft);
@@ -165,12 +254,17 @@
   font-weight: 600;
 }
 
-.community-waypoint-floor-option:focus-visible {
+.community-waypoint-floor-option:has(.community-waypoint-floor-radio:focus-visible) {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);
 }
 
-.community-waypoint-floor-value--unset { color: var(--text-muted); }
+.community-waypoint-floor-option[data-floor-unset='true'] { color: var(--text-muted); }
+
+.community-waypoint-floor-option-label {
+  min-width: 0;
+  text-align: center;
+}
 
 .community-waypoint-floor-other-panel {
   display: grid;
@@ -188,17 +282,143 @@
   font-weight: 600;
 }
 
-.community-waypoint-floor-other-input {
+.community-waypoint-floor-other-input-group {
+  display: flex;
+  min-width: 0;
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
   background: var(--surface-raised);
 }
 
-.community-waypoint-field-control--multiline {
-  min-height: calc(var(--space-8) + var(--control-height-lg));
-  padding-top: var(--space-8);
-  resize: vertical;
+.community-waypoint-floor-other-input-group:focus-within {
+  border-color: var(--accent);
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
 }
+
+.community-waypoint-floor-other-input-group:has([aria-invalid='true']) {
+  border-color: var(--text-error-strong);
+}
+
+.community-waypoint-floor-other-field {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.community-waypoint-floor-other-input {
+  min-width: 0;
+  min-height: 40px;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  background: transparent;
+  font: var(--font-size-control)/1.3 var(--sans);
+}
+
+.community-waypoint-floor-other-input:focus-visible { outline: none; }
+
+.community-waypoint-floor-other-clear {
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+.community-waypoint-building-combobox { position: relative; min-width: 0; }
+
+.community-waypoint-building-input-group {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: var(--community-waypoint-control-height);
+  align-items: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+}
+
+.community-waypoint-building-input-group:focus-within { border-color: var(--accent); }
+.community-waypoint-building-input-group:has(input[aria-invalid='true']) { border-color: var(--text-error-strong); }
+.community-waypoint-building-input-group:has(input:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.community-waypoint-building-input-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-inline: var(--community-waypoint-building-icon-inset) var(--space-2);
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.community-waypoint-building-input {
+  min-width: 0;
+  min-height: 46px;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  padding: var(--space-2) 0;
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  background: transparent;
+  font: var(--font-size-control)/1.3 var(--sans);
+}
+
+.community-waypoint-building-input:focus-visible { outline: none; }
+
+.community-waypoint-building-clear {
+  flex: 0 0 auto;
+  margin-right: 2px;
+}
+
+.community-waypoint-building-popup {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface-overlay-strong);
+  box-shadow: var(--glass-edge), var(--shadow-lg);
+  overscroll-behavior: contain;
+  text-align: start;
+  -webkit-backdrop-filter: var(--blur-overlay);
+  backdrop-filter: var(--blur-overlay);
+}
+
+.community-waypoint-building-item {
+  display: flex;
+  min-height: 44px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.community-waypoint-building-item[data-highlighted='true'] { background: var(--accent-soft); }
+.community-waypoint-building-item:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
+.community-waypoint-building-item-icon { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; color: var(--text-secondary); }
+.community-waypoint-building-item-label { display: grid; min-width: 0; gap: 1px; line-height: 1.2; text-align: start; }
+.community-waypoint-building-item-label strong { color: var(--text-primary); font-size: var(--font-size-sm); font-weight: 600; }
+.community-waypoint-building-item-label > span,
+.community-waypoint-building-empty { color: var(--text-secondary); font-size: var(--font-size-xs); }
+.community-waypoint-building-empty { padding: 10px 12px; text-align: start; }
 
 .community-waypoint-more-details {
   display: grid;
@@ -210,25 +430,23 @@
   container: community-waypoint-details / inline-size;
 }
 
-.community-waypoint-more-details > summary {
+.community-waypoint-more-details-trigger {
   display: flex;
-  align-items: center;
-  box-sizing: border-box;
+  width: 100%;
   min-height: var(--control-height-lg);
+  align-items: center;
   gap: var(--space-1);
-  color: var(--text-primary);
-  font-size: var(--font-size-md);
-  font-weight: 600;
-  line-height: 1.25;
-  list-style: none;
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid transparent;
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--text-primary);
+  background: transparent;
+  font: 600 var(--font-size-md)/1.25 var(--sans);
+  text-align: start;
   cursor: pointer;
 }
 
-.community-waypoint-more-details > summary::-webkit-details-marker { display: none; }
-
-.community-waypoint-more-details > summary::after {
+.community-waypoint-more-details-trigger::after {
   width: 7px;
   height: 7px;
   margin-left: auto;
@@ -239,23 +457,32 @@
   transition: transform 140ms ease;
 }
 
-.community-waypoint-more-details[open] > summary::after {
+.community-waypoint-more-details-trigger[aria-expanded='true'] {
+  border-bottom: 1px solid var(--border-card);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.community-waypoint-more-details-trigger[aria-expanded='true']::after {
   transform: rotate(225deg) translate(-2px, -1px);
 }
 
-.community-waypoint-more-details[open] > summary {
-  border-bottom-color: var(--border-card);
+.community-waypoint-more-details-trigger:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
 }
 
-.community-waypoint-more-details > summary span + span {
+.community-waypoint-more-details-trigger > span:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.community-waypoint-more-details-count {
   color: var(--text-muted);
   font-size: var(--font-size-md);
   font-weight: 400;
-}
-
-.community-waypoint-more-details > summary:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-ring-offset);
 }
 
 .community-waypoint-submission-details {
@@ -292,18 +519,37 @@
 
 /* Pills wrap at their text width, so a group of 3 or 15 options needs no breakpoint,
    no container query and no "show more" until it is much longer than today's lists. */
-.community-waypoint-details-chips .chip {
-  font-weight: 600;
+.community-waypoint-details-chips .community-waypoint-choice {
+  min-height: 40px;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  background: var(--surface-card);
+  font-weight: 500;
 }
 
-.community-waypoint-details-chips .chip-leading {
+.community-waypoint-details-chips .community-waypoint-choice svg {
   color: var(--text-secondary);
 }
 
+.community-waypoint-details-chips .community-waypoint-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+
 /* The icon carries state alongside the fill, so selection is not conveyed by colour
-   alone: a selected pill also brightens its icon to the inverse text colour. */
-.community-waypoint-details-chips .chip[data-selected='true'] .chip-leading {
-  color: var(--text-inverse);
+   alone: a selected pill also accents its icon. */
+.community-waypoint-details-chips .community-waypoint-choice[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+
+.community-waypoint-details-chips .community-waypoint-choice:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .community-waypoint-details-price-fields {
@@ -333,21 +579,9 @@
   font-weight: 600;
 }
 
-.community-waypoint-details-input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height-lg);
-  box-sizing: border-box;
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  color: var(--text-primary);
-  background: transparent;
-  font: var(--font-size-control)/1.3 var(--sans);
-}
-
 .community-waypoint-details-price-input-group {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   align-items: stretch;
   min-width: 0;
   overflow: hidden;
@@ -362,7 +596,7 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.community-waypoint-details-price-input-group:has(.community-waypoint-details-input[aria-invalid='true']) {
+.community-waypoint-details-price-input-group:has([aria-invalid='true']) {
   border-color: var(--text-error-strong);
 }
 
@@ -376,105 +610,36 @@
   font: 600 var(--font-size-control)/1.3 var(--sans);
 }
 
-.community-waypoint-details-input:focus-visible {
-  outline: none;
-}
-
-.community-waypoint-field--multiline > .community-waypoint-field-label {
-  top: var(--space-4);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.2;
-  transform: none;
-}
-
-.community-waypoint-field-error {
+.community-waypoint-details-number-field {
   display: flex;
   min-width: 0;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--status-error-strong);
-  background: var(--status-error-surface);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
 }
 
-.community-waypoint-field-error-icon { flex: 0 0 auto; }
-.community-waypoint-field-error span { min-width: 0; }
-
-.community-waypoint-category-picker {
-  display: grid;
-  gap: var(--space-2);
+.community-waypoint-details-input {
+  width: 100%;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.community-waypoint-category-picker legend {
-  margin-bottom: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.community-waypoint-category-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.community-waypoint-category-option {
-  position: relative;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.community-waypoint-category-option input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.community-waypoint-category-card {
-  display: flex;
-  min-height: 60px;
-  align-items: center;
-  gap: var(--space-3);
+  min-height: var(--control-height-lg);
   box-sizing: border-box;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
+  border: 0;
+  outline: 0;
   color: var(--text-primary);
-  background: var(--surface-card);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
+  background: transparent;
+  font: var(--font-size-control)/1.3 var(--sans);
 }
 
-.community-waypoint-category-card svg {
-  flex: 0 0 auto;
+.community-waypoint-details-input:focus-visible { outline: none; }
+
+.community-waypoint-details-clear {
+  align-self: center;
+  margin-right: 2px;
+}
+
+.community-waypoint-details-price-hint {
+  margin: 0;
   color: var(--text-secondary);
-}
-
-.community-waypoint-category-option input:checked + .community-waypoint-category-card {
-  border-color: var(--accent);
-  background: var(--surface-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.community-waypoint-category-option input:checked + .community-waypoint-category-card svg {
-  color: var(--accent);
-}
-
-.community-waypoint-category-option input:focus-visible + .community-waypoint-category-card {
-  outline: 3px solid var(--focus-ring-strong);
-  outline-offset: 2px;
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
 }
 
 .community-waypoint-location-message {
@@ -597,6 +762,8 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+.community-waypoint-submission-actions > .community-waypoint-form-action { flex: 0 0 auto; }
+
 .community-waypoint-submission-receipt {
   display: grid;
   justify-items: start;
@@ -623,248 +790,5 @@
 
 @media (max-width: 768px) {
   .community-waypoint-submission-actions { justify-content: stretch; }
-  .community-waypoint-submission-actions > .button { flex: 1 1 140px; }
-}
-
-/* Astryx field controls keep the existing card and compact input layout while
-   leaving label, status, selection and keyboard behavior to the shared components. */
-.community-waypoint-category-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.community-waypoint-category-options--correction { grid-template-columns: minmax(0, 1fr); }
-
-.community-waypoint-category-option {
-  display: flex;
-  min-width: 0;
-  min-height: 60px;
-  align-items: center;
-  box-sizing: border-box;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  color: var(--text-primary);
-  background: var(--surface-card);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  text-align: start;
-  cursor: pointer;
-}
-
-.community-waypoint-category-option,
-.community-waypoint-floor-option {
-  -webkit-tap-highlight-color: transparent;
-}
-.community-waypoint-category-option [data-astryx-press-box],
-.community-waypoint-floor-option [data-astryx-press-box] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.community-waypoint-category-option .astryx-radio-indicator,
-.community-waypoint-floor-option .astryx-radio-indicator { display: none; }
-
-.community-waypoint-category-option > span:last-child {
-  min-width: 0;
-  flex: 1 1 auto;
-  align-items: flex-start;
-  text-align: start;
-}
-
-.community-waypoint-category-option > span:last-child,
-.community-waypoint-category-option > span:last-child span {
-  min-width: 0;
-  overflow-wrap: normal;
-  word-break: normal;
-  text-align: start;
-  white-space: normal;
-}
-
-.community-waypoint-category-option:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--surface-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.community-waypoint-category-option:has(input:checked) svg { color: var(--accent); }
-.community-waypoint-category-option:has(input:focus-visible) { outline: var(--focus-outline); outline-offset: 2px; }
-.community-waypoint-category-option input { flex: 0 0 auto; }
-
-.community-waypoint-building-combobox { position: relative; min-width: 0; }
-.community-waypoint-building-astryx-field { min-width: 0; }
-
-.community-waypoint-building-input-group {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  min-height: var(--community-waypoint-control-height);
-  align-items: center;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  background: var(--surface-card);
-}
-
-.community-waypoint-building-input-group:focus-within { border-color: var(--accent); }
-.community-waypoint-building-input-group:has(input[aria-invalid='true']) { border-color: var(--text-error-strong); }
-.community-waypoint-building-input-group:has(input:focus-visible) { outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-building-input-group > :first-child {
-  flex: 0 0 auto;
-  margin-inline: var(--community-waypoint-building-icon-inset) 0;
-  color: var(--text-muted);
-}
-.community-waypoint-building-input-group input {
-  min-width: 0;
-  min-height: 46px;
-  flex: 1 1 auto;
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
-  border: 0;
-  outline: 0;
-  color: var(--text-primary);
-  background: transparent;
-  font: var(--font-size-control)/1.3 var(--sans);
-}
-
-.community-waypoint-building-popup {
-  position: fixed;
-  z-index: 1000;
-  box-sizing: border-box;
-  overflow-y: auto;
-  padding: 4px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  color: var(--text-primary);
-  background: var(--surface-overlay-strong);
-  box-shadow: var(--glass-edge), var(--shadow-lg);
-  overscroll-behavior: contain;
-  text-align: start;
-  -webkit-backdrop-filter: var(--blur-overlay);
-  backdrop-filter: var(--blur-overlay);
-}
-
-.community-waypoint-building-item {
-  display: flex;
-  min-height: 44px;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
-  border-radius: var(--radius-sm);
-  text-align: start;
-  cursor: pointer;
-}
-
-.community-waypoint-building-item[data-highlighted='true'] { background: var(--accent-soft); }
-.community-waypoint-building-item:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-building-item-icon { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 2px; color: var(--text-secondary); }
-.community-waypoint-building-item-label { display: grid; min-width: 0; gap: 1px; line-height: 1.2; text-align: start; }
-.community-waypoint-building-item-label strong { color: var(--text-primary); font-size: var(--font-size-sm); font-weight: 600; }
-.community-waypoint-building-item-label > span,
-.community-waypoint-building-empty { color: var(--text-secondary); font-size: var(--font-size-xs); }
-.community-waypoint-building-empty { padding: 10px 12px; text-align: start; }
-
-.community-waypoint-field--multiline { gap: 0; }
-.community-waypoint-field--multiline > .community-waypoint-field-label { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 1; font-size: var(--font-size-xs); font-weight: 600; line-height: 1.2; transform: none; }
-.community-waypoint-astryx-field { min-width: 0; }
-.community-waypoint-field-control--multiline {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: calc(var(--space-8) + var(--control-height-lg));
-  padding: var(--space-8) var(--space-3) var(--space-2);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  background: var(--surface-card);
-}
-.community-waypoint-field-control--multiline:focus-within { border-color: var(--accent); outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-field-control--multiline textarea { width: 100%; min-height: inherit; padding: 0; border: 0; outline: 0; color: var(--text-primary); background: transparent; font: var(--font-size-control)/1.4 var(--sans); resize: vertical; }
-
-.community-waypoint-details-price-astryx-field { min-width: 0; }
-.community-waypoint-details-input { width: 100%; min-width: 0; min-height: var(--control-height-lg); box-sizing: border-box; border: 0; background: transparent; }
-.community-waypoint-details-input input { width: 100%; min-width: 0; min-height: var(--control-height-lg); padding: var(--space-2) var(--space-3); border: 0; outline: 0; color: var(--text-primary); background: transparent; font: var(--font-size-control)/1.3 var(--sans); }
-.community-waypoint-details-price-input-group:has(input[aria-invalid='true']) { border-color: var(--text-error-strong); }
-.community-waypoint-details-price-hint { margin: 0; color: var(--text-secondary); font-size: var(--font-size-xs); line-height: 1.4; }
-
-.community-waypoint-floor-options { display: flex; width: max-content; min-width: 100%; align-items: center; gap: var(--space-2); }
-.community-waypoint-floor-option {
-  display: inline-flex;
-  min-width: 40px;
-  min-height: 40px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  column-gap: 0;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  background: var(--surface-card);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  scroll-snap-align: start;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.community-waypoint-floor-option:has(input:checked) { border-color: var(--accent); color: var(--text-primary); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
-.community-waypoint-floor-option:has(input:focus-visible) { outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-floor-option[data-floor-unset='true'] { color: var(--text-muted); }
-.community-waypoint-floor-option > span:first-child { width: 0; flex: 0 0 0; overflow: visible; }
-.community-waypoint-floor-option > span:last-child { min-width: 0; text-align: center; }
-.community-waypoint-floor-scroll { display: block; overflow-x: auto; overflow-y: hidden; padding: 2px; scroll-padding-inline-start: 2px; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; touch-action: pan-x; }
-.community-waypoint-floor-scroll::-webkit-scrollbar { display: none; }
-.community-waypoint-floor-other-astryx-field { min-width: 0; }
-.community-waypoint-floor-other-control { min-height: 44px; padding: var(--space-1) var(--space-2); border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface-card); }
-.community-waypoint-floor-other-control input { min-width: 0; min-height: 40px; padding: var(--space-1) var(--space-2); border: 0; color: var(--text-primary); background: transparent; font: var(--font-size-control)/1.3 var(--sans); }
-/* Keep the rounded NumberInput focus treatment without the global square input outline. */
-.community-waypoint-floor-other-control input:focus-visible { outline: none; }
-
-.community-waypoint-more-details > [aria-expanded] {
-  display: flex;
-  width: 100%;
-  min-height: var(--control-height-lg);
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-card);
-  color: var(--text-primary);
-  background: transparent;
-  font: 600 var(--font-size-md)/1.25 var(--sans);
-  text-align: start;
-}
-.community-waypoint-more-details > [aria-expanded='true'] { border-bottom: 1px solid var(--border-card); border-radius: var(--radius-card) var(--radius-card) 0 0; }
-.community-waypoint-more-details-count { color: var(--text-muted); font-size: var(--font-size-md); font-weight: 400; }
-.community-waypoint-more-details > [aria-expanded]:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-more-details > [aria-expanded] > span:first-child { display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--space-1); }
-.community-waypoint-details-chips .community-waypoint-choice {
-  min-height: 40px;
-  padding-inline: var(--space-3);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  background: var(--surface-card);
-  font-weight: 500;
-}
-.community-waypoint-details-chips .community-waypoint-choice[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--text-primary);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  font-weight: 600;
-}
-.community-waypoint-details-chips .community-waypoint-choice:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-ring-offset);
-}
-.community-waypoint-details-price-input-group:focus-within { border-color: var(--accent); outline: var(--focus-outline); outline-offset: var(--focus-ring-offset); }
-.community-waypoint-submission-actions > .community-waypoint-form-action { flex: 0 0 auto; }
-
-@media (max-width: 768px) {
   .community-waypoint-submission-actions > .community-waypoint-form-action { flex: 1 1 140px; }
 }

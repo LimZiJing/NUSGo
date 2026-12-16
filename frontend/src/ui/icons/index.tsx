@@ -13,6 +13,7 @@ import {
   CircleAlert,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CloudOff,
   Compass,
@@ -109,6 +110,10 @@ export function BellIcon(props: IconProps) {
 
 export function ChevronDownIcon(props: IconProps) {
   return renderDecorativeIcon(ChevronDown, props)
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return renderDecorativeIcon(ChevronLeft, props)
 }
 
 export function ChevronRightIcon(props: IconProps) {

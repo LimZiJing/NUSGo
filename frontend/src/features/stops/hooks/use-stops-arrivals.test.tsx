@@ -2,9 +2,18 @@
 
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ShuttleArrivalSnapshot } from '../../../domain/transit/arrivals'
+import {
+  getShuttleArrivalPollSchedule,
+  type ShuttleArrivalSnapshot,
+} from '../../../domain/transit/arrivals'
+import {
+  getPublicBusArrivalPollSchedule,
+  isOlderPublicBusArrivalSnapshot,
+  type PublicBusArrivalSnapshot,
+} from '../../../domain/transit/public-bus-arrivals'
 import {
   type StopsArrivalLoader,
+  type StopsArrivalSchedule,
   type StopsArrivalStopRequest,
   useStopsArrivals,
 } from './use-stops-arrivals'
@@ -35,12 +44,14 @@ function Probe({
   client,
   active,
   stops: requestedStops = stops,
+  schedule,
 }: {
   readonly client: StopsArrivalLoader
   readonly active: boolean
   readonly stops?: readonly StopsArrivalStopRequest[]
+  readonly schedule?: StopsArrivalSchedule<ShuttleArrivalSnapshot>
 }) {
-  const state = useStopsArrivals(client, active, requestedStops)
+  const state = useStopsArrivals(client, active, requestedStops, undefined, schedule)
   return (
     <>
       <output data-testid="status">{state.status}</output>
@@ -50,6 +61,21 @@ function Probe({
       <output data-testid="now">{state.nowMs}</output>
     </>
   )
+}
+
+function PublicBusProbe({
+  client,
+}: {
+  readonly client: StopsArrivalLoader<PublicBusArrivalSnapshot>
+}) {
+  const state = useStopsArrivals(
+    client,
+    true,
+    stops,
+    isOlderPublicBusArrivalSnapshot,
+    getPublicBusArrivalPollSchedule,
+  )
+  return <output data-testid="public-snapshot">{state.snapshot?.observedAt ?? 'none'}</output>
 }
 
 describe('useStopsArrivals', () => {
@@ -443,5 +469,232 @@ describe('useStopsArrivals', () => {
 
     render(<Probe client={client} active />)
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('error'))
+  })
+
+  it('asks the loader to bypass the client cache on foreground refreshes and scheduled ticks', async () => {
+    vi.useFakeTimers()
+    const client = vi.fn<StopsArrivalLoader>(async () => snapshot)
+    const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+
+    try {
+      render(<Probe client={client} active />)
+      await act(async () => undefined)
+      expect(client).toHaveBeenCalledOnce()
+      expect(client.mock.calls[0]?.[2]).toBeUndefined()
+
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(client).toHaveBeenCalledTimes(2)
+      expect(client.mock.calls[1]?.[2]).toEqual({ bypassCache: true })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000)
+      })
+      expect(client).toHaveBeenCalledTimes(3)
+      expect(client.mock.calls[2]?.[2]).toEqual({ bypassCache: true })
+    } finally {
+      if (visibilityDescriptor) {
+        Object.defineProperty(document, 'visibilityState', visibilityDescriptor)
+      } else {
+        Reflect.deleteProperty(document, 'visibilityState')
+      }
+    }
+  })
+
+  it('schedules the next poll from the snapshot nextRefreshAt window', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-09-30T00:00:20.000Z'))
+    const alignedSnapshot: ShuttleArrivalSnapshot = {
+      observedAt: '2026-09-30T00:00:00.000Z',
+      expiresAt: '2026-09-30T00:00:30.000Z',
+      refreshedAt: '2026-09-30T00:00:00.000Z',
+      nextRefreshAt: '2026-09-30T00:00:30.000Z',
+      stops: { 'STOP-A': {} },
+    }
+    const nextSnapshot: ShuttleArrivalSnapshot = {
+      ...alignedSnapshot,
+      observedAt: '2026-09-30T00:00:30.000Z',
+      refreshedAt: '2026-09-30T00:00:30.000Z',
+      expiresAt: '2026-09-30T00:01:00.000Z',
+      nextRefreshAt: '2026-09-30T00:01:00.000Z',
+    }
+    const client = vi.fn<StopsArrivalLoader>()
+      .mockResolvedValueOnce(alignedSnapshot)
+      .mockResolvedValue(nextSnapshot)
+
+    render(<Probe client={client} active schedule={getShuttleArrivalPollSchedule} />)
+    await act(async () => undefined)
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_999)
+    })
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(client).toHaveBeenCalledTimes(2)
+  })
+
+  it('retries briefly while a backend refresh is overdue, then falls back to the interval', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-09-30T00:00:35.000Z'))
+    const overdueSnapshot: ShuttleArrivalSnapshot = {
+      observedAt: '2026-09-30T00:00:00.000Z',
+      expiresAt: '2026-09-30T00:00:30.000Z',
+      refreshedAt: '2026-09-30T00:00:00.000Z',
+      nextRefreshAt: '2026-09-30T00:00:30.000Z',
+      stops: { 'STOP-A': {} },
+    }
+    const client = vi.fn<StopsArrivalLoader>(async () => overdueSnapshot)
+
+    render(<Probe client={client} active schedule={getShuttleArrivalPollSchedule} />)
+    await act(async () => undefined)
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_999)
+    })
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(client).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000)
+    })
+    expect(client).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000)
+    })
+    expect(client).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(27_999)
+    })
+    expect(client).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(client).toHaveBeenCalledTimes(4)
+  })
+
+  it('schedules public bus polls from the server TTL regardless of client clock skew', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2030-06-01T00:00:00.000Z'))
+    const providerErrorSnapshot: PublicBusArrivalSnapshot = {
+      source: 'lta-datamall',
+      observedAt: '2026-09-30T00:00:00.000Z',
+      refreshedAt: '2026-09-30T00:00:00.000Z',
+      expiresAt: '2026-09-30T00:00:10.000Z',
+      stops: {
+        'STOP-A': {
+          observedAt: '2026-09-30T00:00:00.000Z',
+          expiresAt: '2026-09-30T00:00:10.000Z',
+          services: {},
+        },
+      },
+    }
+    const client = vi.fn<StopsArrivalLoader<PublicBusArrivalSnapshot>>(async () => providerErrorSnapshot)
+
+    render(<PublicBusProbe client={client} />)
+    await act(async () => undefined)
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(9_999)
+    })
+    expect(client).toHaveBeenCalledOnce()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1)
+    })
+    expect(client).toHaveBeenCalledTimes(2)
+  })
+
+  it('pauses timer-scheduled polls while hidden and reloads when the page returns', async () => {
+    vi.useFakeTimers()
+    const client = vi.fn<StopsArrivalLoader>(async () => snapshot)
+    const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+
+    try {
+      render(<Probe client={client} active />)
+      await act(async () => undefined)
+      expect(client).toHaveBeenCalledOnce()
+
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000)
+      })
+      expect(client).toHaveBeenCalledOnce()
+
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(client).toHaveBeenCalledTimes(2)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000)
+      })
+      expect(client).toHaveBeenCalledTimes(3)
+    } finally {
+      if (visibilityDescriptor) {
+        Object.defineProperty(document, 'visibilityState', visibilityDescriptor)
+      } else {
+        Reflect.deleteProperty(document, 'visibilityState')
+      }
+    }
+  })
+
+  it('ignores a focus event right after a completed foreground refresh', async () => {
+    vi.useFakeTimers()
+    const client = vi.fn<StopsArrivalLoader>(async () => snapshot)
+    const visibilityDescriptor = Object.getOwnPropertyDescriptor(document, 'visibilityState')
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+
+    try {
+      render(<Probe client={client} active />)
+      await act(async () => undefined)
+      expect(client).toHaveBeenCalledOnce()
+
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' })
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+      expect(client).toHaveBeenCalledTimes(2)
+
+      await act(async () => {
+        window.dispatchEvent(new Event('focus'))
+      })
+      expect(client).toHaveBeenCalledTimes(2)
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(30_000)
+      })
+      expect(client).toHaveBeenCalledTimes(3)
+    } finally {
+      if (visibilityDescriptor) {
+        Object.defineProperty(document, 'visibilityState', visibilityDescriptor)
+      } else {
+        Reflect.deleteProperty(document, 'visibilityState')
+      }
+    }
   })
 })

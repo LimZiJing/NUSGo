@@ -7,6 +7,7 @@ import type {
 } from '../../domain/transit/public-bus-arrivals.js'
 import {
   isOlderPublicBusArrivalSnapshot,
+  PUBLIC_BUS_ARRIVAL_MAX_AGE_MS,
   PUBLIC_BUS_ARRIVAL_REFRESH_INTERVAL_MS,
 } from '../../domain/transit/public-bus-arrivals.js'
 import type {
@@ -27,6 +28,12 @@ interface PublicBusArrivalClientOptions {
   readonly cacheTtlMs?: number
   readonly now?: () => number
   readonly fetcher?: typeof fetch
+}
+
+interface CachedPublicBusSnapshot {
+  readonly snapshot: PublicBusArrivalSnapshot
+  /** Client cache expiry per stop ID, bounded by that stop's server expiry and the client TTL. */
+  readonly stopCacheExpiresAt: Readonly<Record<string, number>>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -89,19 +96,62 @@ function hasStops(snapshot: PublicBusArrivalSnapshot, stops: readonly PublicBusA
 }
 
 function selectStops(snapshot: PublicBusArrivalSnapshot, stops: readonly PublicBusArrivalStopRequest[]): PublicBusArrivalSnapshot {
-  return {
-    ...snapshot,
-    stops: Object.fromEntries(stops.map((stop) => [stop.stopId, snapshot.stops[stop.stopId] ?? {
+  const selectedStops: Record<string, PublicBusArrivalSnapshot['stops'][string]> = {}
+  let observedAt = snapshot.observedAt
+  let expiresAt = snapshot.expiresAt
+  for (const [index, stop] of stops.entries()) {
+    const stopData = snapshot.stops[stop.stopId] ?? {
       observedAt: snapshot.observedAt,
       expiresAt: snapshot.expiresAt,
       services: {},
-    }])),
+    }
+    selectedStops[stop.stopId] = stopData
+    if (index === 0) {
+      observedAt = stopData.observedAt
+      expiresAt = stopData.expiresAt
+      continue
+    }
+    if (Date.parse(stopData.observedAt) < Date.parse(observedAt)) observedAt = stopData.observedAt
+    if (Date.parse(stopData.expiresAt) < Date.parse(expiresAt)) expiresAt = stopData.expiresAt
   }
+  return { ...snapshot, observedAt, expiresAt, stops: selectedStops }
 }
 
-function mergeSnapshot(current: PublicBusArrivalSnapshot | null, incoming: PublicBusArrivalSnapshot): PublicBusArrivalSnapshot {
-  if (!current || isOlderPublicBusArrivalSnapshot(incoming, current)) return current ?? incoming
-  return { ...incoming, stops: { ...current.stops, ...incoming.stops } }
+function mergeSnapshot(
+  current: CachedPublicBusSnapshot | null,
+  incoming: PublicBusArrivalSnapshot,
+  nowMs: number,
+  cacheTtlMs: number,
+): CachedPublicBusSnapshot {
+  if (current && isOlderPublicBusArrivalSnapshot(incoming, current.snapshot)) return current
+  const stops: Record<string, PublicBusArrivalSnapshot['stops'][string]> = {}
+  const stopCacheExpiresAt: Record<string, number> = {}
+  if (current) {
+    for (const [stopId, stopData] of Object.entries(current.snapshot.stops)) {
+      const stopExpiresAt = current.stopCacheExpiresAt[stopId]
+      if (stopExpiresAt !== undefined && stopExpiresAt > nowMs) {
+        stops[stopId] = stopData
+        stopCacheExpiresAt[stopId] = stopExpiresAt
+      }
+    }
+  }
+  for (const [stopId, stopData] of Object.entries(incoming.stops)) {
+    stops[stopId] = stopData
+    stopCacheExpiresAt[stopId] = Math.min(Date.parse(stopData.expiresAt), nowMs + cacheTtlMs)
+  }
+  return { snapshot: { ...incoming, stops }, stopCacheExpiresAt }
+}
+
+function hasFreshStops(
+  cached: CachedPublicBusSnapshot,
+  stops: readonly PublicBusArrivalStopRequest[],
+  nowMs: number,
+): boolean {
+  return stops.every((stop) => {
+    const stopExpiresAt = cached.stopCacheExpiresAt[stop.stopId]
+    return cached.snapshot.stops[stop.stopId] !== undefined &&
+      stopExpiresAt !== undefined && stopExpiresAt > nowMs
+  })
 }
 
 export function createPublicBusArrivalClient(
@@ -111,11 +161,24 @@ export function createPublicBusArrivalClient(
   const cacheTtlMs = options.cacheTtlMs ?? PUBLIC_BUS_ARRIVAL_REFRESH_INTERVAL_MS
   const now = options.now ?? Date.now
   const fetcher = options.fetcher ?? fetch
-  let cached: { readonly snapshot: PublicBusArrivalSnapshot; readonly cacheExpiresAt: number } | null = null
+  let cached: CachedPublicBusSnapshot | null = null
   let inFlight: Promise<void> | null = null
+  let completedReads = 0
 
-  const readSnapshot = async (stops: readonly PublicBusArrivalStopRequest[], signal: AbortSignal): Promise<void> => {
-    while (inFlight) {
+  const readSnapshot = async (
+    stops: readonly PublicBusArrivalStopRequest[],
+    signal: AbortSignal,
+    bypassCache: boolean,
+  ): Promise<void> => {
+    const completedReadsBefore = completedReads
+    while (true) {
+      signal.throwIfAborted()
+      if (bypassCache) {
+        if (completedReads > completedReadsBefore && cached && hasStops(cached.snapshot, stops)) return
+      } else if (cached && hasFreshStops(cached, stops, now())) {
+        return
+      }
+      if (!inFlight) break
       const pendingRequest = inFlight
       try {
         await pendingRequest
@@ -123,8 +186,6 @@ export function createPublicBusArrivalClient(
         // Retry for this active caller if the shared request fails.
         signal.throwIfAborted()
       }
-      signal.throwIfAborted()
-      if (cached && cached.cacheExpiresAt > now() && hasStops(cached.snapshot, stops)) return
     }
     signal.throwIfAborted()
     const request = fetcher(
@@ -133,12 +194,11 @@ export function createPublicBusArrivalClient(
     ).then(async (response) => {
       if (!response.ok) throw new Error(`Public bus arrival request failed: ${response.status}`)
       const snapshot = parseSnapshot(await response.json() as unknown)
-      if (Date.parse(snapshot.expiresAt) <= now()) throw new Error('Public bus arrival response has expired')
-      const merged = mergeSnapshot(cached?.snapshot ?? null, snapshot)
-      cached = {
-        snapshot: merged,
-        cacheExpiresAt: Math.min(Date.parse(merged.expiresAt), now() + cacheTtlMs),
+      if (now() - Date.parse(snapshot.expiresAt) > PUBLIC_BUS_ARRIVAL_MAX_AGE_MS) {
+        throw new Error('Public bus arrival response is too old to use')
       }
+      cached = mergeSnapshot(cached, snapshot, now(), cacheTtlMs)
+      completedReads += 1
     }).catch((error: unknown) => {
       if (error instanceof Error && error.name === 'AbortError') throw error
       throw new PublicBusArrivalFetchError('Live public bus arrival data could not be fetched', { cause: error })
@@ -152,13 +212,14 @@ export function createPublicBusArrivalClient(
   }
 
   return {
-    async getArrivals(stops, signal) {
+    async getArrivals(stops, signal, requestOptions) {
       const uniqueStops = [...new Map(stops.map((stop) => [stop.stopId, stop])).values()]
       if (uniqueStops.length === 0) throw new PublicBusArrivalFetchError('At least one public bus stop is required')
-      if (!cached || cached.cacheExpiresAt <= now() || !hasStops(cached.snapshot, uniqueStops)) {
-        await readSnapshot(uniqueStops, signal)
+      const bypassCache = requestOptions?.bypassCache === true
+      if (bypassCache || !cached || !hasFreshStops(cached, uniqueStops, now())) {
+        await readSnapshot(uniqueStops, signal, bypassCache)
       }
-      if (!cached || cached.cacheExpiresAt <= now() || !hasStops(cached.snapshot, uniqueStops)) {
+      if (!cached || !hasStops(cached.snapshot, uniqueStops)) {
         throw new PublicBusArrivalFetchError('Live public bus arrival data did not include the requested stops')
       }
       return selectStops(cached.snapshot, uniqueStops)

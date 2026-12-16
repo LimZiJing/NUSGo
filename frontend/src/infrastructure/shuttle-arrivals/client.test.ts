@@ -413,15 +413,88 @@ describe('createShuttleArrivalClient', () => {
     expect(second.stops.PGP.D2.nextArrivalSeconds).toBe(120)
   })
 
-  it('rejects a provider snapshot that is already expired', async () => {
+  it('accepts a snapshot just past its refresh horizon without caching it', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
-      observedAt: '2026-09-23T13:48:26+08:00',
+      observedAt: '2026-09-23T13:48:00+08:00',
       expiresAt: '2026-09-23T13:48:29+08:00',
+      stops: { PGP: {} },
+    }), { status: 200 }))
+    const client = createShuttleArrivalClient({ fetcher, now: () => nowMs })
+    const signal = new AbortController().signal
+    const stop = [{ stopId: 'PGP', stopName: 'PGP' }]
+
+    await expect(client.getArrivals(stop, signal)).resolves.toMatchObject({ stops: { PGP: {} } })
+    await client.getArrivals(stop, signal)
+
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('rejects a provider snapshot beyond the arrival maximum age', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      observedAt: '2026-09-23T13:46:00+08:00',
+      expiresAt: '2026-09-23T13:46:29+08:00',
       stops: { PGP: {} },
     }), { status: 200 }))
 
     await expect(createShuttleArrivalClient({ fetcher, now: () => nowMs }).getArrivals([
       { stopId: 'PGP', stopName: 'PGP' },
     ], new AbortController().signal)).rejects.toBeInstanceOf(ShuttleArrivalFetchError)
+  })
+
+  it('bypasses a fresh cached snapshot when a refresh asks for it', async () => {
+    let now = nowMs
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(responseFor('PGP'))
+      .mockResolvedValueOnce(responseFor('PGP'))
+    const client = createShuttleArrivalClient({ fetcher, now: () => now, cacheTtlMs: 60_000 })
+    const signal = new AbortController().signal
+    const stop = { stopId: 'PGP', stopName: 'PGP' }
+
+    await client.getArrivals([stop], signal)
+    now += 1_000
+    await client.getArrivals([stop], signal)
+    expect(fetcher).toHaveBeenCalledOnce()
+
+    await client.getArrivals([stop], signal, { bypassCache: true })
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('coalesces concurrent refresh reads into the in-flight request', async () => {
+    let resolveFetch: (response: Response) => void = () => undefined
+    const fetcher = vi.fn<typeof fetch>(() => new Promise<Response>((resolve) => {
+      resolveFetch = resolve
+    }))
+    const client = createShuttleArrivalClient({ fetcher, now: () => nowMs, cacheTtlMs: 60_000 })
+    const stop = [{ stopId: 'PGP', stopName: 'PGP' }]
+
+    const first = client.getArrivals(stop, new AbortController().signal, { bypassCache: true })
+    const second = client.getArrivals(stop, new AbortController().signal, { bypassCache: true })
+    resolveFetch(responseFor('PGP'))
+
+    await expect(Promise.all([first, second])).resolves.toHaveLength(2)
+    expect(fetcher).toHaveBeenCalledOnce()
+  })
+
+  it('does not serve a cached snapshot past its nextRefreshAt', async () => {
+    let now = nowMs
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      observedAt: '2026-09-23T13:48:26+08:00',
+      expiresAt: '2026-09-23T13:49:26+08:00',
+      refreshedAt: '2026-09-23T13:48:26+08:00',
+      nextRefreshAt: '2026-09-23T13:48:40+08:00',
+      stops: { PGP: {} },
+    }), { status: 200 }))
+    const client = createShuttleArrivalClient({ fetcher, now: () => now, cacheTtlMs: 60_000 })
+    const signal = new AbortController().signal
+    const stop = [{ stopId: 'PGP', stopName: 'PGP' }]
+
+    await client.getArrivals(stop, signal)
+    now += 9_000
+    await client.getArrivals(stop, signal)
+    expect(fetcher).toHaveBeenCalledOnce()
+
+    now += 2_000
+    await client.getArrivals(stop, signal)
+    expect(fetcher).toHaveBeenCalledTimes(2)
   })
 })

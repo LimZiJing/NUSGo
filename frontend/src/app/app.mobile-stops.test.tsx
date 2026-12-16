@@ -270,6 +270,7 @@ describe('mobile Stops tab state', () => {
         { stopId: 'STOP-B', stopName: 'Stop B' },
       ],
       expect.any(AbortSignal),
+      undefined,
     )
   })
 

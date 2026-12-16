@@ -172,8 +172,8 @@
   pointer-events: auto;
 }
 
-/* One shared Astryx button treatment for square controls floating over the map. */
-.map-overlay-button {
+/* Shared button treatment for square controls floating over the map. */
+.button.icon-button.map-overlay-button {
   position: relative;
   display: grid;
   width: var(--control-height-lg);
@@ -195,17 +195,17 @@
 }
 
 @media (hover: hover) {
-  .map-overlay-button:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.icon-button.map-overlay-button:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: var(--surface-control-hover);
   }
 }
 
-.map-overlay-button svg {
+.button.icon-button.map-overlay-button svg {
   width: 20px;
   height: 20px;
 }
 
-.map-overlay-button:focus-visible {
+.button.icon-button.map-overlay-button:focus-visible {
   outline: 3px solid var(--focus-ring-strong);
   outline-offset: 2px;
 }
@@ -507,8 +507,8 @@
   opacity: 0.65;
 }
 
-.map-overlay-button[aria-pressed='true'],
-.map-overlay-button[aria-expanded='true'] {
+.button.icon-button.map-overlay-button[aria-pressed='true'],
+.button.icon-button.map-overlay-button[aria-expanded='true'] {
   border-color: var(--control-border);
   color: var(--accent-hover);
   background: var(--accent-selected);

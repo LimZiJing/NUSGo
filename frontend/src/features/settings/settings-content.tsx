@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Button as AstryxButton } from '@astryxdesign/core/Button'
-import { TextInput } from '@astryxdesign/core/TextInput'
+import { Button, IconButton } from '../../ui/button'
+import { SearchField } from '../../ui/search-field'
 import type { ThemePreference } from '../../ui/theme'
 import type { MinuteFormat } from '../../domain/trip/minute-format'
 import { AppearanceSection } from './components/appearance-section'
@@ -9,7 +9,7 @@ import { AboutSection } from './components/about-section'
 import { PushNotificationsSection } from './components/push-notifications-section'
 import { WaypointsSection } from './components/waypoints-section'
 import { usePushNotifications } from './use-push-notifications'
-import { BellIcon, ChevronRightIcon, FavoriteIcon, InfoIcon, MapPinIcon, PaletteIcon } from '../../ui/icons'
+import { BellIcon, ChevronRightIcon, CloseIcon, FavoriteIcon, InfoIcon, MapPinIcon, PaletteIcon } from '../../ui/icons'
 import { SETTINGS_SECTION_TITLES, type SettingsSectionId } from './settings-section'
 import type { PushNotificationService } from '../../domain/push/push-notifications'
 import type { BuildingCatalogueSource } from '@nusgo/shared/venue/buildings'
@@ -103,14 +103,14 @@ function SettingsSearchResults({
   return (
     <div className="settings-search-results" id={SEARCH_RESULTS_ID} role="listbox" aria-label="Settings section results">
       {sections.map((section, index) => (
-        <AstryxButton
+        <Button
           className="settings-search-result"
           key={section.id}
           id={'settings-search-result-' + index}
+          type="button"
           role="option"
           tabIndex={-1}
           aria-selected={index === activeIndex}
-          label={section.label}
           variant="secondary"
           onMouseEnter={() => onActiveIndexChange(index)}
           onClick={() => onSelect(section.id)}
@@ -120,7 +120,7 @@ function SettingsSearchResults({
             <span className="settings-search-result-label">{section.label}</span>
             <ChevronRightIcon className="settings-search-result-chevron" size={16} aria-hidden="true" />
           </span>
-        </AstryxButton>
+        </Button>
       ))}
     </div>
   )
@@ -147,6 +147,7 @@ export function SettingsContent({
   const [activeResult, setActiveResult] = useState({ query: '', index: 0 })
   const sectionListRef = useRef<HTMLUListElement>(null)
   const sectionContentRef = useRef<HTMLElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
   const previousSectionRef = useRef(activeSection)
   const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
   const activeResultIndex = activeResult.query === normalizedQuery ? activeResult.index : 0
@@ -264,30 +265,38 @@ export function SettingsContent({
         <>
           <div className="settings-navigation">
             <div
-              className="settings-search-input"
+              className="settings-search-input settings-search-row"
               data-owns-escape={searchQuery ? 'true' : undefined}
               onKeyDown={handleSearchEscape}
             >
-              <TextInput
-                label="Search settings"
-                isLabelHidden
+              <label className="visually-hidden" htmlFor="settings-search">Search settings</label>
+              <SearchField
                 id="settings-search"
-                type="search"
                 placeholder="Search settings"
-                size="md"
-                width="100%"
-                controlClassName="settings-search-control"
-                hasClear
-                startIcon="search"
+                inputRef={searchInputRef}
+                autoComplete="off"
                 role="combobox"
                 aria-autocomplete="list"
                 aria-controls={isSearching && searchResults.length > 0 ? SEARCH_RESULTS_ID : undefined}
                 aria-expanded={isSearching && searchResults.length > 0}
                 aria-activedescendant={activeResultId}
                 value={searchQuery}
-                onChange={setSearchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
               />
+              {searchQuery && (
+                <IconButton
+                  variant="plain"
+                  className="settings-search-clear"
+                  label="Clear Search settings"
+                  icon={<CloseIcon />}
+                  onClick={() => {
+                    setSearchQuery('')
+                    setActiveResultIndex(0)
+                    searchInputRef.current?.focus()
+                  }}
+                />
+              )}
             </div>
             {isSearching && (
               <SettingsSearchResults
@@ -309,9 +318,9 @@ export function SettingsContent({
             >
               {SETTINGS_SECTIONS.map((section) => (
                 <li className="settings-section-item" key={section.id}>
-                  <AstryxButton
+                  <Button
                     className="settings-section-button"
-                    label={section.label}
+                    type="button"
                     variant="secondary"
                     onClick={() => selectSection(section.id)}
                   >
@@ -320,7 +329,7 @@ export function SettingsContent({
                       <span className="settings-section-label">{section.label}</span>
                       <ChevronRightIcon className="settings-section-chevron" size={18} aria-hidden="true" />
                     </span>
-                  </AstryxButton>
+                  </Button>
                 </li>
               ))}
             </ul>

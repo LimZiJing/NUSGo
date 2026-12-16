@@ -48,3 +48,8 @@
   border-color: transparent;
   background: transparent;
 }
+
+.segmented-control-option:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}

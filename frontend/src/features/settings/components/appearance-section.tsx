@@ -1,11 +1,8 @@
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@astryxdesign/core/SegmentedControl'
 import type { ThemePreference } from '../../../ui/theme'
 import { OTHER_THEMES } from '../../../ui/themes/catalog'
 import type { MinuteFormat } from '../../../domain/trip/minute-format'
 import { MonitorIcon, MoonIcon, SunIcon } from '../../../ui/icons'
+import { SegmentedControl } from '../../../ui/segmented-control'
 import { Select } from '../../../ui/select'
 
 interface AppearanceSectionProps {
@@ -21,6 +18,16 @@ const THEME_CHOICES = [
   { value: 'dark', label: 'Dark', Icon: MoonIcon },
 ] as const
 
+const THEME_OPTIONS = THEME_CHOICES.map(({ value, label, Icon }) => ({
+  value,
+  label: (
+    <span className="settings-choice-option">
+      <Icon size={16} />
+      <span>{label}</span>
+    </span>
+  ),
+}))
+
 const OTHER_THEME_CHOICES = OTHER_THEMES
 
 const OTHER_THEME_OPTIONS = OTHER_THEME_CHOICES.map(({ id, label }) => ({
@@ -35,6 +42,16 @@ const MINUTE_FORMAT_CHOICES = [
   { value: 'min', label: '12 min', accessibleLabel: '12 minutes shown as 12 min' },
 ] as const
 
+const MINUTE_FORMAT_OPTIONS = MINUTE_FORMAT_CHOICES.map(({ value, label, accessibleLabel }) => ({
+  value,
+  label: (
+    <>
+      <span className="settings-minute-format-preview" aria-hidden="true">{label}</span>
+      <span className="visually-hidden">{accessibleLabel}</span>
+    </>
+  ),
+}))
+
 export function AppearanceSection({
   preference,
   onChange,
@@ -42,6 +59,9 @@ export function AppearanceSection({
   onMinuteFormatChange,
 }: AppearanceSectionProps) {
   const selectedOtherTheme = OTHER_THEME_CHOICES.find(({ id }) => preference === id)
+  const selectedBaseTheme = THEME_CHOICES.some((choice) => choice.value === preference)
+    ? preference
+    : ''
 
   function handleBaseThemeChange(value: string) {
     if (THEME_CHOICES.some((choice) => choice.value === value)) {
@@ -68,21 +88,11 @@ export function AppearanceSection({
         </div>
         <SegmentedControl
           className="settings-choice-options"
-          value={THEME_CHOICES.some((choice) => choice.value === preference) ? preference : ''}
-          onChange={handleBaseThemeChange}
           label="Theme"
-          size="sm"
-          layout="fill"
-        >
-          {THEME_CHOICES.map(({ value, label, Icon }) => (
-            <SegmentedControlItem
-              key={value}
-              value={value}
-              label={label}
-              icon={<Icon size={16} />}
-            />
-          ))}
-        </SegmentedControl>
+          options={THEME_OPTIONS}
+          value={selectedBaseTheme}
+          onValueChange={handleBaseThemeChange}
+        />
       </div>
       <div className="settings-choice-group">
         <div className="settings-choice-heading">Other themes</div>
@@ -104,22 +114,11 @@ export function AppearanceSection({
         </div>
         <SegmentedControl
           className="settings-choice-options"
-          value={minuteFormat}
-          onChange={handleMinuteFormatChange}
           label="Minute format"
-          size="sm"
-          layout="fill"
-        >
-          {MINUTE_FORMAT_CHOICES.map(({ value, label, accessibleLabel }) => (
-            <SegmentedControlItem
-              key={value}
-              value={value}
-              label={accessibleLabel}
-              isLabelHidden
-              icon={<span className="settings-minute-format-preview" aria-hidden="true">{label}</span>}
-            />
-          ))}
-        </SegmentedControl>
+          options={MINUTE_FORMAT_OPTIONS}
+          value={minuteFormat}
+          onValueChange={handleMinuteFormatChange}
+        />
       </div>
     </div>
   )

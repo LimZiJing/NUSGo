@@ -21,12 +21,12 @@ describe('Appearance settings', () => {
       />,
     )
 
-    expect(screen.getByRole('radio', { name: 'System' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'System' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Light' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Dark' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Other themes Choose/ })).toBeTruthy()
 
-    await user.click(screen.getByRole('radio', { name: 'Dark' }))
+    await user.click(screen.getByRole('button', { name: 'Dark' }))
     expect(onChange).toHaveBeenCalledExactlyOnceWith('dark')
   })
 

@@ -284,7 +284,7 @@ describe('mobile Stops tab state', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Appearance' }))
-    await user.click(screen.getByRole('radio', { name: '12 minutes shown as 12m' }))
+    await user.click(screen.getByRole('button', { name: '12 minutes shown as 12m' }))
     expect(localStorage.getItem('navus:minute-format:v1')).toBe('m')
 
     await user.click(screen.getByRole('button', { name: 'Back to Settings' }))

@@ -120,6 +120,7 @@ Recorded 2026-12-15 (triage).
   - Do not import Lucide's internal `dist/esm/icons/*.mjs` modules at runtime: they are not a public entry point and ship without type declarations.
   - Keep `ui/brand-assets/` separate (product and external brand SVGs are not UI icons).
 - **Done when:** only `ui/icons/index.tsx` imports `lucide-react`; the parity test passes for every map icon; the map subset stays in lockstep with the wrapped Lucide icons; adding a new icon means adding one wrapper plus an entry in the map subset when needed.
+- **Status:** Done 2026-12-18 — commit `ce712c2b` switches personal waypoint details to the existing `FileTextIcon` wrapper so only `ui/icons/index.tsx` imports `lucide-react`, rewrites the map SVG parity test to render each of the ten Lucide icons through `@testing-library/react` and compare shape nodes (tag + geometry attributes, ignoring styling attributes) with the runtime table, adds `FileTextIcon` to the wrapper test, and documents the map subset invariant in `frontend/src/ui/README.md`. Gates: svg-icons/icon-wrapper/personal-details tests 14 passed; `npm run lint` passed; `git diff --check` clean; frontend build passed; `npm test` 1690 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped (backend not run after frontend failure). Browser on built local-rehearsal preview (1280×800, 390×844): waypoint details note icon is `svg.lucide-file-text` with `aria-hidden="true"`/`focusable="false"`, map marker uses `svg.lucide-circle-dot`, no overflow.
 
 ---
 

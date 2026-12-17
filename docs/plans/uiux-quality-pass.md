@@ -223,6 +223,22 @@ Recorded 2026-12-15 (triage).
 
 ---
 
+### B13. Mobile sheet chrome, scroll-chevron alignment and Community form labels — P2
+- **Problem:** four small visual inconsistencies confirmed in the 2026-12-18 review:
+  - Explore and Stops add `margin-top: 8px` to their segmented control, while Plan has no matching top gap before the trip card, so the grabber-to-content spacing differs by 8px.
+  - Stops is the only mobile sheet with a 1px layout `border` on `.navigation-panel.stops-sheet`, which pushes its grabber and content 1px lower than Explore and Plan.
+  - Bus-route scroll arrows are centered on the whole scroller, whose `.route-chip-list` padding is `2px 2px 8px`; the floor scroller overrides that padding to a symmetric `2px`, so the bus chevron sits about 3px low (and uses text-glyph chevrons rather than the floor picker's SVG controls).
+  - The Community submission form shows `Building and floor (optional)` as a section heading above the `Building or landmark` and `Floor` field labels, repeating the same words in three lines.
+- **Action (fixes chosen 2026-12-18):**
+  - **Sheet top spacing (1B):** define one shared top gap for mobile sheet content (for example a `--mobile-sheet-content-top-gap` token applied by a shared rule to `.mobile-sheet-content > .explore-content, .stops-content, .plan-content`), remove `.navigation-panel .explore-mode-selector { margin-top: 8px }` and `.navigation-panel .stops-list-selector { margin-top: 8px }`, and verify the full-detent safe-area `padding-top` and scroll-height calculations. Extend the sheet style test so feature stylesheets cannot add their own top margin before the first control.
+  - **Stops sheet edge (4A):** replace `.navigation-panel.stops-sheet`'s layout-affecting border with a non-layout inset shadow or pseudo-element edge so its grabber and content align with Explore and Plan while preserving the visual boundary. Cover the rule in the sheet style test.
+  - **Scroll chevrons (3A + 3C):** center both bus-route and floor arrows on the chip row using shared CSS block-inset/padding variables instead of centering on the full scroller, and render the bus arrows with the same `IconButton` + `ChevronLeftIcon`/`ChevronRightIcon` SVG controls as the floor picker. Keep the existing route-list padding/focus room, update the route-chip CSS tests (including the active/reduced-motion transform expectations) and check both scrollers in the browser.
+  - **Community form heading (2A):** remove the visible `Building and floor (optional)` heading, keep an accessible group name via `aria-label` or a visually hidden heading, keep the two visible field labels, and append `(optional)` to those labels so optionality stays visible. Update the form tests and the `docs/ui/behaviour.md` sentence that says the fields are in their own section.
+- **Done when:** at 390 × 844 and 1280 × 800, Explore/Stops/Plan have the same grabber-to-first-control gap and all sheet grabbers align; bus-route and floor scroll chevrons are visually centered in the chip row; the Community form has no duplicate section heading and still exposes the optional building/floor fields to assistive technology; the shared CSS rules and existing theme-token/layout tests pass; `npm test`, `npm run lint`, `npm run build` (frontend) and `git diff --check` pass with documented pre-existing failures unchanged.
+- **Maintainability guardrail:** keep the spacing, border and arrow geometry in shared sheet/route-chip rules and tokens rather than feature-specific offsets, and add the CSS assertions above so the inconsistencies cannot quietly return in a future feature stylesheet.
+
+---
+
 ## C. Motion
 
 ### C1. Write and apply a motion spec — P1
@@ -337,7 +353,7 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 | Status | Items |
 | --- | --- |
-| **Ready for execution** | All work items: A1–A7, B1–B12, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice). |
+| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). |
 | **Deferred out of this pass** | F3 (optional privacy-first UX signals — local-only counters if revisited). |
 | **Deferred per DEC-5** | E2, F1, F2. |
 
@@ -349,7 +365,7 @@ All decisions (DEC-1 to DEC-5) and all item-specific triage questions are resolv
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
 2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.
-3. **Phase 3 — polish:** B1 consistency pass (layout unchanged), B2 bounded default content, B5 touch targets, B6 loading states, B12 icon-first controls, B11 settings simplification.
+3. **Phase 3 — polish:** B1 consistency pass (layout unchanged), B2 bounded default content, B5 touch targets, B6 loading states, B12 icon-first controls, B11 settings simplification, B13 mobile sheet chrome/scroll chevrons/Community form labels.
 4. **Phase 4 — structural:** D4 map layers, D6 code splitting, D3 startup data payload, B8 minimal URL state, D5 3D live-bus pipeline (P2).
 5. **Phase 5 — later:** A5 scales, B9 map accessibility, B10 mobile chrome, C3 arrival timings motion, E1 test coupling, E3 docs drift, E4 CSS ownership, F3 optional UX signals. **Deferred per DEC-5:** E2 formatting tooling, F1 bundle budget/CI perf check, F2 committed visual smoke and state catalog.
 

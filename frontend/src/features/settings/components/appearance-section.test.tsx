@@ -50,7 +50,7 @@ describe('Appearance settings', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
     await user.click(trigger)
     const choices = screen.getByRole('listbox', { name: 'Other themes' })
-    expect(choices.querySelectorAll('[role="option"]')).toHaveLength(4)
+    expect(choices.querySelectorAll('[role="option"]')).toHaveLength(OTHER_THEMES.length)
     expect(screen.getByRole('option', { name: 'Matcha' }).getAttribute('aria-selected')).toBe('true')
     expect(screen.getByRole('option', { name: 'Matcha' }).querySelector('.select-option-check')).toBeTruthy()
 

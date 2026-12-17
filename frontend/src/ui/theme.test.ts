@@ -47,6 +47,12 @@ describe('theme', () => {
     expect(readThemePreference()).toBe('system')
   })
 
+  it('falls back to System for a stored removed Rainroom preference', () => {
+    localStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, 'rainroom')
+
+    expect(readThemePreference()).toBe('system')
+  })
+
   it('defaults to System when browser storage cannot be read', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Storage is unavailable')

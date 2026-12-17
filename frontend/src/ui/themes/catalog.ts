@@ -1,5 +1,3 @@
-import { RAINROOM_THEME } from './rainroom/metadata'
-
 const CORE_THEMES = [
   { id: 'light', label: 'Light', summary: 'Light', category: 'primary', galleryOrder: 0 },
   { id: 'dark', label: 'Dark', summary: 'Dark', category: 'primary', galleryOrder: 1 },
@@ -8,7 +6,7 @@ const CORE_THEMES = [
   { id: 'sakura', label: 'Sakura', summary: 'Sakura palette', category: 'other', galleryOrder: 3 },
 ] as const
 
-export const THEME_CATALOG = [...CORE_THEMES, RAINROOM_THEME] as const
+export const THEME_CATALOG = CORE_THEMES
 
 export type Theme = (typeof THEME_CATALOG)[number]['id']
 

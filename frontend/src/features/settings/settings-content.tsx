@@ -46,7 +46,7 @@ const SETTINGS_SECTIONS: readonly SettingsSectionConfig[] = [
   {
     id: 'appearance',
     label: SETTINGS_SECTION_TITLES.appearance,
-    searchTerms: 'theme themes palette palettes system light dark nus matcha sakura rainroom minute minutes format',
+    searchTerms: 'theme themes palette palettes system light dark nus matcha sakura minute minutes format',
     icon: <PaletteIcon />,
   },
   {

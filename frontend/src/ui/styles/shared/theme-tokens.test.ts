@@ -11,18 +11,13 @@ const themeFileNames = readdirSync(resolve(stylesDirectory, 'themes'), { withFil
   .sort()
 const themeNames = themeFileNames.map((fileName) => fileName.replace(/\.css$/, ''))
 
-/* Every theme in the catalog, not just the files in `themes/`. Rainroom lives in
-   `ui/themes/rainroom/` and was silently skipped by this whole file, so its
-   `--control-border` sat below 3:1 while these checks reported success. Driving the list
-   from the catalog is what keeps that from happening to the next theme: adding a theme
-   without stylesheet coverage now fails here instead of passing quietly. */
+/* Drive catalog theme checks from the catalog itself so a theme missing its stylesheet
+   fails here instead of passing quietly. */
 const catalogThemes = THEME_CATALOG.map(({ id }) => {
-  const flatPath = `themes/${id}.css`
-  const directoryPath = `../../themes/${id}/index.css`
-  const path = existsSync(resolve(stylesDirectory, flatPath)) ? flatPath : directoryPath
+  const path = `themes/${id}.css`
 
   if (!existsSync(resolve(stylesDirectory, path))) {
-    throw new Error(`Theme "${id}" is in the catalog but has no stylesheet at ${flatPath} or ${directoryPath}`)
+    throw new Error(`Theme "${id}" is in the catalog but has no stylesheet at ${path}`)
   }
 
   return { id, path }

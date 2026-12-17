@@ -74,7 +74,6 @@ interface IconButtonProps {
   readonly onKeyDown?: KeyboardEventHandler<HTMLButtonElement>
   readonly ariaDescribedBy?: string
   readonly ariaKeyShortcuts?: string
-  readonly dataKeyboardReordering?: boolean
   /** Layout only, such as alignment or flex sizing; the look comes from the props and tokens. */
   readonly className?: string
   readonly ref?: Ref<HTMLButtonElement>
@@ -148,7 +147,6 @@ export function IconButton({
   onKeyDown,
   ariaDescribedBy,
   ariaKeyShortcuts,
-  dataKeyboardReordering,
   className,
   ref,
 }: IconButtonProps) {
@@ -168,7 +166,6 @@ export function IconButton({
       aria-busy={busy}
       aria-describedby={ariaDescribedBy}
       aria-keyshortcuts={ariaKeyShortcuts}
-      data-keyboard-reordering={dataKeyboardReordering ? 'true' : undefined}
       onClick={onClick}
       onKeyDown={onKeyDown}
     >

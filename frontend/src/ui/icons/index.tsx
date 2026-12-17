@@ -30,7 +30,6 @@ import {
   FileText,
   Flame,
   Footprints,
-  GripVertical,
   Info,
   ListFilter,
   Map,
@@ -175,10 +174,6 @@ export function EllipsisVerticalIcon(props: IconProps) {
 
 export function ExternalLinkIcon(props: IconProps) {
   return renderDecorativeIcon(ExternalLink, props)
-}
-
-export function GripVerticalIcon(props: IconProps) {
-  return renderDecorativeIcon(GripVertical, props)
 }
 
 export function FootprintsIcon(props: IconProps) {

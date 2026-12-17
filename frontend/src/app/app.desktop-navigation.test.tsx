@@ -1326,7 +1326,7 @@ describe('More surface', () => {
     expect(document.activeElement?.matches('input, select, button')).toBe(true)
   })
 
-  it('uses Escape to cancel a keyboard reorder before More handles it', async () => {
+  it('reorders saved places from the edit list and persists the new order', async () => {
     const user = userEvent.setup()
     const firstWaypoint = {
       id: '00000000-0000-4000-8000-000000000001',
@@ -1351,18 +1351,15 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
     const waypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
-    const handle = within(waypointsList).getByRole('button', { name: 'Reorder Quiet bench, Rest spot' })
-    handle.focus()
-    await user.keyboard('{Space}')
-    await user.keyboard('{ArrowDown}')
-    await user.keyboard('{Escape}')
+    await user.click(within(waypointsList).getByRole('button', { name: 'Move Quiet bench, Rest spot down' }))
 
-    expect(waypointsList.getAttribute('data-editing')).toBe('true')
-    expect(screen.getByText('Reordering Quiet bench canceled.')).toBeTruthy()
     expect(within(waypointsList).getAllByRole('listitem').map((row) => row.textContent?.trim()))
-      .toEqual(['Quiet benchRest spot', 'Library seatRest spot'])
+      .toEqual(['Library seatRest spot', 'Quiet benchRest spot'])
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints.map(({ id }: { id: string }) => id))
-      .toEqual([firstWaypoint.id, secondWaypoint.id])
+      .toEqual([secondWaypoint.id, firstWaypoint.id])
+    expect(document.activeElement).toBe(
+      within(waypointsList).getByRole('button', { name: 'Move Quiet bench, Rest spot up' }),
+    )
   })
 
   it('opens category places, preserves visibility drafts, and shows category places on the map', async () => {
@@ -1938,7 +1935,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
     expect(waypointsList.getAttribute('data-editing')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }).hasAttribute('disabled'))
+    expect(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot up' }).hasAttribute('disabled'))
       .toBe(true)
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Done' }))

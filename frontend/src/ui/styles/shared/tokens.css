@@ -39,7 +39,10 @@
   --motion-duration-fast: 140ms;
   --motion-duration-standard: 180ms;
   --motion-duration-panel: 220ms;
-  --motion-ease-standard: ease-out;
+  --motion-duration-tick: 200ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
 
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -99,5 +102,6 @@
     --motion-duration-fast: 0ms;
     --motion-duration-standard: 0ms;
     --motion-duration-panel: 0ms;
+    --motion-duration-tick: 0ms;
   }
 }

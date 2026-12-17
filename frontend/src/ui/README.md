@@ -2,7 +2,7 @@
 
 ## `icons/`
 
-Use this folder for functional UI icons. Import icons from `./icons`; do not import `lucide-react` directly from feature or control modules. The wrappers keep decorative accessibility defaults and give the application stable, human-readable names for its icon choices.
+Use this folder for functional UI icons. Import icons from `./icons`; do not import `lucide-react` directly from feature or control modules. The wrappers keep decorative accessibility defaults and give the application stable, human-readable names for its icon choices. MapLibre markers and popups reuse the same Lucide glyphs through the hand-written subset in `src/infrastructure/map/svg-icons.ts`; `svg-icons.test.tsx` checks every map glyph against the wrapped icon.
 
 ## `brand-assets/`
 

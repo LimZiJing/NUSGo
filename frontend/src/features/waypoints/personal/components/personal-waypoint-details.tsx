@@ -1,6 +1,5 @@
-import { FileText } from 'lucide-react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
-import { CompassIcon, MapPinIcon } from '../../../../ui/icons'
+import { CompassIcon, FileTextIcon, MapPinIcon } from '../../../../ui/icons'
 import { Button } from '../../../../ui/button'
 
 export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onEdit, onDelete }: {
@@ -33,7 +32,7 @@ export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onE
     <div className="personal-waypoint-details-fields">
       {waypoint.note && <section className="personal-waypoint-details-note" aria-label="Note">
         <h4 className="personal-waypoint-details-label personal-waypoint-details-note-title">
-          <FileText size={14} aria-hidden="true" focusable="false" />
+          <FileTextIcon size={14} />
           <span>Note</span>
         </h4>
         <p>{waypoint.note}</p>

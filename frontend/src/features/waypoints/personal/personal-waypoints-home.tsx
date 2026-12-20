@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import { BackButton } from '../../../ui/back-button'
 import { Button } from '../../../ui/button'
+import { PlusIcon } from '../../../ui/icons'
 import { PersonalWaypointCategoryVisibility } from './components/personal-waypoint-category-visibility'
 import { PersonalWaypointList } from './components/personal-waypoint-list'
 
@@ -88,7 +89,7 @@ export function PersonalWaypointsHome({
   }, [waypointCount])
 
   return <div className="personal-waypoints-home">
-    {!activeCategory && <Button label="Add waypoint" variant="primary" onClick={onAdd} disabled={!canAdd} ref={initialFocusRef} />}
+    {!activeCategory && <Button label="Add waypoint" icon={<PlusIcon />} variant="primary" onClick={onAdd} disabled={!canAdd} ref={initialFocusRef} />}
     {status && <p className="personal-waypoints-status personal-waypoints-status-problem" role="status">{status}</p>}
     {atWaypointLimit && <p className="personal-waypoints-limit">
       The limit of {PERSONAL_WAYPOINTS_MAX_COUNT} waypoints has been reached.

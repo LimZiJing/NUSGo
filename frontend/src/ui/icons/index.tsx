@@ -43,6 +43,7 @@ import {
   Navigation,
   Palette,
   Package,
+  Pencil,
   Plus,
   Popcorn,
   Moon,
@@ -55,6 +56,7 @@ import {
   Star,
   Sun,
   Toilet,
+  Trash2,
   TreePine,
   Utensils,
   X,
@@ -306,6 +308,14 @@ export function FavoriteIcon({ filled, ...props }: FavoriteIconProps) {
 
 export function CloseIcon(props: IconProps) {
   return renderDecorativeIcon(X, props)
+}
+
+export function PencilIcon(props: IconProps) {
+  return renderDecorativeIcon(Pencil, props)
+}
+
+export function TrashIcon(props: IconProps) {
+  return renderDecorativeIcon(Trash2, props)
 }
 
 export function DownloadIcon(props: IconProps) {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Button, IconButton } from '../../ui/button'
+import { Button } from '../../ui/button'
 import { SearchField } from '../../ui/search-field'
 import type { ThemePreference } from '../../ui/theme'
 import type { MinuteFormat } from '../../domain/trip/minute-format'
@@ -9,7 +9,7 @@ import { AboutSection } from './components/about-section'
 import { PushNotificationsSection } from './components/push-notifications-section'
 import { WaypointsSection } from './components/waypoints-section'
 import { usePushNotifications } from './use-push-notifications'
-import { BellIcon, ChevronRightIcon, CloseIcon, FavoriteIcon, InfoIcon, MapPinIcon, PaletteIcon } from '../../ui/icons'
+import { BellIcon, ChevronRightIcon, FavoriteIcon, InfoIcon, MapPinIcon, PaletteIcon } from '../../ui/icons'
 import { SETTINGS_SECTION_TITLES, type SettingsSectionId } from './settings-section'
 import type { PushNotificationService } from '../../domain/push/push-notifications'
 import type { BuildingCatalogueSource } from '@nusgo/shared/venue/buildings'
@@ -274,6 +274,11 @@ export function SettingsContent({
                 id="settings-search"
                 placeholder="Search settings"
                 inputRef={searchInputRef}
+                onClear={() => {
+                  setSearchQuery('')
+                  setActiveResultIndex(0)
+                }}
+                clearLabel="Clear Search settings"
                 autoComplete="off"
                 role="combobox"
                 aria-autocomplete="list"
@@ -284,19 +289,6 @@ export function SettingsContent({
                 onChange={(event) => setSearchQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
               />
-              {searchQuery && (
-                <IconButton
-                  variant="plain"
-                  className="settings-search-clear"
-                  label="Clear Search settings"
-                  icon={<CloseIcon />}
-                  onClick={() => {
-                    setSearchQuery('')
-                    setActiveResultIndex(0)
-                    searchInputRef.current?.focus()
-                  }}
-                />
-              )}
             </div>
             {isSearching && (
               <SettingsSearchResults

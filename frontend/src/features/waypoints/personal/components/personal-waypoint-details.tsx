@@ -1,5 +1,5 @@
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
-import { CompassIcon, FileTextIcon, MapPinIcon } from '../../../../ui/icons'
+import { CompassIcon, FileTextIcon, MapPinIcon, NavigationIcon, PencilIcon, TrashIcon } from '../../../../ui/icons'
 import { Button } from '../../../../ui/button'
 
 export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onEdit, onDelete }: {
@@ -55,15 +55,17 @@ export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onE
       <Button
         className="personal-waypoint-details-directions"
         label="Directions"
+        icon={<NavigationIcon />}
         variant="primary"
         size="lg"
         onClick={onDirections}
       />
       <div className="personal-waypoint-details-secondary-actions">
-        <Button label="Edit waypoint" variant="ghost" size="sm" disabled={!canManage} onClick={onEdit} />
+        <Button label="Edit waypoint" icon={<PencilIcon />} variant="ghost" size="sm" disabled={!canManage} onClick={onEdit} />
         <Button
           className="personal-waypoint-details-delete"
           label="Delete waypoint"
+          icon={<TrashIcon />}
           variant="ghost"
           size="sm"
           disabled={!canManage}

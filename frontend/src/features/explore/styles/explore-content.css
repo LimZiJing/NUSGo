@@ -110,22 +110,6 @@
   appearance: none;
 }
 
-.explore-content-search-clear {
-  position: absolute;
-  top: 50%;
-  right: 3px;
-  transform: translateY(-50%);
-}
-
-.explore-content-search-clear svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
 .explore-content-actions {
   justify-content: flex-start;
   flex-wrap: wrap;
@@ -567,10 +551,6 @@
     border-color: var(--border-muted);
     border-radius: var(--radius-lg);
     background: var(--surface-muted);
-  }
-
-  .explore-content-search-clear {
-    right: 2px;
   }
 
   .explore-content .explore-content-results {

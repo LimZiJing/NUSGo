@@ -14,7 +14,9 @@ This is the specification for NUSGo buttons, chips, and pills. Vocabulary is def
 | `Pill` | A non-interactive status label | Tones `neutral` and `success`, optional leading dot. `InfoPill` is built on it. |
 | `Select` | Choosing one value from a short list, such as a building | Labelled dropdown with a `listbox`. See [Select](#select). |
 
-`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` for header back actions and `Button` for inline and label-only actions. The header arrow uses the secondary style, so it has the same neutral surface and text colour as other buttons. Inline mode keeps its arrow-and-label geometry at the 36px touch height.
+`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` in every mode: header uses the secondary look, while inline and label-only use the quiet ghost look; each carries a context-specific accessible name and the standard 36px target. The header arrow uses the secondary style, so it has the same neutral surface and text colour as other buttons.
+
+`SearchField` owns the shared search-input icon and optional clear control. Pass `onClear` (and optionally `clearLabel`, default `"Clear search"`) to render a plain `IconButton` with `CloseIcon` whenever the field has a value; activating it clears the value and returns focus to the input.
 
 Props are platform-neutral. `className` is for layout. Shared variants and tokens own a control's appearance; documented feature surfaces below keep local styling to preserve established layouts.
 
@@ -92,6 +94,34 @@ Dark sits at 45% rather than 35% for the same reason on the card. #629 lightened
 - `onChange` fires only when the value changes. Selecting closes the list and returns focus to the trigger.
 
 Keyboard: Enter, Space or ArrowDown on the trigger opens the list with the selected option active. ArrowUp and ArrowDown move the active option, Home and End jump to the first and last. Enter or Space selects it. Escape closes without selecting and returns focus. Tab, or a click outside, closes the list.
+
+## Icon convention
+
+Universal actions use an icon on their own or an icon with a short visible label: back, close, search, clear, favourite, locate, refresh/retry, swap, more and zoom. Ambiguous or destructive actions keep an icon plus short label, or visible text alone when the person must read it to decide (form actions such as Cancel/Done, confirmations, recovery choices, status, arrival data and route names).
+
+- **Icon-only** controls are `IconButton` (or `BackButton`) with a required, context-specific `label`/`aria-label`; the icon is decorative and never carries meaning alone. Examples: BackButton, search clear, favourite stars, map zoom/locate/reset, dismiss notice, waypoint move/remove and scroll chevrons.
+- **Icon + short label** uses `Button` with `label` plus a decorative `icon`; the visible label remains the accessible name (or `ariaLabel` adds context). Examples: Reload, Try again, Add waypoint, Adjust on map, Directions, Edit/Delete waypoint, Suggest a correction, coordinate Edit/Close, Use map centre/current location, Clear/Show all categories, Browse stops.
+- **Keep visible text** for status, arrival data, route names, form actions (`Cancel`, `Done`, submit), destructive confirmations (`Clear all`, `Reset saved waypoint data`, `Discard unreadable records`), menu rows and anything a user must read to decide. Do not add explanatory paragraphs to replace labels.
+- **State never rides on an icon alone:** pair icons with the same accessible state semantics (`aria-pressed`, `aria-expanded`, labels) and the existing colour-not-alone rules.
+
+### Control audit
+
+| Control | Decision |
+| --- | --- |
+| `BackButton` header/inline/label-only | Icon-only `IconButton` with context label; 36px; header secondary, inline/label-only ghost |
+| Search clear (venue search, Settings search, Personal Waypoints search, category search) | Shared `SearchField` clear icon-only control with `Clear … search` name; personal list empty-state "Clear search" text button removed |
+| Plan origin/destination search clear | Existing icon-only `IconButton` with role-specific name; kept |
+| Reload (error boundary), Try again (Community Waypoints) | Icon + short label with `RefreshIcon` |
+| Add waypoint, Browse stops | Icon + short label with `PlusIcon` / `BusIcon` |
+| Adjust on map, Use map centre, Use current location | Icon + short label with `LocateIcon` / `CompassIcon` |
+| Directions (Personal Waypoint row and details) | Icon + short label with `NavigationIcon` |
+| Edit/Delete waypoint, Suggest a correction, coordinate Edit/Close | Icon + short label with `PencilIcon` / `TrashIcon` / `CloseIcon` |
+| Clear / Show all (category visibility) | Icon + short label with `CloseIcon` / `CheckIcon` |
+| Swap origin/destination, Get route, locate, zoom, reset north | Existing icon-only `IconButton` with accessible name; kept |
+| Favourite star, dismiss notice, waypoint options, move/remove row, building/floor/price clear, scroll chevrons, PWA actions | Existing icon-only `IconButton` with accessible name; kept |
+| Cancel, Done, Send suggestion, Save/Create, Clear all, Edit list, Reset saved waypoint data, Discard unreadable records | Visible text kept: form actions or destructive/recovery decisions |
+| Menu rows (`Edit list`, `Clear all`) | Visible text kept as menu labels |
+| Statuses, arrival timings, route names, messages | Visible text kept |
 
 ## Documented exceptions
 

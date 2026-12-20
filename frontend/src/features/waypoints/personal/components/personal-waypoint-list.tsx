@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
-import { Button } from '../../../../ui/button'
 import { SearchField } from '../../../../ui/search-field'
 import { filterPersonalWaypoints } from '../data/filter-personal-waypoints'
 import { PersonalWaypointListRow } from './personal-waypoint-list-row'
@@ -119,6 +118,7 @@ export function PersonalWaypointList({
           placeholder={categoryView ? `Search ${category} places` : 'Search saved places'}
           inputRef={searchInputRef}
           value={searchQuery}
+          onClear={() => changeSearchQuery('')}
           onChange={(event) => changeSearchQuery(event.target.value)}
         />
       </div>
@@ -162,7 +162,6 @@ export function PersonalWaypointList({
     ) : (
       <div className="personal-waypoint-list-empty">
         <p>No waypoints match this search.</p>
-        <Button label="Clear search" onClick={() => changeSearchQuery('')} />
       </div>
     )}
   </section>

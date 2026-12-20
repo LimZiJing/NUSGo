@@ -4,7 +4,7 @@ import { Input } from '@base-ui/react/input'
 import { parseCoordinateInput } from '../../../domain/waypoints/parse-coordinate-input'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
 import { Button } from '../../../ui/button'
-import { MapPinIcon } from '../../../ui/icons'
+import { CompassIcon, CloseIcon, LocateIcon, MapPinIcon, PencilIcon } from '../../../ui/icons'
 import { getIsMobileViewport } from '../../../ui/mobile/mobile-viewport'
 
 function formatSelectedCoordinate(coordinate: WaypointCoordinate): string {
@@ -157,6 +157,7 @@ export function PersonalWaypointPlacement({
           ref={editButtonRef}
           label={editing ? 'Close' : 'Edit'}
           ariaLabel={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          icon={editing ? <CloseIcon /> : <PencilIcon />}
           variant="ghost"
           onClick={editing ? closeEdit : openEdit}
         />
@@ -167,6 +168,7 @@ export function PersonalWaypointPlacement({
         <Button
           className="personal-waypoint-use-centre personal-waypoint-location-action"
           label="Use map centre"
+          icon={<CompassIcon />}
           disabled={!onUseMapCentre}
           aria-disabled={!onUseMapCentre || undefined}
           onClick={() => onUseMapCentre?.()}
@@ -174,6 +176,7 @@ export function PersonalWaypointPlacement({
         {showCurrentLocationAction && <Button
           className="personal-waypoint-use-current-location personal-waypoint-location-action"
           label="Use current location"
+          icon={<LocateIcon />}
           disabled={!onUseCurrentLocation}
           aria-disabled={!onUseCurrentLocation || undefined}
           title={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}

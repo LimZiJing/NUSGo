@@ -10,7 +10,7 @@ import {
 } from '@nusgo/shared/waypoints/community'
 import { BackButton } from '../../../ui/back-button.tsx'
 import { Button } from '../../../ui/button.tsx'
-import { FileTextIcon, MapPinIcon, MapPinPlusIcon } from '../../../ui/icons'
+import { FileTextIcon, MapPinIcon, MapPinPlusIcon, PencilIcon, RefreshIcon } from '../../../ui/icons'
 import { SkeletonRows } from '../../../ui/skeleton'
 import { CommunityWaypointCategoryIcon } from './community-waypoint-category-icon'
 import { CommunityWaypointVendingItemIcon } from './community-waypoint-vending-item-icon'
@@ -153,6 +153,7 @@ function WaypointDetails({
         <div className="community-waypoint-correction-action">
           <Button
             label="Suggest a correction"
+            icon={<PencilIcon />}
             onClick={(event) => onSuggestCorrection(waypoint.id, event.currentTarget)}
           />
         </div>
@@ -230,7 +231,7 @@ export function CommunityWaypointPanel({
         {status === 'failed' && (
           <div className="community-waypoint-load-error">
             <p role="alert">Community Waypoints could not be loaded.</p>
-            <Button label="Try again" onClick={retry} />
+            <Button label="Try again" icon={<RefreshIcon />} onClick={retry} />
           </div>
         )}
         {status === 'ready' && (

@@ -12,8 +12,8 @@ import type { BuildingVenueLinks } from '../../../domain/venue/building-links'
 import type { TransitIndex } from '../../../domain/transit'
 import type { TransitStop } from '@nusgo/shared/transit/types'
 import type { VenueMap } from '@nusgo/shared/venue/types'
-import { BuildingIcon, BusIcon, CloseIcon, CookingPotIcon, RoomIcon, SearchIcon } from '../../../ui/icons'
-import { Button, IconButton } from '../../../ui/button'
+import { BuildingIcon, BusIcon, CookingPotIcon, RoomIcon, SearchIcon } from '../../../ui/icons'
+import { Button } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { ScrollArea } from '../../../ui/scroll-area'
 import { SearchField } from '../../../ui/search-field'
@@ -174,6 +174,7 @@ export function VenueSearch({
           placeholder="Search venues or bus stops"
           value={query}
           inputRef={inputRef}
+          onClear={() => onQueryChange('')}
           onFocus={() => {
             if (minimized) onRestore?.()
             onSearchFocus?.()
@@ -185,18 +186,6 @@ export function VenueSearch({
           }}
           autoComplete="off"
         />
-        {query && (
-          <IconButton
-            variant="plain"
-            className="explore-content-search-clear"
-            label="Clear search"
-            icon={<CloseIcon />}
-            onClick={() => {
-              onQueryChange('')
-              inputRef.current?.focus()
-            }}
-          />
-        )}
       </div>
       {venues && !searchState.failed && !hasQuery && !minimized && (
         <div className="recipe-chip-row explore-content-shortcuts" role="group" aria-label="Browse by kind">

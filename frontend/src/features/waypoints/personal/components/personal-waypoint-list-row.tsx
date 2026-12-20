@@ -3,7 +3,7 @@ import type { Ref } from 'react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
 import { IconButton, Button } from '../../../../ui/button'
 import { SavedListRow } from '../../../../ui/saved-list-row'
-import { ChevronDownIcon, CloseIcon, MapPinIcon } from '../../../../ui/icons'
+import { ChevronDownIcon, CloseIcon, MapPinIcon, NavigationIcon } from '../../../../ui/icons'
 
 interface PersonalWaypointListRowProps {
   readonly waypoint: PersonalWaypoint
@@ -76,6 +76,7 @@ export function PersonalWaypointListRow({
             className="personal-waypoint-directions"
             label="Directions"
             ariaLabel={`Directions to ${label}`}
+            icon={<NavigationIcon />}
             variant="ghost"
             onClick={() => onDirections(waypoint)}
           />

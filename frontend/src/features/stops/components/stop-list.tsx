@@ -1,5 +1,5 @@
 import { Button, IconButton } from '../../../ui/button'
-import { CloseIcon, FavoriteIcon } from '../../../ui/icons'
+import { CloseIcon, FavoriteIcon, BusIcon } from '../../../ui/icons'
 import { SkeletonRows } from '../../../ui/skeleton'
 import type { StopListEntry } from '../data/stop-list-data'
 import { StopCard } from './stop-card'
@@ -84,6 +84,7 @@ export function StopList({
           <Button
             variant="secondary"
             label="Browse stops"
+            icon={<BusIcon />}
             onClick={() => onSelectStopList('nearby')}
           />
         </div>

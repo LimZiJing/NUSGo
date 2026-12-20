@@ -12,6 +12,21 @@
   padding-left: 40px;
 }
 
+.search-field--clear input {
+  padding-right: 42px;
+}
+
+.search-field-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+}
+
+.search-field input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .search-field-icon {
   position: absolute;
   top: 50%;

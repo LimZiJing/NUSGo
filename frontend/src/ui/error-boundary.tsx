@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Button } from './button'
+import { RefreshIcon } from './icons'
 import './error-boundary.css'
 
 export interface ErrorBoundaryProps {
@@ -50,7 +51,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <p className="error-boundary-title">{title}</p>
         <p className="error-boundary-message">{message}</p>
         <div className="error-boundary-actions">
-          <Button variant="primary" label="Reload" onClick={this.handleReload} />
+          <Button variant="primary" label="Reload" icon={<RefreshIcon />} onClick={this.handleReload} />
         </div>
       </div>
     )

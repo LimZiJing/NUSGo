@@ -12,7 +12,7 @@ import {
   type PersonalWaypointValidationIssue,
 } from '../../../domain/waypoints/personal/personal-waypoint'
 import { Button } from '../../../ui/button'
-import { AlertCircleIcon, ChevronDownIcon } from '../../../ui/icons'
+import { AlertCircleIcon, ChevronDownIcon, LocateIcon } from '../../../ui/icons'
 import { PersonalWaypointAppearanceFields } from './components/personal-waypoint-appearance-fields'
 import { PersonalWaypointSummary } from './components/personal-waypoint-summary'
 
@@ -202,7 +202,7 @@ export function PersonalWaypointForm({
             <dd>{draft.coordinate.longitude.toFixed(6)}°</dd>
           </div>
         </dl>
-        <Button label="Adjust on map" onClick={onAdjustLocation} />
+        <Button label="Adjust on map" icon={<LocateIcon />} onClick={onAdjustLocation} />
       </div>
     </div>
     <PersonalWaypointAppearanceFields draft={draft} onChange={onChange} />

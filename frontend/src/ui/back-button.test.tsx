@@ -18,20 +18,23 @@ describe('BackButton', () => {
     expect(button.querySelector('svg')).not.toBeNull()
   })
 
-  it('keeps the compact arrow and label for inline navigation', () => {
+  it('uses the ghost icon control with an accessible name for inline navigation', () => {
     render(<BackButton mode="inline" label="Back to stops" onClick={vi.fn()} />)
 
     const button = screen.getByRole('button', { name: 'Back to stops' })
-    expect(button.getAttribute('data-back-button-mode')).toBe('inline')
+    expect(button.className).toBe('button icon-button back-button-inline')
+    expect(button.getAttribute('data-variant')).toBe('ghost')
+    expect(button.textContent).toBe('')
     expect(button.querySelector('svg')).not.toBeNull()
   })
 
-  it('preserves a label-only back action', () => {
+  it('uses the same icon control for label-only back actions', () => {
     render(<BackButton mode="label-only" label="Back to categories" onClick={vi.fn()} />)
 
     const button = screen.getByRole('button', { name: 'Back to categories' })
+    expect(button.className).toBe('button icon-button back-button-inline')
     expect(button.getAttribute('data-variant')).toBe('ghost')
-    expect(button.hasAttribute('data-back-button-mode')).toBe(false)
-    expect(button.querySelector('svg')).toBeNull()
+    expect(button.textContent).toBe('')
+    expect(button.querySelector('svg')).not.toBeNull()
   })
 })

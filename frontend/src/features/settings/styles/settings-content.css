@@ -45,13 +45,6 @@
   display: none;
 }
 
-.settings-search-clear {
-  position: absolute;
-  top: 50%;
-  right: 2px;
-  transform: translateY(-50%);
-}
-
 .settings-content--home {
   height: 100%;
   min-height: 0;

@@ -259,7 +259,7 @@
     text-align: left;
   }
 
-.stops-content .button[data-back-button-mode='inline'] {
+.stops-content .back-button-inline {
     justify-self: start;
   }
 

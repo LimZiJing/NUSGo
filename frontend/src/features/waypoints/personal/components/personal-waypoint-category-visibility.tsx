@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Ref } from 'react'
 import type { PersonalWaypointCategoryOption } from '../../../../domain/waypoints/personal/personal-waypoint-category-visibility'
 import { Button } from '../../../../ui/button'
-import { ChevronDownIcon, ChevronRightIcon } from '../../../../ui/icons'
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon } from '../../../../ui/icons'
 import { SearchField } from '../../../../ui/search-field'
 
 export function PersonalWaypointCategoryVisibility({
@@ -96,6 +96,7 @@ export function PersonalWaypointCategoryVisibility({
           aria-label="Search categories"
           placeholder="Search categories..."
           value={searchQuery}
+          onClear={() => setSearchQuery('')}
           onChange={(event) => setSearchQuery(event.target.value)}
         />
       </div>
@@ -116,12 +117,14 @@ export function PersonalWaypointCategoryVisibility({
         <div className="personal-waypoint-visibility-actions-start">
           <Button
             label="Clear"
+            icon={<CloseIcon />}
             variant="ghost"
             onClick={onClear}
             disabled={selectedCategories.length === 0}
           />
           {unselectedCategories.length > 0 && <Button
             label="Show all"
+            icon={<CheckIcon />}
             variant="ghost"
             onClick={() => categories.forEach(({ category }) => onSetCategoryVisible(category, true))}
           />}

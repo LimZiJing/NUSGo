@@ -6,7 +6,7 @@ import type { VenueMap } from '@nusgo/shared/venue/types'
 import { composeVenueData, validateBuildingCatalogue, validateFoodLocationMap, validateVenueSourceMap } from '@nusgo/shared/venue/validation'
 import { buildBuildingIndex } from './building-index'
 import { linkVenuesToBuildings } from './building-links'
-import { searchExplore, type ExploreSearchResult } from './explore-search'
+import { browseExploreByKind, searchExplore, type ExploreSearchResult } from './explore-search'
 
 function building(overrides: Partial<Building> & Pick<Building, 'id' | 'name'>): Building {
   return {
@@ -193,5 +193,24 @@ describe('searchExplore with the real data', () => {
     expect(searchExplore(sources, 'law_sr3')).toEqual([
       { kind: 'venue', result: { code: 'LAW_SR3', venue: realVenues.LAW_SR3 } },
     ])
+  })
+})
+
+describe('browseExploreByKind', () => {
+  const sources = withStops([stop('STOP-A', 'Stop A'), stop('STOP-B', 'Stop B')])
+
+  it('lists Rooms, Food, Buildings and bus stops in canonical source order', () => {
+    expect(browseExploreByKind(sources, 'room').map(label)).toEqual([
+      'venue:COM1-0210',
+      'venue:Y-CR3',
+      'venue:Pinnacle',
+    ])
+    expect(browseExploreByKind(sources, 'food').map(label)).toEqual(['venue:the-terrace-canteen'])
+    expect(browseExploreByKind(sources, 'building').map(label)).toEqual(['building:com1', 'building:lt-17'])
+    expect(browseExploreByKind(sources, 'stop').map(label)).toEqual(['stop:STOP-A', 'stop:STOP-B'])
+  })
+
+  it('returns an empty list for stops when no stop data is supplied', () => {
+    expect(browseExploreByKind({ venues, buildings, links }, 'stop')).toEqual([])
   })
 })

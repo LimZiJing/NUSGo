@@ -1001,6 +1001,58 @@
   font-size: var(--font-size-md);
 }
 
+.plan-saved-places {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plan-saved-places-label {
+  margin: 0;
+  color: var(--text-muted);
+  font: 600 var(--font-size-xs)/1.3 var(--sans);
+}
+
+.plan-saved-places-list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.plan-saved-place {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.plan-saved-place-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: var(--text-muted);
+}
+
+.plan-saved-place-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.plan-saved-place-copy strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.plan-saved-place-copy span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
 /* A quiet read-only row, set apart from the editable search bar above it. */
 .plan-search-context {
   display: flex;

@@ -8,8 +8,11 @@ import { PlanTripCard, type OriginLocationRequestState } from './components/plan
 import { PlanLocationSearch } from './components/plan-location-search.tsx'
 import { getEndpointLabel } from './components/plan-endpoint-labels.ts'
 import { JourneyResults, type JourneyResultsState } from './components/journey-results.tsx'
+import { createPersonalWaypointTripEndpoint } from '../../domain/trip/personal-waypoint-endpoints.ts'
 import { formatSingaporeDateTime } from '../../domain/trip/simulated-time.ts'
 import type { PlanTripFormBindings } from './hooks/use-plan-trip-form.ts'
+import { Button } from '../../ui/button'
+import { MapPinIcon } from '../../ui/icons'
 import './styles/plan-content.css'
 
 interface PlanContentProps {
@@ -85,6 +88,12 @@ export function PlanContent({
 
   const otherRole: TripEndpointRole | null = searchRole === 'origin' ? 'destination' : searchRole === 'destination' ? 'origin' : null
   const otherEndpoint = otherRole ? tripRequest[otherRole] : null
+  const savedPlaces = personalWaypoints
+    .flatMap((waypoint) => {
+      const endpoint = createPersonalWaypointTripEndpoint(waypoint)
+      return endpoint ? [{ waypoint, endpoint }] : []
+    })
+    .slice(0, 3)
 
   return (
     <div className="plan-content">
@@ -132,6 +141,28 @@ export function PlanContent({
         {!searchRole && (
           // On the mobile sheet only this region scrolls, so the trip card stays put above it.
           <div className="plan-results">
+            {savedPlaces.length > 0 && (
+              <section className="plan-saved-places" aria-label="Saved places">
+                <p className="plan-saved-places-label">Saved places</p>
+                <div className="plan-saved-places-list">
+                  {savedPlaces.map(({ waypoint, endpoint }) => (
+                    <Button
+                      key={waypoint.id}
+                      type="button"
+                      className="recipe-list-row plan-saved-place"
+                      ariaLabel={`Set destination to ${waypoint.name}, ${waypoint.category}`}
+                      onClick={() => form.onSelectEndpoint('destination', endpoint)}
+                    >
+                      <MapPinIcon className="plan-saved-place-icon" />
+                      <span className="plan-saved-place-copy">
+                        <strong>{waypoint.name}</strong>
+                        <span>{waypoint.category}</span>
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              </section>
+            )}
             {form.validationMessage && (
               <div className="plan-content-footer">
                 <p className="recipe-status-row plan-validation" role="status" aria-live="polite" aria-atomic="true">

@@ -380,6 +380,38 @@ describe('PlanContent trip card', () => {
 
     expect(screen.getByText('Could not update your location. Using your earlier position.')).toBeTruthy()
   })
+
+  it('shows up to three saved places in saved order and sets the destination', async () => {
+    const user = userEvent.setup()
+    const savedWaypoints: PersonalWaypoint[] = Array.from({ length: 4 }, (_, index) => ({
+      ...personalWaypoints[0],
+      id: `00000000-0000-4000-8000-00000000004${index + 1}`,
+      name: `Saved place ${index + 1}`,
+    }))
+    render(<TripHarness personalWaypoints={savedWaypoints} />)
+
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    const rows = within(savedPlaces).getAllByRole('button')
+    expect(rows).toHaveLength(3)
+    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Set destination to Saved place 1, Rest areas',
+      'Set destination to Saved place 2, Rest areas',
+      'Set destination to Saved place 3, Rest areas',
+    ])
+    await user.click(rows[0])
+    expect(screen.getByRole('button', { name: 'Destination: Saved place 1. Change destination' })).toBeTruthy()
+  })
+
+  it('hides saved places when none exist or while searching', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<TripHarness />)
+    expect(screen.queryByRole('region', { name: 'Saved places' })).toBeNull()
+
+    rerender(<TripHarness personalWaypoints={personalWaypoints} />)
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Choose origin' }))
+    expect(screen.queryByRole('region', { name: 'Saved places' })).toBeNull()
+  })
 })
 
 describe('PlanContent location search', () => {

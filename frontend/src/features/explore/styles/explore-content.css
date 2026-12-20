@@ -74,6 +74,23 @@
   gap: var(--space-1);
 }
 
+.explore-content-shortcuts {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.chip.explore-content-shortcut {
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.chip.explore-content-shortcut .location-identity-icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+
 .explore-content-search-row input {
   min-width: 0;
   flex: 1;

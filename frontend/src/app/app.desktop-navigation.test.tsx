@@ -1399,9 +1399,10 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
 
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
-    expect(screen.getByRole('region', { name: 'Saved places in Rest spot' })).toBeTruthy()
-    expect(screen.getByText('Quiet bench')).toBeTruthy()
-    expect(screen.queryByText('Campus cafe')).toBeNull()
+    const savedRegion = screen.getByRole('region', { name: 'Saved places in Rest spot' })
+    expect(savedRegion).toBeTruthy()
+    expect(within(savedRegion).getByText('Quiet bench')).toBeTruthy()
+    expect(within(savedRegion).queryByText('Campus cafe')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
@@ -1491,6 +1492,7 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    const panel = document.querySelector<HTMLElement>('.more-panel-surface')
     await user.click(screen.getByRole('button', { name: /Categories/ }))
     await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
@@ -1503,8 +1505,8 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(screen.getByRole('heading', { name: 'Latest saved version' })).toBeTruthy()
-    expect(screen.getByText('Bench moved in another tab')).toBeTruthy()
-    expect(screen.getByText('Latest saved note')).toBeTruthy()
+    expect(within(panel as HTMLElement).getByText('Bench moved in another tab')).toBeTruthy()
+    expect(within(panel as HTMLElement).getByText('Latest saved note')).toBeTruthy()
     expect(JSON.parse(localStorage.getItem(storageKey) ?? '{}').waypoints[0].name)
       .toBe('Bench moved in another tab')
     expect(screen.getByRole('button', { name: 'Replace saved version' })).toBeTruthy()
@@ -1513,8 +1515,8 @@ describe('More surface', () => {
     localStorage.setItem(storageKey, JSON.stringify({ version: 1, waypoints: [latestAgain] }))
     await user.click(screen.getByRole('button', { name: 'Replace saved version' }))
 
-    expect(screen.getByText('Bench changed again')).toBeTruthy()
-    expect(screen.getByText('Newest saved note')).toBeTruthy()
+    expect(within(panel as HTMLElement).getByText('Bench changed again')).toBeTruthy()
+    expect(within(panel as HTMLElement).getByText('Newest saved note')).toBeTruthy()
     expect(JSON.parse(localStorage.getItem(storageKey) ?? '{}').waypoints[0].name)
       .toBe('Bench changed again')
     await user.click(screen.getByRole('button', { name: 'Replace saved version' }))

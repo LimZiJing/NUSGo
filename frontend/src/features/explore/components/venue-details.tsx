@@ -34,20 +34,20 @@ function NearbyStops({ location, transitIndex, onFocusStop }: NearbyStopsProps) 
 
   return (
     <section className="venue-nearby-stops" aria-labelledby="venue-nearby-stops-heading">
-      <h4 id="venue-nearby-stops-heading">
+      <h4 id="venue-nearby-stops-heading" className="recipe-section-heading">
         <BusIcon />
         Nearby bus stops within 250 m
       </h4>
       {!transitAvailable ? (
-        <p className="venue-nearby-empty" role="status">Nearby stops are unavailable right now.</p>
+        <p className="recipe-status-row venue-nearby-empty" role="status">Nearby stops are unavailable right now.</p>
       ) : nearbyStops.length === 0 ? (
-        <p className="venue-nearby-empty" role="status">No NUS bus stops within 250 m.</p>
+        <p className="recipe-status-row venue-nearby-empty" role="status">No NUS bus stops within 250 m.</p>
       ) : (
         <div className="venue-nearby-stop-list">
           {nearbyStops.map(({ stop, services }) => (
             <Button
               key={stop.id}
-              className="nearby-stop-row"
+              className="recipe-card recipe-list-row nearby-stop-row"
               type="button"
               data-stop-id={stop.id}
               ariaLabel={`Nearby bus stop ${stop.longName}, code ${stop.id}, services ${services.map(({ id }) => id).join(', ')}. View stop details`}
@@ -205,11 +205,11 @@ export function BuildingDetails({
         {sharedAddress && <p className="venue-detail-name">{sharedAddress}</p>}
       </div>
       {!hasChips && buildings.length > 1 && sharedAddress && (
-        <p className="venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>
+        <p className="recipe-status-row venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>
       )}
       {!hasChips && buildings.length > 1 && !sharedAddress && (
-        <section className="venue-building-parts" aria-labelledby="venue-building-parts-heading">
-          <h4 id="venue-building-parts-heading">Buildings in this group</h4>
+        <section className="recipe-card venue-building-parts" aria-labelledby="venue-building-parts-heading">
+          <h4 id="venue-building-parts-heading" className="recipe-section-heading">Buildings in this group</h4>
           <ul>
             {buildings.map((part, index) => (
               <li key={part.id}>{`Part ${index + 1}${part.address ? ` · ${part.address}` : ''}`}</li>
@@ -238,7 +238,7 @@ export function BuildingDetails({
           />
         )}
       </div>
-      <p className="venue-building-parts-note">
+      <p className="recipe-status-row venue-building-parts-note">
         {selectedPart && !sharedAddress && selectedPart.address ? `${selectedPart.address}. ` : ''}
         {selectedPart || roomCount === 0
           ? 'Rooms and facilities are not added yet.'

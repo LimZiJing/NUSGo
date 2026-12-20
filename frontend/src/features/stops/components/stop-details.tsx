@@ -84,7 +84,7 @@ export function StopDetails({
         ) : null}
       </div>
       {liveArrivalMessage && (
-        <p className="stop-live-arrival-message" role="status">
+        <p className="recipe-status-row stop-live-arrival-message" role="status">
           {liveArrivalMessage}
         </p>
       )}
@@ -97,7 +97,7 @@ export function StopDetails({
           reminder={reminder}
         />
       )}
-      <div className="stop-departures">
+      <div className="recipe-card stop-departures">
         <StopDepartureList
           departures={stop.departures}
           scheduledDepartures={stop.scheduledDepartures}

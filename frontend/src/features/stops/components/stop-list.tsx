@@ -31,12 +31,12 @@ export function StopList({
   return (
     <>
       {liveArrivalMessage && (
-        <p className="stop-live-arrival-message" role="status">
+        <p className="recipe-status-row stop-live-arrival-message" role="status">
           {liveArrivalMessage}
         </p>
       )}
       {locationNotice && selectedStopList === 'nearby' && (
-        <div className="stops-location-notice" role="status">
+        <div className="recipe-status-row stops-location-notice" role="status">
           <span>{locationNotice}</span>
           <IconButton
             variant="plain"

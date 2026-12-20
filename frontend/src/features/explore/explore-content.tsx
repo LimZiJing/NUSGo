@@ -241,7 +241,7 @@ export function ExploreContent({
         )}
         {explorePanelStatus && (
           <p
-            className={`navigation-panel-content explore-content-status explore-content-status-${explorePanelStatus.kind}`}
+            className={`navigation-panel-content recipe-status-row explore-content-status explore-content-status-${explorePanelStatus.kind}`}
             role="status"
             aria-live={explorePanelStatus.kind === 'failure' ? 'assertive' : 'polite'}
             aria-atomic="true"

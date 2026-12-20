@@ -4,18 +4,13 @@
   text-align: left;
 }
 
-/* Destination rows keep their card layout here; Button owns shared control behavior. */
+/* Destination rows use the shared card and list-row recipes; this class owns layout and states. */
 .more-menu-row {
   display: flex;
-  min-height: 54px;
   width: 100%;
   align-items: center;
-  gap: 11px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
+  gap: var(--space-3);
   color: var(--text-primary);
-  background: var(--surface-card);
   font: inherit;
   cursor: pointer;
   text-align: left;
@@ -28,7 +23,7 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
 }
 
 .more-menu-row-icon svg {

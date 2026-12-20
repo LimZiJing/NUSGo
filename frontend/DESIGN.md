@@ -234,7 +234,16 @@ The form language uses small rounded corners for search fields, rounded rectangl
 - **Segmented controls:** Use a tonal container with a raised selected option.
 
 ### Cards and Containers
-Stop cards use the theme’s card surface, a fine border, and a low shadow. Keep card rows compact and align the location name, live status, favourite action, and disclosure control.
+The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only:
+
+- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, 12px `--space-3` padding, and no extra shadow.
+- **List row** (`.recipe-list-row`): 12px `--space-3` vertical and 8px `--space-2` horizontal padding, with a 36px `--control-height-sm` minimum height. A card row composes both recipes.
+- **Grouped list row** (`.recipe-list-row--grouped`): rows inside a card, such as Plan journey summaries and route timeline stops, stay borderless with square corners and no own fill.
+- **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.
+- **Chip row** (`.recipe-chip-row`): 8px `--space-2` gap between chips.
+- **Status row** (`.recipe-status-row`): 12px `--font-size-xs` status text that can sit beside a status dot.
+
+Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 
 ### Inputs and Fields
 Search fields use a leading search icon, a themed surface, and a visible focus treatment. Keep the text flexible and reserve room for the clear action. Select menus float above surrounding content and follow the trigger as the page scrolls.

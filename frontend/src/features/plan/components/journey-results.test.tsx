@@ -250,8 +250,8 @@ describe('JourneyResults', () => {
     expect(markup).toContain('aria-label="Journey options"')
     expect(markup).toContain('Recommended')
     expect(markup).not.toContain('Alternative 2')
-    expect(markup.match(/class="button journey-option-summary"/g)).toHaveLength(2)
-    expect(markup.match(/class="journey-result(?: journey-result-selected)?"/g)).toHaveLength(2)
+    expect(markup.match(/class="button recipe-list-row recipe-list-row--grouped journey-option-summary"/g)).toHaveLength(2)
+    expect(markup.match(/class="recipe-card journey-result(?: journey-result-selected)?"/g)).toHaveLength(2)
   })
 
   it('renders recommendation and mode headers for each option without departure-arrival ranges', () => {

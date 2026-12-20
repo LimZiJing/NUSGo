@@ -101,7 +101,7 @@ export function VenueSearch({
       </div>
       <div className="navigation-panel-content explore-content-search-body">
         {!venues || searchState.failed ? (
-          <p className="explore-content-status" role="status" aria-live="polite">
+          <p className="recipe-status-row explore-content-status" role="status" aria-live="polite">
             Find venue is unavailable right now. Bus route browsing is still available.
           </p>
         ) : query.trim() ? (
@@ -113,7 +113,7 @@ export function VenueSearch({
                   const secondary = getStopSecondaryText(stop)
                   return (
                     <Button
-                      className="explore-content-result"
+                      className="recipe-card explore-content-result"
                       data-focus-id={`stop-result-${stop.id}`}
                       type="button"
                       key={`stop:${stop.id}`}
@@ -133,7 +133,7 @@ export function VenueSearch({
                   const secondary = describeBuildingEntry(entry)
                   return (
                     <Button
-                      className="explore-content-result"
+                      className="recipe-card explore-content-result"
                       data-focus-id={`building-result-${entry.id}`}
                       type="button"
                       key={`building:${entry.id}`}
@@ -153,7 +153,7 @@ export function VenueSearch({
                 const isFood = result.venue.kind === 'food'
                 return (
                   <Button
-                    className="explore-content-result"
+                    className="recipe-card explore-content-result"
                     data-focus-id={`venue-result-${result.code}`}
                     type="button"
                     key={`venue:${result.code}`}
@@ -171,7 +171,7 @@ export function VenueSearch({
                 )
               })
             ) : (
-              <p className="explore-content-status" role="status" aria-live="polite">
+              <p className="recipe-status-row explore-content-status" role="status" aria-live="polite">
                 No matching venues or bus stops.
               </p>
             )}

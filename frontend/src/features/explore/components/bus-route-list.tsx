@@ -281,7 +281,7 @@ export function BusRouteList({
           <ScrollArea
             ref={routeListRef}
             axis="horizontal"
-            className="route-chip-list"
+            className="recipe-chip-row route-chip-list"
             role="group"
             aria-label="Bus routes"
             tabIndex={0}
@@ -342,8 +342,8 @@ export function BusRouteList({
         </div>
       )}
       {selectedRoute ? (
-        <div className="navigation-panel-content explore-bus-route-list-timeline" style={{ '--route-color': selectedRoute.color } as CSSProperties}>
-          <p className="explore-bus-route-list-timeline-count">{selectedRoute.stopIds.length} stops</p>
+        <div className="recipe-card navigation-panel-content explore-bus-route-list-timeline" style={{ '--route-color': selectedRoute.color } as CSSProperties}>
+          <p className="recipe-status-row explore-bus-route-list-timeline-count">{selectedRoute.stopIds.length} stops</p>
           <ScrollArea ref={stopListRef} className="navigation-panel-scroll-content explore-bus-route-list-scroll">
             <ol className="explore-bus-route-list-stop-list" aria-label={`Route ${selectedRoute.id} ordered stops`}>
               {selectedRoute.stopIds.map((stopId, index) => {
@@ -354,7 +354,7 @@ export function BusRouteList({
                   <li key={`${stopId}-${index}`}>
                     <Button
                       type="button"
-                      className="explore-bus-route-list-stop"
+                      className="recipe-list-row recipe-list-row--grouped explore-bus-route-list-stop"
                       data-route-stop-id={stopId}
                       data-route-stop-targeted={isTargetedStop ? 'true' : undefined}
                       ariaLabel={
@@ -385,7 +385,7 @@ export function BusRouteList({
           </ScrollArea>
         </div>
       ) : (
-        <p className="explore-bus-route-list-selection-status" role="status" aria-live="polite">
+        <p className="recipe-status-row explore-bus-route-list-selection-status" role="status" aria-live="polite">
           {!network
             ? 'Loading bus routes…'
             : routes.length === 0

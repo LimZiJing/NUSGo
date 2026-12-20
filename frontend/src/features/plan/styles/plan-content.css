@@ -20,36 +20,6 @@
   gap: var(--space-1);
 }
 
-.plan-content-footer {
-  display: flex;
-  align-items: center;
-  min-height: 16px;
-  padding: 0 var(--space-2);
-}
-
-.plan-validation {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 16px;
-}
-
-.plan-validation::before {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  content: '!';
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
 .journey-status {
   margin: 0;
   padding: 8px;
@@ -75,10 +45,6 @@
 .journey-result {
   display: grid;
   gap: 0;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-status);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -112,17 +78,13 @@
   outline-offset: -2px;
 }
 
-/* The multi-line journey summary keeps its feature-owned surface and local focus treatment. */
+/* The multi-line journey summary composes the grouped row recipe with its own layout. */
 .journey-option-summary {
   display: grid;
   width: 100%;
   min-width: 0;
   gap: var(--space-2);
-  padding: var(--space-3) 12px;
-  border: 0;
-  border-radius: 0;
   color: var(--text-primary);
-  background: transparent;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -249,7 +211,7 @@
 .journey-result-details {
   display: grid;
   gap: 8px;
-  padding: 0 12px var(--space-3);
+  padding: 0 var(--space-2) var(--space-3);
   text-align: left;
 }
 
@@ -269,7 +231,6 @@
 @media (max-width: 480px) {
   .journey-option-summary {
     gap: var(--space-1);
-    padding: 10px;
   }
 
 }
@@ -279,15 +240,12 @@
 }
 
 .journey-notice {
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.journey-notice {
   margin: 0;
   padding: var(--space-2) 8px;
   border-left: 3px solid var(--status-warning-strong);
+  color: var(--text-secondary);
   background: var(--surface-warning);
+  font-size: var(--font-size-xs);
 }
 
 .journey-timeline {
@@ -740,10 +698,7 @@
 }
 
 .plan-trip-card {
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 /* --text-muted is too dim on the dark card. */
@@ -758,7 +713,7 @@
   gap: var(--space-1);
   min-width: 0;
   min-height: 48px;
-  padding: 2px var(--space-1) 2px 0;
+  padding: 0;
 }
 
 .plan-trip-line + .plan-trip-line {
@@ -772,7 +727,7 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: 44px;
-  padding: 4px 0 4px var(--space-3);
+  padding: var(--space-1) 0;
   border: 0;
   border-radius: var(--radius-md);
   color: var(--text-primary);
@@ -830,25 +785,20 @@
 
 .plan-trip-location-status {
   margin: 0;
-  padding: 0 var(--space-3) var(--space-2);
   color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
 }
 
 .plan-content-footer {
+  display: flex;
+  align-items: center;
+  min-height: 16px;
   padding: 0 var(--space-2);
 }
 
 .plan-validation {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
   min-width: 0;
   margin: 0;
   color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 16px;
 }
 
 .plan-validation::before {
@@ -921,7 +871,6 @@
 .plan-search-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
 }
 
 /* Keep the existing compact filter look while using Chip for its selectable-choice behavior. */
@@ -981,18 +930,14 @@
 }
 
 .plan-search-heading {
-  margin: var(--space-2) 0 2px;
+  margin: var(--space-2) 0 var(--space-1);
   padding: 0 var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
 }
 
 .plan-search-result {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-1);
   border: 0;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);

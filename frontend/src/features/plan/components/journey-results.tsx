@@ -202,18 +202,18 @@ function getJourneyLegEntries(
 
 function renderJourneyStatus(state: JourneyResultsState) {
   if (state.status === 'loading') {
-    return <p className="journey-status" role="status" aria-live="polite">Calculating recommended Journey…</p>
+    return <p className="recipe-status-row journey-status" role="status" aria-live="polite">Calculating recommended Journey…</p>
   }
   if (state.status === 'no-route') {
     return (
-      <p className="journey-status" role="status" aria-live="polite">
+      <p className="recipe-status-row journey-status" role="status" aria-live="polite">
         {state.error ?? 'No complete estimated Journey is available. Bus options may be excluded when timing data is missing.'}
       </p>
     )
   }
   if (state.status === 'failed') {
     return (
-      <p className="journey-status" role="status" aria-live="polite">
+      <p className="recipe-status-row journey-status" role="status" aria-live="polite">
         Journey calculation is unavailable right now. Please try again later.
       </p>
     )
@@ -279,14 +279,14 @@ export function JourneyResults({
         return (
           <li className="journey-results-item" key={candidateKey}>
             <section
-              className={`journey-result${selected ? ' journey-result-selected' : ''}`}
+              className={`recipe-card journey-result${selected ? ' journey-result-selected' : ''}`}
               aria-labelledby={titleId}
             >
               <h3 className="journey-result-heading">
                 <Button
                   id={titleId}
                   type="button"
-                  className="journey-option-summary"
+                  className="recipe-list-row recipe-list-row--grouped journey-option-summary"
                   data-candidate-key={candidateKey}
                   expanded={expanded}
                   aria-current={selected ? 'true' : undefined}

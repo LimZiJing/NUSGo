@@ -41,19 +41,8 @@
   }
 
   .stops-location-notice {
-    display: flex;
     flex: 0 0 auto;
-    align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    color: var(--text-secondary);
-    font-size: var(--font-size-xs);
-  }
-
-  .stop-live-arrival-message {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--font-size-xs);
   }
 
   .stops-empty {
@@ -91,10 +80,6 @@
   .stop-card {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-sm);
   }
 
   .stop-card-header {
@@ -143,7 +128,8 @@
   .stop-card-header .stop-card-favorite {
     position: absolute;
     top: calc((var(--control-height-lg) - var(--control-height-sm)) / 2);
-    right: 49px;
+    /* The 36px favourite button overhangs its 30px grid column by 3px on each side. */
+    right: calc(30px + var(--space-2) - 3px);
     z-index: 1;
   }
 
@@ -156,9 +142,7 @@
     width: 100%;
     min-width: 0;
     min-height: var(--control-height-lg);
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radius-panel);
+    padding: 0;
     color: var(--text-strong);
     background: transparent;
     font: inherit;
@@ -230,18 +214,18 @@
   }
 
   .stop-card .stop-departure-list {
-    margin: 0 var(--space-2) var(--space-1);
+    margin: 0 0 var(--space-1);
   }
 
   .stop-card .stop-departure-list-empty {
-    padding: 0 var(--space-2) var(--space-2);
+    padding: 0 0 var(--space-2);
     color: var(--text-muted);
     font-size: var(--font-size-xs);
   }
 
   /* The message above public-bus rows sits flush with them and replaces the list's top rule. */
   .stop-card .stop-live-arrival-message {
-    padding: 0 var(--space-2) var(--space-2);
+    padding: 0 0 var(--space-2);
     text-align: center;
   }
 
@@ -319,10 +303,6 @@
   .stop-departures {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-sm);
   }
 
   /* The reminder sits above the departures card as its own quiet block: it explains what the
@@ -373,7 +353,7 @@
   }
 
   .stop-departures .stop-departure-list {
-    margin: 0 var(--space-2);
+    margin: 0;
     padding: var(--space-1) 0;
     border-top: 0;
   }
@@ -386,13 +366,6 @@
 
   .stop-departures .stop-departure-row:last-child {
     border-bottom: 0;
-  }
-
-  .stop-selection h3 {
-    margin: 0 0 8px;
-    color: var(--text-primary);
-    font: 600 var(--font-size-md)/1.2 var(--sans);
-    text-align: left;
   }
 
   .stop-departure-list {
@@ -430,7 +403,7 @@
     grid-column: 2 / -1;
     color: var(--text-muted);
     text-align: right;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     line-height: 1.25;
   }
 

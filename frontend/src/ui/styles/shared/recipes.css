@@ -1,0 +1,46 @@
+/* Shared surface recipes for Explore, Stops, Plan and More. See frontend/DESIGN.md. */
+
+/* Card: card surface, 1px card border, 10px radius and 12px padding. */
+.recipe-card {
+  box-sizing: border-box;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  padding: var(--space-3);
+}
+
+/* List row: 12px vertical and 8px horizontal padding, 36px minimum height.
+   Composed after the card rule so a card row keeps the row's inline padding. */
+.recipe-list-row {
+  box-sizing: border-box;
+  min-height: var(--control-height-sm);
+  padding: var(--space-3) var(--space-2);
+}
+
+/* A row inside a card stays borderless with square corners. */
+.recipe-list-row--grouped {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Section heading: 16px, weight 600. Panel titles stay above it. */
+.recipe-section-heading {
+  margin: 0;
+  color: var(--text-primary);
+  font: 600 var(--font-size-lg)/1.3 var(--sans);
+}
+
+/* Chip row: 8px gap between chips. Layout (scroll or wrap) stays with the feature. */
+.recipe-chip-row {
+  gap: var(--space-2);
+}
+
+/* Status row: 12px status text that can sit beside a status dot. */
+.recipe-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font: var(--font-size-xs)/1.4 var(--sans);
+}

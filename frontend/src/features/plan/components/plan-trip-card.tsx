@@ -86,7 +86,7 @@ export function PlanTripCard({
   }
 
   return (
-    <section className="plan-trip-card" aria-label="Origin and destination">
+    <section className="recipe-card plan-trip-card" aria-label="Origin and destination">
       <div className="plan-trip-line plan-trip-line-origin">
         {renderLine('origin', origin)}
         {origin ? (
@@ -123,7 +123,7 @@ export function PlanTripCard({
         />
       </div>
       {originLocationRequest.error && (
-        <p className="plan-trip-location-status" role="status" aria-live="polite">
+        <p className="recipe-status-row plan-trip-location-status" role="status" aria-live="polite">
           {originLocationRequest.error}
         </p>
       )}

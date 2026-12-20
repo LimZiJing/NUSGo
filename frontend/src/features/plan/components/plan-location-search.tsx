@@ -228,7 +228,7 @@ export function PlanLocationSearch({
         {searchStatus}
       </p>
       {role === 'origin' && originLocationRequest.error && (
-        <p className="plan-trip-location-status" role="status" aria-live="polite">
+        <p className="recipe-status-row plan-trip-location-status" role="status" aria-live="polite">
           {originLocationRequest.error}
         </p>
       )}
@@ -241,7 +241,7 @@ export function PlanLocationSearch({
         </p>
       )}
 
-      <div className="plan-search-filters" role="group" aria-label="Filter results">
+      <div className="recipe-chip-row plan-search-filters" role="group" aria-label="Filter results">
         {FILTERS.map(({ id, label }) => (
           <Chip
             key={id}
@@ -259,13 +259,13 @@ export function PlanLocationSearch({
           {results.length > 0 ? (
             groups.map((group) => (
               <Fragment key={group.kind}>
-                {showHeadings && <h3 className="plan-search-heading">{group.heading}</h3>}
+                {showHeadings && <h3 className="recipe-section-heading plan-search-heading">{group.heading}</h3>}
                 {group.rows.map((result) => {
                   const visibleLabel = getVisibleResultLabel(result)
                   const visibleDetail = getVisibleResultDetail(result)
                   return (
                     <Button
-                      className="plan-search-result"
+                      className="recipe-list-row plan-search-result"
                       type="button"
                       key={getTripEndpointKey(result.endpoint)}
                       onClick={() => onSelect(result.endpoint)}

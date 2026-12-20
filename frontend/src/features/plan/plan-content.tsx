@@ -134,7 +134,7 @@ export function PlanContent({
           <div className="plan-results">
             {form.validationMessage && (
               <div className="plan-content-footer">
-                <p className="plan-validation" role="status" aria-live="polite" aria-atomic="true">
+                <p className="recipe-status-row plan-validation" role="status" aria-live="polite" aria-atomic="true">
                   {form.validationMessage}
                 </p>
               </div>

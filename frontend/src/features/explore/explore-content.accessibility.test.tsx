@@ -48,7 +48,7 @@ function PanelHarness({
   status?: ExplorePanelStatus | null
   onDismissMapPopup?: () => boolean
   onNavigateToVenue?: (venueCode: string) => void
-  venueData?: VenueMap
+  venueData?: VenueMap | null
 }) {
   const [state, setState] = useState(initialState)
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null)
@@ -214,7 +214,11 @@ describe('ExploreContent accessibility workflows', () => {
       message: 'Loading map data…',
     }
     render(<PanelHarness status={loading} />)
-    expect(screen.getByText('Loading map data…')).toBeTruthy()
+    const loadingStatus = screen.getByText('Loading map data…')
+    expect(loadingStatus).toBeTruthy()
+    expect(loadingStatus.classList.contains('visually-hidden')).toBe(true)
+    expect(loadingStatus.getAttribute('role')).toBe('status')
+    expect(screen.queryByText(/Find venue is unavailable/)).toBeNull()
 
     const failed: ExplorePanelStatus = {
       kind: 'failure',
@@ -235,6 +239,31 @@ describe('ExploreContent accessibility workflows', () => {
     cleanup()
     render(<PanelHarness status={failed} minimized />)
     expect(screen.getByLabelText(/Map data unavailable/)).toBeTruthy()
+  })
+
+  it('shows skeleton structure in venue search and bus routes while Explore data loads', () => {
+    const loading: ExplorePanelStatus = { kind: 'loading', message: 'Loading map data…' }
+    const { container, unmount } = render(
+      <PanelHarness initialState={venueSearchState} status={loading} venueData={null} />,
+    )
+
+    expect(container.querySelector('.ui-skeleton-list--result')?.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.queryByText(/Find venue is unavailable/)).toBeNull()
+    expect(screen.getByText('Loading map data…').classList.contains('visually-hidden')).toBe(true)
+    unmount()
+
+    const busRoutesState = { ...createInitialExploreState(), mode: 'bus-routes' as const }
+    const busView = render(
+      <PanelHarness
+        initialState={busRoutesState}
+        status={loading}
+        network={null}
+        networkIndex={null}
+      />,
+    )
+    expect(busView.container.querySelector('.ui-skeleton-list--route')?.getAttribute('aria-hidden')).toBe('true')
+    expect(screen.getByText('Loading bus routes…').classList.contains('visually-hidden')).toBe(true)
+    expect(screen.queryByText('Bus route data is unavailable.')).toBeNull()
   })
 
   it('announces structured startup failure and keeps its minimized indicator', () => {

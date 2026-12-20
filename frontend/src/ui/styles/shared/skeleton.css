@@ -1,0 +1,137 @@
+/* Loading skeletons: muted token bars that mirror Stop, search result, route and category rows. */
+
+.ui-skeleton-list {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-skeleton-list--stop {
+  gap: var(--space-1);
+}
+
+.ui-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  pointer-events: none;
+}
+
+.ui-skeleton-row--stop {
+  min-height: var(--control-height-lg);
+}
+
+.ui-skeleton-row--result {
+  min-height: 58px;
+}
+
+.ui-skeleton-row--category {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  min-height: 56px;
+  padding: 7px var(--space-2);
+  border-radius: var(--radius-control-lg);
+}
+
+.ui-skeleton-route-card {
+  display: grid;
+  gap: 0;
+  padding: var(--space-1) var(--space-3);
+}
+
+.ui-skeleton-route-card .ui-skeleton-row {
+  min-height: var(--control-height-lg);
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ui-skeleton-copy {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-skeleton-bone {
+  display: block;
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  animation: ui-skeleton-pulse var(--motion-duration-skeleton) var(--motion-ease-standard) infinite alternate;
+}
+
+.ui-skeleton-title {
+  width: 58%;
+  height: 12px;
+}
+
+.ui-skeleton-detail {
+  width: 36%;
+  height: 10px;
+  background: var(--surface-subtle);
+}
+
+.ui-skeleton-tile--result {
+  width: 20px;
+  height: 20px;
+}
+
+.ui-skeleton-tile--category {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-control);
+}
+
+.ui-skeleton-trailing {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-pill);
+}
+
+.ui-skeleton-switch {
+  width: 44px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+}
+
+.ui-skeleton-node {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+}
+
+.ui-skeleton-chip-row {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ui-skeleton-chip {
+  width: 42px;
+  height: var(--control-height-sm);
+  border-radius: var(--radius-pill);
+}
+
+@keyframes ui-skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-skeleton-bone {
+    animation: none;
+  }
+}
+
+[data-mobile-sheet][data-content-motion-suppressed] .ui-skeleton-bone {
+  animation: none;
+}

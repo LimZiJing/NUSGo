@@ -1,6 +1,8 @@
 .map {
   width: 100%;
   height: 100%;
+  /* Fallback surface before the basemap style paints while the map chrome is ready. */
+  background: var(--surface-muted);
 }
 
 /* Popups cover bus markers (2/3) and journey markers (4), below map controls (13). */

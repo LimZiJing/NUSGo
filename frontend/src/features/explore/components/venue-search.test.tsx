@@ -160,4 +160,31 @@ describe('VenueSearch', () => {
     )
     expect(screen.queryByRole('group', { name: 'Browse by kind' })).toBeNull()
   })
+
+  it('shows skeleton result rows while venue data is loading and unavailable after loading ends without data', () => {
+    const baseProps = {
+      buildings: EMPTY_BUILDING_INDEX,
+      buildingLinks: linkVenuesToBuildings({}, EMPTY_BUILDING_INDEX),
+      transitIndex,
+      query: '',
+      minimized: false,
+      inputRef: createRef<HTMLInputElement>(),
+      onQueryChange: vi.fn(),
+      onSelect: vi.fn() as never,
+      onBuildingSelect: vi.fn(),
+      onStopSelect: vi.fn() as never,
+    }
+    const { container, rerender } = render(<VenueSearch {...baseProps} venues={null} loading />)
+
+    const busyResults = container.querySelector('.explore-content-results--loading')
+    expect(busyResults?.getAttribute('aria-busy')).toBe('true')
+    expect(container.querySelector('.ui-skeleton-list--result')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelectorAll('.ui-skeleton-row--result')).toHaveLength(5)
+    expect(screen.queryByText(/Find venue is unavailable/)).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Browse by kind' })).toBeNull()
+
+    rerender(<VenueSearch {...baseProps} venues={null} loading={false} />)
+    expect(screen.getByText('Find venue is unavailable right now. Bus route browsing is still available.')).toBeTruthy()
+    expect(container.querySelector('.ui-skeleton-list--result')).toBeNull()
+  })
 })

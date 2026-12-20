@@ -17,6 +17,7 @@ import { Button, IconButton } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { ScrollArea } from '../../../ui/scroll-area'
 import { SearchField } from '../../../ui/search-field'
+import { SkeletonRows } from '../../../ui/skeleton'
 import { VenueIcon } from '../../../ui/venue-icon'
 
 /** Short name and ID as secondary text, shown only when the short name differs from the ID. */
@@ -45,6 +46,7 @@ interface VenueSearchProps {
   readonly transitIndex?: TransitIndex | null
   readonly query: string
   readonly minimized: boolean
+  readonly loading?: boolean
   readonly inputRef: RefObject<HTMLInputElement | null>
   readonly onRestore?: () => void
   readonly onSearchFocus?: () => void
@@ -61,6 +63,7 @@ export function VenueSearch({
   transitIndex = null,
   query,
   minimized,
+  loading = false,
   inputRef,
   onRestore,
   onSearchFocus,
@@ -210,7 +213,14 @@ export function VenueSearch({
         </div>
       )}
       <div className="navigation-panel-content explore-content-search-body">
-        {!venues || searchState.failed ? (
+        {!venues && loading && !searchState.failed ? (
+          <ScrollArea
+            className="navigation-panel-scroll-content explore-content-results explore-content-results--loading"
+            aria-busy="true"
+          >
+            <SkeletonRows variant="result" count={5} />
+          </ScrollArea>
+        ) : !venues || searchState.failed ? (
           <p className="recipe-status-row explore-content-status" role="status" aria-live="polite">
             Find venue is unavailable right now. Bus route browsing is still available.
           </p>

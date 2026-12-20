@@ -11,6 +11,7 @@ import {
 import { BackButton } from '../../../ui/back-button.tsx'
 import { Button } from '../../../ui/button.tsx'
 import { FileTextIcon, MapPinIcon, MapPinPlusIcon } from '../../../ui/icons'
+import { SkeletonRows } from '../../../ui/skeleton'
 import { CommunityWaypointCategoryIcon } from './community-waypoint-category-icon'
 import { CommunityWaypointVendingItemIcon } from './community-waypoint-vending-item-icon'
 import type { CommunityWaypointDiscovery } from './use-community-waypoint-discovery'
@@ -218,7 +219,14 @@ export function CommunityWaypointPanel({
     <div className="community-waypoint-panel">
       <div className="community-waypoint-browser navigation-panel-scroll-content" hidden={selectedWaypoint !== null}>
         <h3 className="visually-hidden">Community Waypoints</h3>
-        {status === 'loading' && <p className="community-waypoint-status" role="status">Loading approved Community Waypoints…</p>}
+        {status === 'loading' && (
+          <>
+            <SkeletonRows variant="category" count={4} />
+            <p className="community-waypoint-status visually-hidden" role="status">
+              Loading approved Community Waypoints…
+            </p>
+          </>
+        )}
         {status === 'failed' && (
           <div className="community-waypoint-load-error">
             <p role="alert">Community Waypoints could not be loaded.</p>

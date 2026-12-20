@@ -12,6 +12,7 @@ Motion is functional, not decorative. It explains a state change or where conten
 | `--motion-duration-standard` | 180ms | Panel/detail enters and result/list enters |
 | `--motion-duration-panel` | 220ms | Larger panel and sheet moves |
 | `--motion-duration-tick` | 200ms | Arrival number-change tick |
+| `--motion-duration-skeleton` | 1200ms | Loading skeleton pulse |
 | `--motion-ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Press, hover and general state changes (Material 3 emphasized) |
 | `--motion-ease-decelerate` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Content entering the screen (Material 3 emphasized-decelerate) |
 | `--motion-ease-accelerate` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Content leaving the screen (Material 3 emphasized-accelerate) |
@@ -48,6 +49,12 @@ Durations follow Material's mobile timing guidance rather than its raw `short3`/
 - **Motion:** a small crossfade/slide when an arrival value changes. Arrival numerals stay tabular, and the timing cell keeps a fixed line box and width slot so the change causes no layout shift.
 - **Scope:** live arrival rows on Stops (and journey arrival values where the same value changes in place). Values that are unavailable, stale or expired never tick.
 - **Reduced motion:** the new value swaps immediately with no crossfade or slide; stale/expiry states still update.
+
+### 5. Loading skeleton
+
+- **Timing:** `--motion-duration-skeleton` (1200ms) with `--motion-ease-standard`, an infinite opacity pulse between 1 and 0.55 on decorative placeholder bars.
+- **Scope:** stop cards, venue search results, route chips/timeline rows and Community Waypoint category rows while their data loads. The bars are `aria-hidden`; the screen keeps its loading status text in a polite live region.
+- **Reduced motion:** the pulse is removed (`animation: none`) and the static bars remain; the live status text is unchanged.
 
 ## Application
 

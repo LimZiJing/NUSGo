@@ -182,6 +182,7 @@ export function ExploreContent({
             buildingLinks={buildingLinks}
             transitIndex={transitIndex}
             minimized={minimized}
+            loading={explorePanelStatus?.kind === 'loading'}
             inputRef={searchInputRef}
             onRestore={onRestore}
             onSearchFocus={onSearchFocus}
@@ -226,6 +227,7 @@ export function ExploreContent({
               network={transitIndex?.network ?? null}
               networkIndex={transitIndex}
               selectedRouteId={selectedRouteId}
+              loading={explorePanelStatus?.kind === 'loading'}
               onRouteSelect={onRouteSelect}
               routeStopFocusRequest={routeStopFocusRequest}
               onRouteStopFocusHandled={onRouteStopFocusHandled}
@@ -241,7 +243,9 @@ export function ExploreContent({
         )}
         {explorePanelStatus && (
           <p
-            className={`navigation-panel-content recipe-status-row explore-content-status explore-content-status-${explorePanelStatus.kind}`}
+            className={`navigation-panel-content recipe-status-row explore-content-status explore-content-status-${explorePanelStatus.kind}${
+              explorePanelStatus.kind === 'loading' ? ' visually-hidden' : ''
+            }`}
             role="status"
             aria-live={explorePanelStatus.kind === 'failure' ? 'assertive' : 'polite'}
             aria-atomic="true"

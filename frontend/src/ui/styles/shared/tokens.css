@@ -40,6 +40,7 @@
   --motion-duration-standard: 180ms;
   --motion-duration-panel: 220ms;
   --motion-duration-tick: 200ms;
+  --motion-duration-skeleton: 1200ms;
   --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
   --motion-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
@@ -103,5 +104,6 @@
     --motion-duration-standard: 0ms;
     --motion-duration-panel: 0ms;
     --motion-duration-tick: 0ms;
+    --motion-duration-skeleton: 0ms;
   }
 }

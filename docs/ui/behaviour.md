@@ -6,6 +6,8 @@ How the app behaves today, by area. For a one-page summary see [project status](
 
 The app has three workflow tabs (Explore, Stops, Plan) over one shared map. Stops is the default tab. The map's More button opens My waypoints, Suggest a waypoint, Settings and Release notes, followed by a quiet Download NUSGo row while the app is not installed.
 
+First paint mounts the map shell, basemap fallback surface and map chrome before venue and transit data resolve. While data loads, Stops, venue search, bus routes and the Community Waypoints category list show decorative skeleton rows matching their loaded structure; the loading status text stays in the existing polite live regions (visually hidden while loading) and skeleton pulses are removed under reduced motion.
+
 **Desktop (wider than 768px, or wider than 640px and no taller than 420px)**
 - One persistent left column holds the active feature panel and workflow tabs. The map reserves the column's measured width as its left inset. Short landscape uses this side-by-side layout regardless of pointer type.
 - Inactive tabs stay mounted but inert, so their state survives tab switches and breakpoint changes.

@@ -377,4 +377,39 @@ describe('BusRouteList', () => {
     expect(scrollBy).toHaveBeenCalledWith({ left: -150, behavior: 'smooth' })
     expect(setPointerCapture).not.toHaveBeenCalled()
   })
+
+  it('shows route and stop skeleton rows with a live status while bus routes load', () => {
+    const { container } = render(
+      <BusRouteList
+        network={null}
+        networkIndex={null}
+        selectedRouteId={null}
+        loading
+        onRouteSelect={() => undefined}
+      />,
+    )
+
+    const skeleton = container.querySelector('.ui-skeleton-list--route')
+    expect(skeleton?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelectorAll('.ui-skeleton-chip')).toHaveLength(5)
+    expect(container.querySelectorAll('.ui-skeleton-row--route')).toHaveLength(4)
+    const status = screen.getByText('Loading bus routes…')
+    expect(status.getAttribute('role')).toBe('status')
+    expect(status.classList.contains('visually-hidden')).toBe(true)
+    expect(screen.queryByText('Bus route data is unavailable.')).toBeNull()
+  })
+
+  it('shows the unavailable status instead of a loading skeleton after route loading ends without data', () => {
+    render(
+      <BusRouteList
+        network={null}
+        networkIndex={null}
+        selectedRouteId={null}
+        onRouteSelect={() => undefined}
+      />,
+    )
+
+    expect(screen.getByText('Bus route data is unavailable.')).toBeTruthy()
+    expect(screen.queryByText('Loading bus routes…')).toBeNull()
+  })
 })

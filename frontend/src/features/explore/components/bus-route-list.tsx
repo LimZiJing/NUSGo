@@ -16,6 +16,7 @@ import { BusIcon } from '../../../ui/icons'
 import { Button } from '../../../ui/button'
 import { RouteChip } from '../../../ui/route-chip'
 import { ScrollArea } from '../../../ui/scroll-area'
+import { SkeletonRows } from '../../../ui/skeleton'
 import type { RouteStopFocusRequest } from '../route-stop-focus.ts'
 import '../styles/bus-route-list.css'
 
@@ -23,6 +24,7 @@ interface BusRouteListProps {
   network: TransitNetwork | null
   networkIndex: TransitNetworkIndex | null
   selectedRouteId: string | null
+  loading?: boolean
   onRouteSelect: (routeId: string) => void
   routeStopFocusRequest?: RouteStopFocusRequest | null
   onRouteStopFocusHandled?: (sequence: number) => void
@@ -60,6 +62,7 @@ export function BusRouteList({
   network,
   networkIndex,
   selectedRouteId,
+  loading = false,
   onRouteSelect,
   routeStopFocusRequest = null,
   onRouteStopFocusHandled,
@@ -384,14 +387,19 @@ export function BusRouteList({
             </ol>
           </ScrollArea>
         </div>
+      ) : loading && !network ? (
+        <>
+          <SkeletonRows variant="route" count={4} />
+          <p className="visually-hidden" role="status" aria-live="polite">
+            Loading bus routes…
+          </p>
+        </>
       ) : (
         <p className="recipe-status-row explore-bus-route-list-selection-status" role="status" aria-live="polite">
-          {!network
-            ? 'Loading bus routes…'
-            : routes.length === 0
-              ? 'Bus route data is unavailable.'
-              // Explore now opens here, so having routes but no chosen one is the normal first view.
-              : 'Choose a bus route to see its stops.'}
+          {!network || routes.length === 0
+            ? 'Bus route data is unavailable.'
+            // Explore now opens here, so having routes but no chosen one is the normal first view.
+            : 'Choose a bus route to see its stops.'}
         </p>
       )}
       <p className="visually-hidden" role="status" aria-live="polite">

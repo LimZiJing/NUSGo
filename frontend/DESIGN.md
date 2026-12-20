@@ -245,6 +245,9 @@ The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` a
 
 Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 
+### Loading states
+Loading placeholders live in `frontend/src/ui/skeleton.tsx` and `frontend/src/ui/styles/shared/skeleton.css`. They mirror the stop, search result, route and Community Waypoint category rows with muted token bars, are `aria-hidden`, and pulse only until data resolves; the pulse stops under reduced motion. Each screen keeps its loading text in its existing polite live status region, visually hidden while the skeleton is shown. The map container paints its fallback surface and the map chrome immediately, before data resolves.
+
 ### Inputs and Fields
 Search fields use a leading search icon, a themed surface, and a visible focus treatment. Keep the text flexible and reserve room for the clear action. Select menus float above surrounding content and follow the trigger as the page scrolls.
 

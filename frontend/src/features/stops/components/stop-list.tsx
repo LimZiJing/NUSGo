@@ -1,5 +1,6 @@
 import { Button, IconButton } from '../../../ui/button'
 import { CloseIcon, FavoriteIcon } from '../../../ui/icons'
+import { SkeletonRows } from '../../../ui/skeleton'
 import type { StopListEntry } from '../data/stop-list-data'
 import { StopCard } from './stop-card'
 
@@ -69,7 +70,14 @@ export function StopList({
             />
           ))}
         </div>
-      ) : selectedStopList === 'favourites' && !loading ? (
+      ) : loading ? (
+        <>
+          <div className="stops-loading-region stops-list-region navigation-panel-scroll-content">
+            <SkeletonRows variant="stop" count={5} />
+          </div>
+          <p className="visually-hidden" role="status" aria-live="polite">Loading stops…</p>
+        </>
+      ) : selectedStopList === 'favourites' ? (
         <div className="stops-empty stops-list-region navigation-panel-scroll-content stops-empty--favourites">
           <FavoriteIcon filled={false} className="stops-empty-icon" />
           <p>No favourites? Use the Star icon to favourite stops.</p>
@@ -81,7 +89,7 @@ export function StopList({
         </div>
       ) : (
         <p className="stops-empty stops-list-region">
-          {loading ? 'Loading stops…' : 'No stops available.'}
+          No stops available.
         </p>
       )}
     </>

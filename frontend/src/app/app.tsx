@@ -805,7 +805,7 @@ function App() {
     state.path.selectedCandidateKey,
   ])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mapContainer.current) return
 
     const mount = createNavigationSessionMount(mapContainer.current, {

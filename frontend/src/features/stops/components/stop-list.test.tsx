@@ -99,4 +99,30 @@ describe('StopList', () => {
     expect(screen.queryByRole('button', { name: /Edit .* favourite stops/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
+
+  it('swaps the loading text for decorative skeleton rows and a live status', () => {
+    const { container } = render(
+      <StopList
+        entries={[]}
+        selectedStopList="favourites"
+        loading
+        locationNotice={null}
+        noLiveData={false}
+        liveArrivalMessage={null}
+        onSelectStopList={vi.fn()}
+        onToggleFavorite={vi.fn()}
+        onToggleExpanded={vi.fn()}
+        onSelectRoute={vi.fn()}
+        onDismissLocationNotice={vi.fn()}
+      />,
+    )
+
+    const skeleton = container.querySelector('.ui-skeleton-list--stop')
+    expect(skeleton).toBeTruthy()
+    expect(skeleton?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelectorAll('.ui-skeleton-row--stop')).toHaveLength(5)
+    expect(screen.getByText('Loading stops…').getAttribute('role')).toBe('status')
+    expect(screen.queryByText('No stops available.')).toBeNull()
+    expect(screen.queryByText('No favourites? Use the Star icon to favourite stops.')).toBeNull()
+  })
 })

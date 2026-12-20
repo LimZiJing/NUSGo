@@ -1,4 +1,11 @@
-import type { ButtonHTMLAttributes, KeyboardEventHandler, MouseEventHandler, ReactNode, Ref } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  KeyboardEventHandler,
+  MouseEventHandler,
+  PointerEventHandler,
+  ReactNode,
+  Ref,
+} from 'react'
 import { joinClassNames } from './class-names'
 
 export type ControlSize = 'sm' | 'lg'
@@ -72,6 +79,11 @@ interface IconButtonProps {
   /** Announces that the action is in progress. */
   readonly busy?: boolean
   readonly onKeyDown?: KeyboardEventHandler<HTMLButtonElement>
+  readonly onPointerDown?: PointerEventHandler<HTMLButtonElement>
+  readonly onPointerMove?: PointerEventHandler<HTMLButtonElement>
+  readonly onPointerUp?: PointerEventHandler<HTMLButtonElement>
+  readonly onPointerCancel?: PointerEventHandler<HTMLButtonElement>
+  readonly onLostPointerCapture?: PointerEventHandler<HTMLButtonElement>
   readonly ariaDescribedBy?: string
   readonly ariaKeyShortcuts?: string
   /** Layout only, such as alignment or flex sizing; the look comes from the props and tokens. */
@@ -145,6 +157,11 @@ export function IconButton({
   controls,
   busy,
   onKeyDown,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onLostPointerCapture,
   ariaDescribedBy,
   ariaKeyShortcuts,
   className,
@@ -168,6 +185,11 @@ export function IconButton({
       aria-keyshortcuts={ariaKeyShortcuts}
       onClick={onClick}
       onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onLostPointerCapture={onLostPointerCapture}
     >
       {icon}
     </button>

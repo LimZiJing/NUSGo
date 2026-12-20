@@ -28,6 +28,11 @@ describe('route browser visual contracts', () => {
     expect(routeListStyles).toMatch(/\.explore-bus-route-list-stop-list::before\s*{[^}]*left:\s*25px;[^}]*width:\s*3px;/s)
   })
 
+  it('lets the shared route-chip insets centre the bus arrows instead of overriding their geometry', () => {
+    expect(routeListStyles).toMatch(/\.explore-bus-route-list \.route-scroll-arrow\s*{[^}]*padding:\s*0;/s)
+    expect(routeListStyles).not.toMatch(/\.route-scroll-arrow[^{]*{[^}]*(?:^|[;{\s])(?:width|height|top|bottom|transform|font)\s*:/s)
+  })
+
   it('keeps the mobile explore header compact above its content', () => {
     expect(exploreStyles).toMatch(/\.explore-content-bus-routes \.explore-content-header\s*{[^}]*flex:\s*0 0 auto;/s)
     expect(exploreStyles).toMatch(/\.explore-content-bus-routes \.explore-content-panel\s*{[^}]*display:\s*flex;[^}]*flex:\s*1 1 0;/s)

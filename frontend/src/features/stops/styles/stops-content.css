@@ -569,13 +569,9 @@
   }
 
 @media (width <= 640px), (width <= 768px) and (height > 420px) {
+  /* The edge is an inset shadow so it never shifts the grabber or content by a layout pixel. */
   .navigation-panel.stops-sheet {
-    border: 1px solid var(--border-subtle);
-    border-bottom: 0;
-  }
-
-  .navigation-panel .stops-list-selector {
-    margin-top: 8px;
+    box-shadow: var(--shadow-sheet), inset 0 0 0 1px var(--border-subtle);
   }
 
   .stops-content {

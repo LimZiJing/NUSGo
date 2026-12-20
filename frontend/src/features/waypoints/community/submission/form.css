@@ -202,11 +202,15 @@
   outline-offset: 2px;
 }
 
+.route-chip-scroller.community-waypoint-floor-scroller {
+  --route-chip-scroll-block-end: 2px;
+}
+
 .community-waypoint-floor-scroll {
   display: block;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 2px;
+  padding: var(--route-chip-scroll-block-start) 2px var(--route-chip-scroll-block-end);
   scroll-padding-inline-start: 2px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
@@ -726,18 +730,6 @@
   border: 1px solid var(--border-card);
   border-radius: var(--radius-control);
   background: var(--surface-raised);
-}
-
-.community-waypoint-extra-fields-title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-}
-
-.community-waypoint-extra-fields-title span {
-  color: var(--text-muted);
-  font-weight: 400;
 }
 
 .community-waypoint-extra-fields-content {

@@ -18,6 +18,7 @@
     --mobile-sheet-handle-row-height: 24px;
     --mobile-sheet-handle-target-extension: 8px;
     --mobile-sheet-grabber-offset: 0px;
+    --mobile-sheet-content-top-gap: var(--space-2);
     --mobile-sheet-collapsed-height: calc(
       var(--mobile-sheet-handle-row-height) + var(--mobile-sheet-handle-target-extension)
     );

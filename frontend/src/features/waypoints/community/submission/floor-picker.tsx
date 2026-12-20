@@ -103,9 +103,9 @@ export function FloorPicker({
 
   return (
     <div id="community-submission-floor" className="community-waypoint-field community-waypoint-field--floor">
-      <span className="community-waypoint-field-label" id="community-submission-floor-label">Floor</span>
+      <span className="community-waypoint-field-label" id="community-submission-floor-label">Floor (optional)</span>
       <div
-        className="route-chip-scroller"
+        className="route-chip-scroller community-waypoint-floor-scroller"
         data-can-scroll-left={scrollState.canScrollLeft ? 'true' : undefined}
         data-can-scroll-right={scrollState.canScrollRight ? 'true' : undefined}
       >
@@ -115,7 +115,7 @@ export function FloorPicker({
           onScroll={(event) => updateScrollState(event.currentTarget)}
         >
           <RadioGroup
-            aria-label="Floor"
+            aria-label="Floor (optional)"
             name="floor"
             className="community-waypoint-floor-options"
             value={selectedValue}

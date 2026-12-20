@@ -282,7 +282,7 @@ function BuildingField({
         className="community-waypoint-field-label"
         htmlFor="community-submission-building"
       >
-        Building or landmark
+        Building or landmark (optional)
       </Field.Label>
       <div className="community-waypoint-building-combobox">
         <div className="community-waypoint-building-input-group">
@@ -743,10 +743,7 @@ export function CommunityWaypointSubmissionFields({
         onChange={(value) => onFieldChange('requestedChange', value)}
       />}
 
-      <section className="community-waypoint-extra-fields" aria-labelledby="community-submission-building-floor-heading">
-        <h3 id="community-submission-building-floor-heading" className="community-waypoint-extra-fields-title">
-          Building and floor <span>(optional)</span>
-        </h3>
+      <section className="community-waypoint-extra-fields" aria-label="Building and floor (optional)">
         <div className="community-waypoint-extra-fields-content">
           <BuildingField
             buildingIndex={buildingIndex}

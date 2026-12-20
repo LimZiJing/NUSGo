@@ -20,9 +20,16 @@ describe('bus route scrolling styles', () => {
     expect(styles).toMatch(/\.route-scroll-arrow\[hidden\]\s*{[^}]*display:\s*none;/s)
   })
 
+  it('centres arrows on the chip row using shared block-inset variables', () => {
+    expect(styles).toMatch(/\.route-chip-scroller\s*{[^}]*--route-chip-scroll-block-start:\s*2px;[^}]*--route-chip-scroll-block-end:\s*8px;/s)
+    expect(styles).toMatch(/\.route-chip-list\s*{[^}]*padding:\s*var\(--route-chip-scroll-block-start\)\s+2px\s+var\(--route-chip-scroll-block-end\);/s)
+    expect(styles).toMatch(/\.route-scroll-arrow\s*{[^}]*top:\s*var\(--route-chip-scroll-block-start\);[^}]*bottom:\s*var\(--route-chip-scroll-block-end\);/s)
+    expect(styles).not.toMatch(/\.route-scroll-arrow\s*{[^}]*height:\s*100%/s)
+  })
+
   it('keeps route arrows centered when pressed and with reduced motion', () => {
-    expect(styles).toMatch(/\.route-scroll-arrow:active:not\(:disabled\)\s*{[^}]*transform:\s*translateY\(-50%\) scale\(0\.98\);/s)
-    expect(styles).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*{[^}]*\.route-scroll-arrow:active:not\(:disabled\)\s*{[^}]*transform:\s*translateY\(-50%\);[^}]*color:\s*var\(--text-primary\);[^}]*opacity:\s*1;/s)
+    expect(styles).toMatch(/\.route-scroll-arrow:active:not\(:disabled\)\s*{[^}]*transform:\s*scale\(0\.98\);/s)
+    expect(styles).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*{[^}]*\.route-scroll-arrow:active:not\(:disabled\)\s*{[^}]*transform:\s*none;[^}]*color:\s*var\(--text-primary\);[^}]*opacity:\s*1;/s)
   })
 
   it('keeps shared route chips filled and vertically centered', () => {

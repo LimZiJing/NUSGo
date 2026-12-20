@@ -104,9 +104,9 @@ describe('CommunityWaypointSubmissionForm', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Printing / photocopying' }))
     await user.type(screen.getByLabelText(/Note for reviewers/), 'Near the library entrance.')
-    expect(screen.getByLabelText('Building or landmark')).toBeTruthy()
-    expect(screen.getByLabelText('Floor')).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: 'Building or landmark' })).toBeTruthy()
+    expect(screen.getByLabelText('Building or landmark (optional)')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Building or landmark (optional)' })).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
     await user.type(screen.getByLabelText(/Building or landmark/), 'Central Library')
@@ -176,12 +176,12 @@ describe('CommunityWaypointSubmissionForm', () => {
     }])
     renderForm({ buildingIndex })
 
-    const buildingInput = screen.getByLabelText('Building or landmark') as HTMLInputElement
+    const buildingInput = screen.getByLabelText('Building or landmark (optional)') as HTMLInputElement
     await waitFor(() => {
       expect(buildingInput.value).toBe('Central Library')
     })
     expect(buildingInput.type).toBe('text')
-    expect(screen.getByLabelText('Floor')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
 
@@ -215,7 +215,10 @@ describe('CommunityWaypointSubmissionForm', () => {
     const { props } = renderForm({ waypoint })
 
     expect(screen.getByText('Correction for')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Building and floor (optional)' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Building and floor (optional)' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /Building and floor/ })).toBeNull()
+    expect(screen.getByLabelText('Building or landmark (optional)')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
     expect(screen.queryByLabelText('Waypoint name')).toBeNull()

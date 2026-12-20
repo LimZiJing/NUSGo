@@ -254,7 +254,9 @@ describe('BusRouteList', () => {
     setRouteListMetrics(routeList, 200, 600)
     fireEvent.scroll(routeList)
     expect(screen.queryByRole('button', { name: 'Scroll bus routes left' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Scroll bus routes right' })).toBeTruthy()
+    const rightArrow = screen.getByRole('button', { name: 'Scroll bus routes right' })
+    expect(rightArrow.className).toContain('icon-button')
+    expect(rightArrow.querySelector('svg')).not.toBeNull()
     expect(routeScroller.getAttribute('data-can-scroll-right')).toBe('true')
 
     setRouteListMetrics(routeList, 200, 600, 200)

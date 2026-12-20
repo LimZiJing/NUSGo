@@ -206,12 +206,14 @@
     display: contents;
   }
 
+  /* One shared gap below the grabber row for every workflow sheet's first control. */
   .mobile-sheet-content > .plan-content,
   .mobile-sheet-content > .explore-content,
   .mobile-sheet-content > .stops-content {
     height: auto;
     min-height: 0;
     flex: 1 1 auto;
+    padding-top: var(--mobile-sheet-content-top-gap);
   }
 
   .mobile-sheet-popup[data-swiping] {

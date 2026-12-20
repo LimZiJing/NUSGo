@@ -11,6 +11,7 @@ const exploreStyles = readFileSync(resolve(stylesDirectory, '../../../features/e
 const stopsStyles = readFileSync(resolve(stylesDirectory, '../../../features/stops/styles/stops-content.css'), 'utf8')
 const planStyles = readFileSync(resolve(stylesDirectory, '../../../features/plan/styles/plan-content.css'), 'utf8')
 const morePanelStyles = readFileSync(resolve(stylesDirectory, '../../styles/shared/more-panel.css'), 'utf8')
+const layoutStyles = readFileSync(resolve(stylesDirectory, 'layout.css'), 'utf8')
 
 function readRule(stylesheet: string, selector: string): string {
   const escapedSelector = selector.replaceAll('.', '\\.')
@@ -80,6 +81,28 @@ describe('mobile sheet handle focus styles', () => {
       expect(darkTheme).toMatch(new RegExp(`^\\s*${token}\\s*:`, 'm'))
     }
   })
+
+  it('applies one shared top gap to workflow sheet content and keeps feature styles from adding another', () => {
+    expect(layoutStyles).toMatch(/--mobile-sheet-content-top-gap:\s*var\(--space-2\);/)
+    expect(styles).toMatch(
+      /\.mobile-sheet-content > \.plan-content,\s*\.mobile-sheet-content > \.explore-content,\s*\.mobile-sheet-content > \.stops-content\s*{[^}]*padding-top:\s*var\(--mobile-sheet-content-top-gap\);/s,
+    )
+    for (const [name, featureStyles] of [
+      ['Explore', exploreStyles],
+      ['Stops', stopsStyles],
+      ['Plan', planStyles],
+    ] as const) {
+      expect(featureStyles, name).not.toMatch(/\.(?:explore-mode-selector|stops-list-selector|plan-content)\b[^{]*\{[^}]*margin-top/s)
+    }
+  })
+})
+
+describe('mobile sheet edges', () => {
+  it('draws the Stops sheet edge without a layout border so grabbers align', () => {
+    const rule = readRule(stopsStyles, '.navigation-panel.stops-sheet')
+    expect(rule).not.toMatch(/(^|[;\s])border(?:\s*:|-(?:top|right|bottom|left|width|style|color)\s*:)/)
+    expect(rule).toMatch(/box-shadow:\s*var\(--shadow-sheet\),\s*inset 0 0 0 1px var\(--border-subtle\);/)
+  })
 })
 
 describe('mobile sheet at the full detent', () => {
@@ -92,6 +115,7 @@ describe('mobile sheet at the full detent', () => {
     const fullPopup = styles.match(/\.navigation-panel\.mobile-sheet-popup\[data-detent='full'\]\s*{([^}]*)}/s)
 
     expect(fullPopup?.[1]).not.toMatch(/padding-bottom/)
+    expect(fullPopup?.[1]).toMatch(/padding-top:\s*max\(8px,\s*env\(safe-area-inset-top,\s*0px\)\);/)
   })
 })
 

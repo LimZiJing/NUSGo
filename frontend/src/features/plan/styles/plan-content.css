@@ -873,8 +873,9 @@
   flex-wrap: wrap;
 }
 
-/* Keep the existing compact filter look while using Chip for its selectable-choice behavior. */
+/* Keep the compact filter look while extending the Chip hit area to 36px. */
 .chip.plan-search-chip {
+  position: relative;
   flex: 0 1 auto;
   min-height: 28px;
   padding: 0 var(--space-3);
@@ -886,6 +887,17 @@
   font-size: var(--font-size-sm);
   cursor: pointer;
   transition: none;
+}
+
+.chip.plan-search-chip::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  transform: translate(-50%, -50%);
+  content: '';
 }
 
 .chip.plan-search-chip[aria-pressed='true'] {

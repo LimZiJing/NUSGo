@@ -14,7 +14,7 @@ This is the specification for NUSGo buttons, chips, and pills. Vocabulary is def
 | `Pill` | A non-interactive status label | Tones `neutral` and `success`, optional leading dot. `InfoPill` is built on it. |
 | `Select` | Choosing one value from a short list, such as a building | Labelled dropdown with a `listbox`. See [Select](#select). |
 
-`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` for header back actions and `Button` for inline and label-only actions. The header arrow uses the secondary style, so it has the same neutral surface and text colour as other buttons. Inline mode keeps its existing compact arrow-and-label geometry.
+`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` for header back actions and `Button` for inline and label-only actions. The header arrow uses the secondary style, so it has the same neutral surface and text colour as other buttons. Inline mode keeps its arrow-and-label geometry at the 36px touch height.
 
 Props are platform-neutral. `className` is for layout. Shared variants and tokens own a control's appearance; documented feature surfaces below keep local styling to preserve established layouts.
 
@@ -98,7 +98,6 @@ Keyboard: Enter, Space or ArrowDown on the trigger opens the list with the selec
 Every new interactive control is at least 36px tall and wide (`--control-height-sm`). The mobile sheet grab bar is the only approved compact target:
 
 - **Mobile sheet handle**: the handle row is 24px tall at the partial and full detents, which meets the WCAG 2.2 AA target-size minimum (2.5.8) but not the 36px standard. This keeps the space between the grab bar and the sheet content tight (10px above and below the bar). The handle is full width, and a swipe anywhere on the sheet also moves it. Its keyboard focus uses a background tint instead of a ring (see above). Do not extend this exception to other controls.
-- **Existing undersized controls**: inline `BackButton` has a 23px target, compact `RouteChip` has a 24px target, and Plan search filter chips have a 28px target. These are known shortfalls for #304 to track; its follow-up inventory should include all three before the issue closes. This migration preserves their current appearance, and they are not models for new controls.
 - **Locally styled control surfaces**: Plan origin and destination rows, Plan search results and filter chips, Stops disclosure rows, Personal Waypoint appearance, visibility and category triggers, and selectable copy in the shared `SavedListRow` use named local classes for their established layout and appearance while composing `Button` or `Chip` for shared interaction and state behavior. Explore result cards, nearby-stop rows, bus-route timeline stops, Plan journey summaries and More destination rows compose the shared card, list-row, section-heading, chip-row and status-row recipes in `ui/styles/shared/recipes.css`. Their colors use theme tokens. Keep these styles in the owning feature or shared-row stylesheet; remove stale overrides that are shadowed by shared state rules; make intended local hover colors explicit; do not add shared variants for a one-off surface.
 
 ## Gallery

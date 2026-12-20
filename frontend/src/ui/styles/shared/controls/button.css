@@ -41,9 +41,9 @@
   background: transparent;
 }
 
-/* Inline back links keep their compact arrow-and-label geometry. */
+/* Inline back links keep their arrow-and-label geometry at the 36px touch height. */
 .button[data-back-button-mode='inline'] {
-  min-height: 0;
+  min-height: var(--control-height-sm);
   gap: var(--space-1);
   padding: 3px;
   border: 0;

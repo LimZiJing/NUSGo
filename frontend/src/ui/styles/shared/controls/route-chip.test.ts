@@ -30,4 +30,9 @@ describe('bus route scrolling styles', () => {
     expect(styles).toMatch(/\.route-chip\[data-active='true'\]\s*{[^}]*color:\s*var\(--route-text-color\);[^}]*background:\s*var\(--route-color\);/s)
     expect(styles).toMatch(/\.map \.route-chip\s*{[^}]*cursor:\s*default;/s)
   })
+
+  it('gives compact interactive route chips a 36px hit area while keeping their 24px look', () => {
+    expect(styles).toMatch(/\.route-chip:is\(\[data-size='compact'\], \[data-size='sm'\]\)\s*{[^}]*min-height:\s*24px;/s)
+    expect(styles).toMatch(/button\.route-chip:is\(\[data-size='compact'\], \[data-size='sm'\]\)::after\s*{[^}]*min-width:\s*var\(--control-height-sm\);[^}]*height:\s*var\(--control-height-sm\);/s)
+  })
 })

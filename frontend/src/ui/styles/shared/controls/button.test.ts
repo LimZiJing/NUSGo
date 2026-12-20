@@ -10,4 +10,8 @@ describe('icon button styles', () => {
   it('keeps the full touch target inside a crowded flex row', () => {
     expect(styles).toMatch(/\.button\.icon-button\s*{[^}]*flex-shrink:\s*0;[^}]*width:\s*var\(--control-height-sm\);/s)
   })
+
+  it('keeps the inline back button at the 36px touch height', () => {
+    expect(styles).toMatch(/\.button\[data-back-button-mode='inline'\]\s*{[^}]*min-height:\s*var\(--control-height-sm\);/s)
+  })
 })

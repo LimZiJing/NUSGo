@@ -162,7 +162,7 @@ describe('useAlightReminder', () => {
     await user.click(screen.getByRole('button', { name: 'enable' }))
 
     expect(state('watched')).toBe('none')
-    expect(state('error')).toBe('Notifications are blocked for NUSGo, so no reminder was saved.')
+    expect(state('error')).toBe('Notifications blocked — no reminder saved.')
   })
 
   it('explains a failed registration without leaving the control busy', async () => {
@@ -173,7 +173,7 @@ describe('useAlightReminder', () => {
 
     await user.click(screen.getByRole('button', { name: 'enable' }))
 
-    expect(state('error')).toBe('The reminder could not be changed. Try again.')
+    expect(state('error')).toBe('Couldn’t update reminders. Try again.')
     expect(state('busy')).toBe('false')
   })
 

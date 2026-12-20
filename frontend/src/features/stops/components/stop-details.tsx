@@ -91,7 +91,6 @@ export function StopDetails({
       {reminder && (
         <AlightReminderControl
           stopId={stop.id}
-          stopName={stop.longName}
           // Canonical routes remain available while arrivals or service hours are unavailable.
           routes={stop.reminderRoutes}
           reminder={reminder}

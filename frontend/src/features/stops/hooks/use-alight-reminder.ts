@@ -9,14 +9,14 @@ import {
 } from '../../../domain/push/push-notifications'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  'not-installed': 'Reminders need the installed NUSGo app. Install it first, then try again.',
-  'not-configured': 'Reminders are not available from this server right now.',
-  'invalid-subscription': 'This browser did not return a usable notification subscription.',
+  'not-installed': 'Install NUSGo to enable reminders.',
+  'not-configured': 'Reminders unavailable right now.',
+  'invalid-subscription': 'Couldn’t update reminders. Try again.',
 }
 
 function errorMessageFor(error: unknown): string {
   const key = error instanceof PushSubscriptionError ? error.message : ''
-  return ERROR_MESSAGES[key] ?? 'The reminder could not be changed. Try again.'
+  return ERROR_MESSAGES[key] ?? 'Couldn’t update reminders. Try again.'
 }
 
 /**
@@ -65,7 +65,7 @@ export function useAlightReminder(
         setPreference(result.preference)
         // A refusal leaves the answer unchanged, but the button must stop claiming it worked.
         if (result.permission !== 'granted') {
-          setErrorMessage('Notifications are blocked for NUSGo, so no reminder was saved.')
+          setErrorMessage('Notifications blocked — no reminder saved.')
         }
         setEnvironment(service.getEnvironment())
       })

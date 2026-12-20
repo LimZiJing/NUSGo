@@ -317,31 +317,56 @@
      children rather than a grid gap so the always-mounted, initially empty alert row adds none. */
   .stop-reminder {
     display: grid;
+    gap: var(--space-2);
     min-width: 0;
   }
 
-  .stop-reminder-description,
-  .stop-reminder-error {
+  .stop-reminder-summary {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .stop-reminder-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    border-radius: var(--radius-control);
+  }
+
+  .stop-reminder-copy {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .stop-reminder-title {
     margin: 0;
-    font-size: var(--font-size-xs);
+    color: var(--text-primary);
+    font: 600 var(--font-size-md)/1.3 var(--sans);
   }
 
   .stop-reminder-description {
+    margin: 0;
     color: var(--text-muted);
-    margin-block-end: var(--space-2);
+    font: 400 var(--font-size-xs)/1.35 var(--sans);
   }
 
   .stop-reminder-error {
+    margin: 0;
     color: var(--text-error-strong);
+    font-size: var(--font-size-xs);
     font-weight: 600;
-    margin-block-start: var(--space-2);
   }
 
   .stop-reminder-actions {
     display: flex;
-    align-items: stretch;
-    gap: 8px;
     flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2);
   }
 
   .stop-reminder-actions .stop-reminder-route,
@@ -350,13 +375,25 @@
     min-width: 0;
   }
 
+  .stop-reminder-lead-time {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .stop-reminder-control-label {
+    color: var(--text-muted);
+    font: 600 var(--font-size-label)/1.3 var(--sans);
+  }
+
+  .stop-reminder-actions .stop-reminder-action {
+    width: 100%;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
   /* The alert stays mounted as an empty live region; an empty one must not reserve a line. */
   .stop-reminder-error:empty {
     margin: 0;
-  }
-
-  .stop-reminder-actions .button {
-    justify-content: center;
   }
 
   .stop-departures .stop-departure-list {

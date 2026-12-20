@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   Armchair,
   Bell,
+  BellOff,
+  BellRing,
   CakeSlice,
   Printer,
   Building2,
@@ -107,6 +109,14 @@ export function BusIcon(props: IconProps) {
 
 export function BellIcon(props: IconProps) {
   return renderDecorativeIcon(Bell, props)
+}
+
+export function BellOffIcon(props: IconProps) {
+  return renderDecorativeIcon(BellOff, props)
+}
+
+export function BellRingIcon(props: IconProps) {
+  return renderDecorativeIcon(BellRing, props)
 }
 
 export function ChevronDownIcon(props: IconProps) {

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import { PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS, DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS } from '@nusgo/shared/push/reminders'
 import { Button } from '../../../ui/button'
-import { BellIcon } from '../../../ui/icons'
+import { BellIcon, BellOffIcon, BellRingIcon } from '../../../ui/icons'
+import { SegmentedControl } from '../../../ui/segmented-control'
 import { Select } from '../../../ui/select'
 import type { PushAvailability, PushPermission, ReminderState } from '../../../domain/push/push-notifications'
 
@@ -13,59 +14,76 @@ export interface AlightReminderRoute {
 
 interface AlightReminderControlProps {
   readonly stopId: string
-  readonly stopName: string
   /** Shuttle routes this stop serves, live or currently outside their service hours. */
   readonly routes: readonly AlightReminderRoute[]
   readonly reminder: ReminderState
 }
 
-/** "2 minutes" reads better than "120 seconds"; every offered value is a whole minute. */
+/** Compact lead-time label; the accessible label spells out the full phrase. */
 function describeLeadTime(seconds: PushReminderLeadTimeSeconds): string {
-  const minutes = Math.round(seconds / 60)
-  return minutes === 1 ? '1 minute' : `${minutes} minutes`
+  return `${Math.round(seconds / 60)} min`
 }
 
-const LEAD_TIME_OPTIONS = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.map((seconds) => ({
-  value: String(seconds),
-  label: describeLeadTime(seconds),
-}))
+const LEAD_TIME_OPTIONS = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.map((seconds) => {
+  const minutes = Math.round(seconds / 60)
+  return {
+    value: String(seconds),
+    label: (
+      <>
+        <span aria-hidden="true">{minutes}m</span>
+        <span className="visually-hidden">
+          {minutes === 1 ? '1 minute' : `${minutes} minutes`} before arrival
+        </span>
+      </>
+    ),
+  }
+})
 
 function leadTimeFromValue(value: string): PushReminderLeadTimeSeconds {
   const match = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.find((seconds) => String(seconds) === value)
   return match ?? DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS
 }
 
-/**
- * What the rider is agreeing to, and what stops them. Shown before the button so nobody meets a
- * browser permission prompt without context, and the iOS answer points at the Home Screen fix
- * rather than claiming the device cannot do it.
- *
- * The lead time is always spelled out, because the reminder fires when the live ETA enters that
- * window rather than at a clock time, and the ETA itself is an estimate. Saying both is what stops
- * a rider treating "2 minutes" as a promise.
- */
-function availabilityMessage(
+function statusCopy(
   availability: PushAvailability,
   permission: PushPermission,
-  stopName: string,
-  leadTimeSeconds: PushReminderLeadTimeSeconds,
   watchedRouteId: string | null,
-  watchedExpiresAt: string | null,
-): string | null {
+  watchedLeadTimeSeconds: PushReminderLeadTimeSeconds | null,
+  fallbackLeadTimeSeconds: PushReminderLeadTimeSeconds,
+): { title: string; detail: string; icon: ReactNode } {
   if (availability === 'needs-home-screen') {
-    return 'Reminders need NUSGo added to your Home Screen first. Open the Share menu in Safari, choose Add to Home Screen, then open NUSGo from there.'
+    return {
+      title: 'Add NUSGo to Home Screen',
+      detail: 'Safari Share → Add to Home Screen',
+      icon: <BellIcon size={18} />,
+    }
   }
-  if (availability === 'unsupported') return 'This browser cannot show reminders.'
+  if (availability === 'unsupported') {
+    return {
+      title: 'Reminders unavailable',
+      detail: 'Not available in this browser.',
+      icon: <BellOffIcon size={18} />,
+    }
+  }
   if (permission === 'denied') {
-    return 'Notifications are blocked for NUSGo in your browser settings. Allow them there, then try again.'
+    return {
+      title: 'Notifications blocked',
+      detail: 'Allow them in browser settings.',
+      icon: <BellOffIcon size={18} />,
+    }
   }
   if (watchedRouteId) {
-    const expiry = watchedExpiresAt && Number.isFinite(Date.parse(watchedExpiresAt))
-      ? ` It lapses by ${new Date(watchedExpiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} if the bus has not come.`
-      : ' It lapses automatically if the bus has not come.'
-    return `NUSGo will notify you once, about ${describeLeadTime(leadTimeSeconds)} before bus ${watchedRouteId} is due at ${stopName}, then stop. Times come from live estimates and can be approximate.${expiry}`
+    return {
+      title: `Reminding · ${watchedRouteId} · ${describeLeadTime(watchedLeadTimeSeconds ?? fallbackLeadTimeSeconds)}`,
+      detail: 'Live ETA · one alert',
+      icon: <BellRingIcon size={18} />,
+    }
   }
-  return `Get one notification about ${describeLeadTime(leadTimeSeconds)} before the next bus on the chosen route is due at ${stopName}. Timing uses approximate live estimates, not a timetable, and the reminder lapses automatically after two hours. NUSGo only asks for permission after you tap Remind me.`
+  return {
+    title: 'Arrival reminder',
+    detail: 'Live ETA · one alert',
+    icon: <BellIcon size={18} />,
+  }
 }
 
 /**
@@ -74,7 +92,7 @@ function availabilityMessage(
  * Reminders are evaluated from arrival snapshots the server already publishes, so this control
  * only registers a stop-and-route watch; it never turns on location tracking.
  */
-export function AlightReminderControl({ stopId, stopName, routes, reminder }: AlightReminderControlProps) {
+export function AlightReminderControl({ stopId, routes, reminder }: AlightReminderControlProps) {
   // One entry per route: a stop can list the same route as both live and scheduled.
   const options = [...new Map(routes.map(({ routeId, routeName }) => [routeId, {
     value: routeId,
@@ -89,52 +107,61 @@ export function AlightReminderControl({ stopId, stopName, routes, reminder }: Al
     DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS,
   )
 
-  // A stored watch reports its own lead time, so the explanation always matches what will fire.
-  const shownLeadTime = reminder.watchedLeadTimeSeconds ?? leadTimeSeconds
-
-  const message = availabilityMessage(
+  const copy = statusCopy(
     reminder.availability,
     reminder.permission,
-    stopName,
-    shownLeadTime,
     reminder.watchedRouteId,
-    reminder.watchedExpiresAt,
+    reminder.watchedLeadTimeSeconds,
+    leadTimeSeconds,
   )
+  const detailId = `stop-reminder-description-${stopId}`
   const canToggle = reminder.availability === 'available' &&
     reminder.permission !== 'denied' &&
     (reminder.watchedRouteId !== null || options.length > 0)
 
   return (
     <div className="stop-reminder">
-      <p className="stop-reminder-description" id={`stop-reminder-description-${stopId}`}>{message}</p>
+      <div className="stop-reminder-summary">
+        <span className="menu-icon-tile stop-reminder-icon" aria-hidden="true">
+          {copy.icon}
+        </span>
+        <div className="stop-reminder-copy">
+          <p className="stop-reminder-title">{copy.title}</p>
+          <p className="stop-reminder-description" id={detailId}>{copy.detail}</p>
+        </div>
+      </div>
       {canToggle && (
         <div className="stop-reminder-actions">
           {/* An existing watch is only ever cancelled, so the route and lead-time choices retire with it. */}
           {!reminder.watchedRouteId && options.length > 1 && (
             <Select
               className="stop-reminder-route"
-              label="Route to watch"
+              label="Route"
               value={routeId}
               options={options}
+              size="lg"
               onChange={setSelectedRouteId}
             />
           )}
           {!reminder.watchedRouteId && (
-            <Select
-              className="stop-reminder-lead-time"
-              label="Lead time"
-              value={String(leadTimeSeconds)}
-              options={LEAD_TIME_OPTIONS}
-              onChange={(value) => setLeadTimeSeconds(leadTimeFromValue(value))}
-            />
+            <div className="stop-reminder-lead-time">
+              <span className="stop-reminder-control-label" aria-hidden="true">Remind before</span>
+              <SegmentedControl
+                label="Remind before"
+                value={String(leadTimeSeconds)}
+                options={LEAD_TIME_OPTIONS}
+                onValueChange={(value) => setLeadTimeSeconds(leadTimeFromValue(value))}
+              />
+            </div>
           )}
           <Button
-            label={reminder.busy ? 'Working' : reminder.watchedRouteId ? 'Stop reminding me' : 'Remind me'}
+            className="stop-reminder-action"
+            label={reminder.busy ? 'Working' : reminder.watchedRouteId ? 'Stop reminder' : 'Remind me'}
             variant={reminder.watchedRouteId ? 'secondary' : 'primary'}
-            icon={<BellIcon size={16} />}
+            icon={reminder.watchedRouteId ? <BellOffIcon size={16} /> : <BellIcon size={16} />}
             disabled={reminder.busy || (!reminder.watchedRouteId && routeId === '')}
             busy={reminder.busy}
-            ariaDescribedBy={`stop-reminder-description-${stopId}`}
+            ariaDescribedBy={detailId}
             onClick={reminder.watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
           />
         </div>

@@ -32,7 +32,6 @@ function renderControl(reminder: ReminderState = reminderState()) {
   return render(
     <AlightReminderControl
       stopId="COM3"
-      stopName="COM3 Opp"
       routes={routes}
       reminder={reminder}
     />,
@@ -40,27 +39,26 @@ function renderControl(reminder: ReminderState = reminderState()) {
 }
 
 describe('AlightReminderControl', () => {
-  it('explains what the reminder does before offering the button', () => {
+  it('shows a compact reminder summary and icon action instead of a paragraph', () => {
     renderControl()
 
-    const description = screen.getByText(/before the next bus on the chosen route is due at COM3 Opp/)
-    expect(description.textContent).toMatch(/only asks for permission after you tap Remind me/)
-    expect(screen.getByRole('button', { name: /Remind me/ }).getAttribute('aria-describedby'))
-      .toBe(description.id)
+    expect(screen.getByText('Arrival reminder')).toBeTruthy()
+    const detail = screen.getByText('Live ETA · one alert')
+    expect(screen.getByRole('button', { name: 'Remind me' }).getAttribute('aria-describedby'))
+      .toBe(detail.id)
+    expect(document.querySelector('.stop-reminder-icon svg')).not.toBeNull()
+    expect(screen.queryByText(/approximate live estimates/)).toBeNull()
+    expect(screen.queryByText(/lapses/)).toBeNull()
+    expect(screen.queryByText(/only asks for permission/)).toBeNull()
   })
 
-  it('says the timing is an approximate live ETA, not a timetable', () => {
+  it('shows the two-minute default lead time in the segmented control', () => {
     renderControl()
 
-    expect(screen.getByText(/approximate live estimates, not a timetable/)).toBeTruthy()
-  })
-
-  it('shows the two-minute default lead time before anything is enabled', () => {
-    renderControl()
-
-    // Both the explanation and the picker state the promise, so the rider never has to guess.
-    expect(screen.getByText(/about 2 minutes before/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Lead time 2 minutes' })).toBeTruthy()
+    const leadTime = screen.getByRole('group', { name: 'Remind before' })
+    expect(leadTime.querySelectorAll('button')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: '2 minutes before arrival' }).getAttribute('aria-pressed'))
+      .toBe('true')
   })
 
   it('asks for the route and lead time the rider picked', async () => {
@@ -68,32 +66,28 @@ describe('AlightReminderControl', () => {
     const enable = vi.fn()
     renderControl(reminderState({ enable }))
 
-    await user.click(screen.getByRole('button', { name: 'Route to watch A1' }))
+    await user.click(screen.getByRole('button', { name: /Route A1/ }))
     await user.click(screen.getByRole('option', { name: 'D1' }))
-    await user.click(screen.getByRole('button', { name: 'Lead time 2 minutes' }))
-    await user.click(screen.getByRole('option', { name: '3 minutes' }))
-    await user.click(screen.getByRole('button', { name: /Remind me/ }))
+    await user.click(screen.getByRole('button', { name: '3 minutes before arrival' }))
+    await user.click(screen.getByRole('button', { name: 'Remind me' }))
 
     expect(enable).toHaveBeenCalledWith('D1', 180)
-    // Choosing a lead time updates the promise the rider reads.
-    expect(screen.getByText(/about 3 minutes before/)).toBeTruthy()
   })
 
   it('offers no route choice for a stop with a single route but still offers the lead time', () => {
     render(
       <AlightReminderControl
         stopId="COM3"
-        stopName="COM3 Opp"
         routes={[{ routeId: 'D1', routeName: 'D1' }]}
         reminder={reminderState()}
       />,
     )
 
-    expect(screen.queryByRole('button', { name: 'Route to watch D1' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Lead time 2 minutes' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Route D1/ })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Remind before' })).toBeTruthy()
   })
 
-  it('turns a watched reminder off and states the lead time and expiry it will use', async () => {
+  it('turns a watched reminder off with a compact route and lead-time status', async () => {
     const user = userEvent.setup()
     const disable = vi.fn()
     renderControl(reminderState({
@@ -104,12 +98,12 @@ describe('AlightReminderControl', () => {
       disable,
     }))
 
-    const description = screen.getByText(/notify you once, about 1 minute before bus D1/)
-    expect(description.textContent).toMatch(/live estimates and can be approximate/)
-    expect(description.textContent).toMatch(/It lapses by/)
+    expect(screen.getByText('Reminding · D1 · 1 min')).toBeTruthy()
+    expect(screen.getByText('Live ETA · one alert')).toBeTruthy()
     // An existing watch is only ever cancelled, so the choices retire with it.
-    expect(screen.queryByRole('button', { name: 'Lead time 1 minute' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: /Stop reminding me/ }))
+    expect(screen.queryByRole('group', { name: 'Remind before' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Route/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Stop reminder' }))
 
     expect(disable).toHaveBeenCalledOnce()
   })
@@ -124,25 +118,35 @@ describe('AlightReminderControl', () => {
       disable,
     }))
 
-    expect(screen.getByText(/notify you once, about 2 minutes before bus Z9/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Route to watch/ })).toBeNull()
-    await user.click(screen.getByRole('button', { name: /Stop reminding me/ }))
+    expect(screen.getByText('Reminding · Z9 · 2 min')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Route/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Stop reminder' }))
 
     expect(disable).toHaveBeenCalledOnce()
   })
 
-  it('explains the Home Screen requirement on iOS instead of offering a button', () => {
+  it('shows the short Home Screen instruction on iOS instead of offering controls', () => {
     renderControl(reminderState({ availability: 'needs-home-screen' }))
 
-    expect(screen.getByText(/Add to Home Screen/)).toBeTruthy()
+    expect(screen.getByText('Add NUSGo to Home Screen')).toBeTruthy()
+    expect(screen.getByText('Safari Share → Add to Home Screen')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('sends people to browser settings when permission was denied', () => {
+  it('shows the blocked status and next step when permission was denied', () => {
     renderControl(reminderState({ permission: 'denied' }))
 
-    expect(screen.getByText(/blocked for NUSGo in your browser settings/)).toBeTruthy()
+    expect(screen.getByText('Notifications blocked')).toBeTruthy()
+    expect(screen.getByText('Allow them in browser settings.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Remind me/ })).toBeNull()
+  })
+
+  it('shows a short unavailable status when reminders are unsupported', () => {
+    renderControl(reminderState({ availability: 'unsupported' }))
+
+    expect(screen.getByText('Reminders unavailable')).toBeTruthy()
+    expect(screen.getByText('Not available in this browser.')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   // The live region must exist, empty, before anything goes wrong; a conditionally mounted alert
@@ -154,19 +158,19 @@ describe('AlightReminderControl', () => {
     expect(alert.textContent).toBe('')
   })
 
-  it('fills the same alert region when a change fails, without hiding the explanation', () => {
+  it('fills the same alert region when a change fails, without hiding the summary', () => {
     const { rerender } = renderControl()
 
     rerender(
       <AlightReminderControl
         stopId="COM3"
-        stopName="COM3 Opp"
         routes={routes}
         reminder={reminderState({ errorMessage: 'The reminder could not be changed. Try again.' })}
       />,
     )
 
     expect(screen.getByRole('alert').textContent).toBe('The reminder could not be changed. Try again.')
-    expect(screen.getByText(/before the next bus on the chosen route/)).toBeTruthy()
+    expect(screen.getByText('Arrival reminder')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Remind me' })).toBeTruthy()
   })
 })

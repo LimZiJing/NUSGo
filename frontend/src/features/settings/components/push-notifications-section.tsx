@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
 import { Button } from '../../../ui/button'
-import { BellIcon } from '../../../ui/icons'
+import { BellIcon, BellOffIcon, BellRingIcon } from '../../../ui/icons'
 import type { PushAvailability, PushPermission } from '../../../domain/push/push-notifications'
 
 interface PushNotificationsSectionProps {
@@ -12,29 +13,44 @@ interface PushNotificationsSectionProps {
   readonly onDisable: () => void
 }
 
-function availabilityMessage(
+function statusCopy(
   availability: PushAvailability,
   permission: PushPermission,
   enabled: boolean,
-): string | null {
+): { title: string; detail: string; icon: ReactNode } {
   if (availability === 'needs-home-screen') {
-    return 'Push needs NUSGo added to your Home Screen first. Open the Share menu in Safari, choose Add to Home Screen, then open NUSGo from there.'
+    return {
+      title: 'Add NUSGo to Home Screen',
+      detail: 'Safari Share → Add to Home Screen',
+      icon: <BellIcon size={18} />,
+    }
   }
   if (availability === 'unsupported') {
-    return 'This browser cannot show push notifications.'
+    return {
+      title: 'Notifications unavailable',
+      detail: 'Not available in this browser.',
+      icon: <BellOffIcon size={18} />,
+    }
   }
   if (permission === 'denied') {
-    return 'Notifications are blocked for NUSGo in your browser settings. Allow them there, then try again.'
+    return {
+      title: 'Notifications blocked',
+      detail: 'Allow them in browser settings.',
+      icon: <BellOffIcon size={18} />,
+    }
   }
-  if (enabled) return 'You will get a notification when a bus is delayed, live arrivals pause, or NUS posts a service notice. Notifications show on this device only.'
-  return 'Get a notification when a bus is delayed, live arrivals pause, or NUS posts a service notice. You choose to turn this on; NUSGo only asks for permission after you tap Enable.'
+  return {
+    title: 'Bus alerts',
+    detail: 'Delays, pauses and NUS notices',
+    icon: enabled ? <BellRingIcon size={18} /> : <BellIcon size={18} />,
+  }
 }
 
 /**
  * Settings control for web push.
  *
- * Permission is requested from the button handler, never on render, and the explanation is
- * always visible before the action so nobody sees a browser prompt without context.
+ * Permission is requested from the button handler, never on render. The compact summary keeps
+ * the alert scope visible without a paragraph, and the always-mounted alert region reports errors.
  */
 export function PushNotificationsSection({
   availability,
@@ -45,18 +61,27 @@ export function PushNotificationsSection({
   onEnable,
   onDisable,
 }: PushNotificationsSectionProps) {
-  const message = availabilityMessage(availability, permission, enabled)
+  const copy = statusCopy(availability, permission, enabled)
   const canToggle = availability === 'available' && permission !== 'denied'
 
   return (
     <div className="settings-push">
-      <p className="settings-push-description" id="settings-push-description">{message}</p>
+      <div className="settings-push-summary">
+        <span className="menu-icon-tile settings-push-icon" aria-hidden="true">
+          {copy.icon}
+        </span>
+        <div className="settings-push-copy">
+          <p className="settings-push-title">{copy.title}</p>
+          <p className="settings-push-description" id="settings-push-description">{copy.detail}</p>
+        </div>
+      </div>
       {canToggle && (
         <Button
+          className="settings-push-action"
           label={busy ? 'Working' : enabled ? 'Turn off notifications' : 'Enable notifications'}
           variant={enabled ? 'secondary' : 'primary'}
           size="lg"
-          icon={<BellIcon size={16} />}
+          icon={enabled ? <BellOffIcon size={16} /> : <BellIcon size={16} />}
           disabled={busy}
           busy={busy}
           ariaDescribedBy="settings-push-description"

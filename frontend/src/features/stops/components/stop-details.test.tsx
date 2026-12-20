@@ -135,7 +135,7 @@ describe('StopDetails reminder control', () => {
   it('is absent when app composition supplies no push capability', () => {
     renderStopDetails()
 
-    expect(screen.queryByText(/before the next bus on the chosen route/)).toBeNull()
+    expect(screen.queryByText('Arrival reminder')).toBeNull()
     expect(screen.queryByRole('button', { name: /Remind me/ })).toBeNull()
   })
 
@@ -149,9 +149,9 @@ describe('StopDetails reminder control', () => {
     }, reminder({ enable }))
 
     // One route choice per route even though the same route can appear in both lists.
-    await user.click(screen.getByRole('button', { name: 'Route to watch A1' }))
+    await user.click(screen.getByRole('button', { name: /Route A1/ }))
     await user.click(screen.getByRole('option', { name: 'D2' }))
-    await user.click(screen.getByRole('button', { name: /Remind me/ }))
+    await user.click(screen.getByRole('button', { name: 'Remind me' }))
 
     // The default two-minute lead time travels with the route, never one without the other.
     expect(enable).toHaveBeenCalledWith('D2', 120)

@@ -8,14 +8,14 @@ import {
 } from '../../domain/push/push-notifications'
 
 const ERROR_MESSAGES: Record<string, string> = {
-  'not-installed': 'Notifications need the installed NUSGo app. Install it first, then try again.',
-  'not-configured': 'Notifications are not available from this server right now.',
-  'invalid-subscription': 'This browser did not return a usable notification subscription.',
+  'not-installed': 'Install NUSGo to enable notifications.',
+  'not-configured': 'Notifications unavailable right now.',
+  'invalid-subscription': 'Couldn’t update notifications. Try again.',
 }
 
 function errorMessageFor(error: unknown): string {
   const key = error instanceof PushSubscriptionError ? error.message : ''
-  return ERROR_MESSAGES[key] ?? 'Notifications could not be changed. Try again.'
+  return ERROR_MESSAGES[key] ?? 'Couldn’t update notifications. Try again.'
 }
 
 /**

@@ -236,8 +236,8 @@ The form language uses small rounded corners for search fields, rounded rectangl
 ### Cards and Containers
 The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only:
 
-- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, 12px `--space-3` padding, and no extra shadow.
-- **List row** (`.recipe-list-row`): 12px `--space-3` vertical and 8px `--space-2` horizontal padding, with a 36px `--control-height-sm` minimum height. A card row composes both recipes.
+- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, and no extra shadow. It does not add outer padding; each feature keeps its established compact padding (for example Explore results 10px/12px, nearby-stop rows and venue groups 8px, More rows 8px/10px, and Stops, departures, trip, journey and route-timeline cards flush with row-owned padding).
+- **List row** (`.recipe-list-row`): 12px `--space-3` vertical and 8px `--space-2` horizontal padding, with a 36px `--control-height-sm` minimum height. Cards with special row rhythm, such as More rows, journey summaries and route timeline rows, override this padding to preserve their existing density.
 - **Grouped list row** (`.recipe-list-row--grouped`): rows inside a card, such as Plan journey summaries and route timeline stops, stay borderless with square corners and no own fill.
 - **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.
 - **Chip row** (`.recipe-chip-row`): 8px `--space-2` gap between chips.

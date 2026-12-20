@@ -84,7 +84,11 @@
   width: 100%;
   min-width: 0;
   gap: var(--space-2);
+  padding: var(--space-3) 12px;
+  border: 0;
+  border-radius: 0;
   color: var(--text-primary);
+  background: transparent;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -211,7 +215,7 @@
 .journey-result-details {
   display: grid;
   gap: 8px;
-  padding: 0 var(--space-2) var(--space-3);
+  padding: 0 12px var(--space-3);
   text-align: left;
 }
 
@@ -231,6 +235,7 @@
 @media (max-width: 480px) {
   .journey-option-summary {
     gap: var(--space-1);
+    padding: 10px;
   }
 
 }
@@ -713,7 +718,7 @@
   gap: var(--space-1);
   min-width: 0;
   min-height: 48px;
-  padding: 0;
+  padding: 2px var(--space-1) 2px 0;
 }
 
 .plan-trip-line + .plan-trip-line {
@@ -727,7 +732,7 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: 44px;
-  padding: var(--space-1) 0;
+  padding: 4px 0 4px var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
   color: var(--text-primary);
@@ -785,7 +790,10 @@
 
 .plan-trip-location-status {
   margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
   color: var(--text-warning);
+  font-size: var(--font-size-xs);
+  line-height: 1.25;
 }
 
 .plan-content-footer {

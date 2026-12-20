@@ -63,4 +63,13 @@ describe('stop row styles', () => {
     expect(styles).toMatch(/\.button\.stop-card-toggle\s*{[^}]*border:\s*0;[^}]*color:\s*var\(--text-strong\);[^}]*background:\s*transparent;/s)
     expect(styles).not.toContain(".button.stop-card-toggle[aria-expanded='true'] {")
   })
+
+  it('keeps stop timing cards compact with row-owned padding', () => {
+    expect(styles).toMatch(/\.stop-card-toggle\s*{[^}]*padding:\s*0 12px;/s)
+    expect(styles).not.toMatch(/\.stop-card\s*{[^}]*padding:/s)
+    expect(styles).toMatch(/\.stop-card \.stop-departure-list\s*{[^}]*margin:\s*0 var\(--space-2\) var\(--space-1\);/s)
+    expect(styles).toMatch(/\.stop-card \.stop-departure-list-empty\s*{[^}]*padding:\s*0 var\(--space-2\) var\(--space-2\);/s)
+    expect(styles).toMatch(/\.stop-card \.stop-live-arrival-message\s*{[^}]*padding:\s*0 var\(--space-2\) var\(--space-2\);/s)
+    expect(styles).toMatch(/\.stop-departures \.stop-departure-list\s*{[^}]*margin:\s*0 var\(--space-2\);/s)
+  })
 })

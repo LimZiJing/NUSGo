@@ -28,7 +28,8 @@
 }
 
 .explore-bus-route-list-timeline-count {
-  padding: 0 var(--space-3) var(--space-2);
+  margin: 0;
+  padding: 8px 16px;
   border-bottom: 1px solid var(--border-subtle);
   font-weight: 600;
   text-align: left;
@@ -60,8 +61,8 @@
   gap: var(--space-3);
   width: 100%;
   min-height: 58px;
-  /* The rail geometry sets the inline padding; the row recipe owns the vertical rhythm. */
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-5);
+  /* Keep the compact timeline row and its rail geometry while composing the shared row recipe. */
+  padding: 8px var(--space-4) 8px 20px;
   color: var(--text-contrast);
   font: var(--font-size-md)/1.2 var(--sans);
   text-align: left;

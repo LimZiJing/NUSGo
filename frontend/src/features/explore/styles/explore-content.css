@@ -124,11 +124,13 @@
   max-height: none;
 }
 
-/* Rich search results compose the shared card recipe with result layout. */
+/* Rich search results compose the shared card recipe with their previous compact padding. */
 .explore-content .explore-content-result {
   display: grid;
   gap: 2px;
-  min-height: var(--control-height-sm);
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  padding: 10px 12px;
   text-align: left;
 }
 
@@ -283,6 +285,10 @@
   margin-top: 4px;
 }
 
+.venue-building-parts.recipe-card {
+  padding: var(--space-2);
+}
+
 .venue-building-parts ul {
   display: grid;
   gap: 4px;
@@ -330,6 +336,7 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
+  padding: var(--space-2);
   text-align: left;
 }
 

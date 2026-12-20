@@ -12,9 +12,11 @@ describe('Explore search styles', () => {
     expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*10px 54px 10px 40px;/s)
   })
 
-  it('composes the shared card recipe at row height for venue results', () => {
-    expect(styles).toMatch(/\.explore-content \.explore-content-result\s*{[^}]*min-height:\s*var\(--control-height-sm\);/s)
+  it('keeps venue results and venue detail cards at their previous compact padding', () => {
+    expect(styles).toMatch(/\.explore-content \.explore-content-result\s*{[^}]*min-height:\s*3\.5rem;[^}]*padding:\s*10px 12px;/s)
     expect(styles).not.toMatch(/\.explore-content \.explore-content-result\s*{[^}]*(?:border-radius|background):/s)
+    expect(styles).toMatch(/\.venue-building-parts\.recipe-card\s*{[^}]*padding:\s*var\(--space-2\);/s)
+    expect(styles).toMatch(/\.explore-content-detail \.nearby-stop-row\s*{[^}]*padding:\s*var\(--space-2\);/s)
   })
 
   it('lets the shared venue results area fill and scroll its available height', () => {

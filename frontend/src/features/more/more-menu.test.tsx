@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MoreMenu } from './more-menu'
 
+const stylesDirectory = dirname(fileURLToPath(import.meta.url))
+const styles = readFileSync(resolve(stylesDirectory, 'more-menu.css'), 'utf8')
+
 afterEach(cleanup)
 
 describe('MoreMenu', () => {
+  it('keeps destination rows at their previous compact height and padding', () => {
+    expect(styles).toMatch(/\.more-menu-row\s*{[^}]*min-height:\s*54px;[^}]*padding:\s*8px 10px;/s)
+  })
+
   it('shows the current waypoint count and routes each destination', async () => {
     const user = userEvent.setup()
     const onOpenWaypoints = vi.fn()

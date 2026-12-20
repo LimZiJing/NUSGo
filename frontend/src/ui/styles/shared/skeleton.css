@@ -20,10 +20,12 @@
 
 .ui-skeleton-row--stop {
   min-height: var(--control-height-lg);
+  padding: 0 12px;
 }
 
 .ui-skeleton-row--result {
-  min-height: 58px;
+  min-height: 3.5rem;
+  padding: 10px 12px;
 }
 
 .ui-skeleton-row--category {

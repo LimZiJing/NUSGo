@@ -134,8 +134,7 @@
   .stop-card-header .stop-card-favorite {
     position: absolute;
     top: calc((var(--control-height-lg) - var(--control-height-sm)) / 2);
-    /* The 36px favourite button overhangs its 30px grid column by 3px on each side. */
-    right: calc(30px + var(--space-2) - 3px);
+    right: 49px;
     z-index: 1;
   }
 
@@ -148,7 +147,9 @@
     width: 100%;
     min-width: 0;
     min-height: var(--control-height-lg);
-    padding: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-panel);
     color: var(--text-strong);
     background: transparent;
     font: inherit;
@@ -220,18 +221,18 @@
   }
 
   .stop-card .stop-departure-list {
-    margin: 0 0 var(--space-1);
+    margin: 0 var(--space-2) var(--space-1);
   }
 
   .stop-card .stop-departure-list-empty {
-    padding: 0 0 var(--space-2);
+    padding: 0 var(--space-2) var(--space-2);
     color: var(--text-muted);
     font-size: var(--font-size-xs);
   }
 
   /* The message above public-bus rows sits flush with them and replaces the list's top rule. */
   .stop-card .stop-live-arrival-message {
-    padding: 0 0 var(--space-2);
+    padding: 0 var(--space-2) var(--space-2);
     text-align: center;
   }
 
@@ -359,7 +360,7 @@
   }
 
   .stop-departures .stop-departure-list {
-    margin: 0;
+    margin: 0 var(--space-2);
     padding: var(--space-1) 0;
     border-top: 0;
   }

@@ -26,7 +26,7 @@ interface SelectProps {
   readonly className?: string
 }
 
-const LIST_MAX_HEIGHT = 224
+const LIST_MAX_HEIGHT = 320
 const LIST_MIN_WIDTH = 160
 const LIST_GAP = 4
 const VIEWPORT_MARGIN = 8

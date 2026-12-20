@@ -274,13 +274,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.settings-choice-option {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
 .settings-theme-swatch[data-theme-choice='nus'] {
   background: var(--theme-swatch-nus);
 }

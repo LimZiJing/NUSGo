@@ -2164,7 +2164,8 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Appearance' }))
-    await user.click(screen.getByRole('button', { name: 'Dark' }))
+    await user.click(screen.getByRole('button', { name: /Theme System/ }))
+    await user.click(screen.getByRole('option', { name: 'Dark' }))
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(localStorage.getItem('navus:theme-preference:v1')).toBe('dark')
 
@@ -2174,7 +2175,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Appearance' }))
-    expect(screen.getByRole('button', { name: 'Dark' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /Theme Dark/ })).toBeTruthy()
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
@@ -2186,15 +2187,15 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Settings' }))
     await user.click(screen.getByRole('button', { name: 'Appearance' }))
-    const paletteSelector = screen.getByRole('button', { name: /Other themes Choose/ })
-    await user.click(paletteSelector)
-    expect(screen.getByRole('listbox', { name: 'Other themes' })).toBeTruthy()
+    const themeSelector = screen.getByRole('button', { name: /Theme System/ })
+    await user.click(themeSelector)
+    expect(screen.getByRole('listbox', { name: 'Theme' })).toBeTruthy()
 
     await user.keyboard('{Escape}')
 
-    expect(screen.queryByRole('listbox', { name: 'Other themes' })).toBeNull()
+    expect(screen.queryByRole('listbox', { name: 'Theme' })).toBeNull()
     expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Other themes Choose/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Theme System/ })).toBeTruthy()
   })
 
   it('closes with Escape and returns focus to the More button', async () => {

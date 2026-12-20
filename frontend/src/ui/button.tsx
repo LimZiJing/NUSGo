@@ -10,8 +10,9 @@ import { joinClassNames } from './class-names'
 
 export type ControlSize = 'sm' | 'lg'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
-/** `plain` is icon-only: no box at rest, hover or when pressed, for toggles such as a favourite star. */
-export type IconButtonVariant = ButtonVariant | 'plain'
+/** `plain` is icon-only: no box at rest, hover or when pressed, for toggles such as a favourite star.
+ *  `quiet` is icon-only neutral chrome: transparent at rest, neutral icon colour and a neutral hover surface. */
+export type IconButtonVariant = ButtonVariant | 'plain' | 'quiet'
 
 type NativeButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,

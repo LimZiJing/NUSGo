@@ -7,14 +7,14 @@ This is the specification for NUSGo buttons, chips, and pills. Vocabulary is def
 | Component | Use for | Notes |
 | --- | --- | --- |
 | `Button` | Actions with a visible label | Variants `primary`, `secondary` (default), `ghost`. Use `label` with optional leading `icon` and `trailingIcon` for a standard centered control, or `children` for a rich row whose content owns its alignment and layout. `type` defaults to `button` and supports `submit` and `reset`; a native form submit button can rely on the form `onSubmit` handler without a click callback. Native button attributes and pointer handlers are forwarded to the underlying button. Also accepts `title`, `expanded` and `controls` (`aria-expanded`, `aria-controls`) for disclosure triggers, and `busy` (`aria-busy`). |
-| `IconButton` | Actions shown as an icon only | `label` is required and becomes `aria-label`. Square at control height. Also accepts variant `plain`: no box at rest, on hover or when pressed (hover only dims the icon; focus keeps the ring), for icon toggles such as a favourite star and for dismiss icons. The caller changes the icon to show a pressed state. |
-| `BackButton` | Back navigation | `mode="header"` uses a secondary `IconButton` with a left arrow; `mode="inline"` shows a compact arrow and label; `mode="label-only"` keeps a label-only ghost action. |
+| `IconButton` | Actions shown as an icon only | `label` is required and becomes `aria-label`. Square at control height. Also accepts variant `plain`: no box at rest, on hover or when pressed (hover only dims the icon; focus keeps the ring), for icon toggles such as a favourite star and for dismiss icons. The caller changes the icon to show a pressed state. Variant `quiet` is neutral chrome for back-style navigation: transparent at rest, `--text-secondary` icon, `--surface-control-hover` surface with a `--text-primary` icon on hover and press. |
+| `BackButton` | Back navigation | One neutral 36px `IconButton` (`quiet` variant) with a left arrow and a context-specific accessible name; placement is layout only. |
 | `MenuItem` | A row inside a menu or popover | Ghost row: full width, left-aligned, tinted on hover and focus, no border. |
 | `Chip` | An interactive, selectable choice | Toggles announce state through `aria-pressed`. Optional `leading` adds a decorative icon, hidden from assistive technology so the `label` stays the accessible name. `RouteChip` is a route-specific wrapper that supplies the official route colour as the chip tone. |
 | `Pill` | A non-interactive status label | Tones `neutral` and `success`, optional leading dot. `InfoPill` is built on it. |
 | `Select` | Choosing one value from a short list, such as a building | Labelled dropdown with a `listbox`. See [Select](#select). |
 
-`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` in every mode: header uses the secondary look, while inline and label-only use the quiet ghost look; each carries a context-specific accessible name and the standard 36px target. The header arrow uses the secondary style, so it has the same neutral surface and text colour as other buttons.
+`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` with the `quiet` variant in every location: a 36px neutral icon control with a context-specific accessible name and the same transparent surface, icon colour, hover state and focus ring everywhere. Header, inline and panel placements differ only in layout; navigation is neutral chrome, not an accent action, and it never uses a bordered tile or accent-blue icon.
 
 `SearchField` owns the shared search-input icon and optional clear control. Pass `onClear` (and optionally `clearLabel`, default `"Clear search"`) to render a plain `IconButton` with `CloseIcon` whenever the field has a value; activating it clears the value and returns focus to the input.
 
@@ -25,6 +25,7 @@ Props are platform-neutral. `className` is for layout. Shared variants and token
 - **Primary**: solid accent fill with inverse text. One per view for the main action.
 - **Secondary**: neutral `--surface-control` fill, primary text, and a 1px `--control-border`. The default, and the look of `IconButton`. It is deliberately not accent-tinted.
 - **Ghost**: no border or fill; accent-coloured label, with an `--accent-soft` background tint on hover and focus.
+- **Quiet** (icon buttons): transparent with a `--text-secondary` icon; `--surface-control-hover` surface and `--text-primary` icon on hover and press, with the shared focus ring. Used for neutral navigation chrome such as `BackButton`.
 
 `Chip` is pill-shaped: unselected it uses the secondary look (`--surface-control`, primary text, `--control-border`); selected it is a solid accent fill with inverse text. `Pill` uses `--surface-muted` with `--text-muted` at 12px, weight 500, and no border; its `success` tone keeps the success tokens. `RouteChip` stays route-coloured.
 
@@ -43,7 +44,7 @@ A `leading` icon is decorative: it renders inside an `aria-hidden` span and neve
 
 Every primitive supports: default, hover, active, focus-visible, disabled, and selected.
 
-- **Hover** appears only inside `@media (hover: hover)`. Secondary buttons, chips and controls that use the native fallback use `--surface-control-hover`; primary buttons use `--accent-hover`; ghost buttons and menu items use `--accent-soft`; plain icon buttons dim their icon.
+- **Hover** appears only inside `@media (hover: hover)`. Secondary buttons, chips and controls that use the native fallback use `--surface-control-hover`; primary buttons use `--accent-hover`; ghost buttons and menu items use `--accent-soft`; quiet icon buttons use `--surface-control-hover` with a `--text-primary` icon; plain icon buttons dim their icon.
 - **Active** scales down slightly (not with reduced motion).
 - **Focus-visible** draws the shared 2px accent outline offset by 2px (`--focus-outline`, `--focus-ring-offset`). Menu items draw it inset.
 - **Disabled** uses `--text-muted` on `--surface-control` at reduced opacity and does not react to hover or press. Disabled controls are exempt from WCAG contrast requirements, so they have no 3:1 rule.
@@ -108,7 +109,7 @@ Universal actions use an icon on their own or an icon with a short visible label
 
 | Control | Decision |
 | --- | --- |
-| `BackButton` header/inline/label-only | Icon-only `IconButton` with context label; 36px; header secondary, inline/label-only ghost |
+| `BackButton` (headers, inline rows, panels) | Icon-only `IconButton` with context label; 36px; one neutral `quiet` look everywhere (no mode-specific colours or borders) |
 | Search clear (venue search, Settings search, Personal Waypoints search, category search) | Shared `SearchField` clear icon-only control with `Clear … search` name; personal list empty-state "Clear search" text button removed |
 | Plan origin/destination search clear | Existing icon-only `IconButton` with role-specific name; kept |
 | Reload (error boundary), Try again (Community Waypoints) | Icon + short label with `RefreshIcon` |

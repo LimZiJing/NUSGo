@@ -35,9 +35,12 @@ describe('controls gallery', () => {
     ).toBe('true')
 
     const backButtons = within(screen.getByRole('region', { name: 'BackButton' }))
-    expect(backButtons.getByRole('button', { name: 'Back to previous view' }).querySelector('svg')).not.toBeNull()
-    expect(backButtons.getByRole('button', { name: 'Back to stops' }).querySelector('svg')).not.toBeNull()
-    expect(backButtons.getByRole('button', { name: 'Back to categories' }).querySelector('svg')).not.toBeNull()
+    const backSamples = backButtons.getAllByRole('button', { name: 'Back to previous view' })
+    expect(backSamples).toHaveLength(4)
+    for (const backSample of backSamples) {
+      expect(backSample.querySelector('svg')).not.toBeNull()
+      expect(backSample.getAttribute('data-variant')).toBe('quiet')
+    }
     expect(within(screen.getByRole('region', { name: 'IconButton' })).getAllByRole('button', { name: 'Search' }))
       .toHaveLength(4 * 2 * 6)
     expect(within(screen.getByRole('region', { name: 'MenuItem' })).getAllByRole('button')).toHaveLength(6)

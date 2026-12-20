@@ -2,10 +2,7 @@ import type { Ref } from 'react'
 import { IconButton } from './button'
 import { ArrowLeftIcon } from './icons'
 
-export type BackButtonMode = 'header' | 'inline' | 'label-only'
-
 interface BackButtonProps {
-  readonly mode: BackButtonMode
   readonly label: string
   readonly title?: string
   readonly onClick: () => void
@@ -13,19 +10,17 @@ interface BackButtonProps {
 }
 
 /**
- * Back is a universal action: every mode is the standard 36px icon control with a
- * context-specific accessible name. Header uses the secondary look; inline and
- * label-only entries use the quiet ghost look.
+ * Back is a universal navigation action: one neutral 36px icon control with a
+ * context-specific accessible name everywhere. Placement is the caller's layout.
  */
-export function BackButton({ mode, label, title, onClick, ref }: BackButtonProps) {
-  const isHeader = mode === 'header'
+export function BackButton({ label, title, onClick, ref }: BackButtonProps) {
   return (
     <IconButton
-      className={isHeader ? undefined : 'back-button-inline'}
+      className="back-button"
       label={label}
       title={title}
       icon={<ArrowLeftIcon />}
-      variant={isHeader ? 'secondary' : 'ghost'}
+      variant="quiet"
       ref={ref}
       onClick={onClick}
     />

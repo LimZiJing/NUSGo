@@ -134,7 +134,7 @@ describe('ExploreContent', () => {
     const markup = renderPanel(state)
 
     expect(markup).toContain('aria-label="Bus routes"')
-    expect(markup).toContain('back-button-inline')
+    expect(markup).toContain('back-button')
     expect(markup).toContain('aria-hidden="true"')
     expect(markup).not.toContain('M19 12H5m7-7-7 7 7 7')
     expect(markup).not.toContain('←')
@@ -151,7 +151,7 @@ describe('ExploreContent', () => {
     }
     const markup = renderPanel(state, venues, false)
 
-    expect(markup).toContain('back-button-inline')
+    expect(markup).toContain('back-button')
     expect(markup).not.toContain('Close map context')
     expect(markup).toContain('Navigate')
     expect(markup).toContain('<span>View in</span>')

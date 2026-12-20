@@ -104,12 +104,22 @@
   background-color: var(--accent-hover);
 }
 
+.gallery-sample[data-state='hover'] .button[data-variant='quiet'] {
+  color: var(--text-primary);
+  background-color: var(--surface-control-hover);
+}
+
 .gallery-sample[data-state='hover'] :is(.button[data-variant='ghost'], .menu-item) {
   background: var(--accent-soft);
 }
 
 .gallery-sample[data-state='active'] .button {
   transform: scale(0.98);
+}
+
+.gallery-sample[data-state='active'] .button[data-variant='quiet'] {
+  color: var(--text-primary);
+  background-color: var(--surface-control-hover);
 }
 
 .gallery-sample[data-state='active'] .chip {

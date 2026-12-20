@@ -56,7 +56,6 @@ export function MorePanelSurface({
       >{statusMessage}</p>}
       <header className="more-panel-header">
         <BackButton
-          mode="header"
           label={backButtonLabel}
           title={backButtonLabel === 'Back to previous view' ? 'Back' : backButtonLabel}
           ref={initialFocusRef}

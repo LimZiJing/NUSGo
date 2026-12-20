@@ -47,7 +47,7 @@ function WaypointDetails({
 
   return (
     <section className="community-waypoint-details" aria-labelledby="community-waypoint-detail-heading">
-      <BackButton mode="inline" label="Community Waypoints" onClick={onBack} />
+      <BackButton label="Community Waypoints" onClick={onBack} />
       <div className="community-waypoint-details-scroll">
         <header className="community-waypoint-details-identity">
           <span className="community-waypoint-details-identity-icon">

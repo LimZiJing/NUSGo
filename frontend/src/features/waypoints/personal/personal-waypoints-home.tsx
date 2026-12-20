@@ -129,7 +129,6 @@ export function PersonalWaypointsHome({
         {activeCategory
           ? <div className="personal-waypoint-category-back">
             <BackButton
-              mode="label-only"
               label="Back to categories"
               onClick={onBackToCategories}
               ref={categoryBackButtonRef}

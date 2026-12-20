@@ -37,7 +37,7 @@
   outline: none;
 }
 
-.community-waypoint-details > .back-button-inline {
+.community-waypoint-details > .back-button {
   align-self: flex-start;
 }
 

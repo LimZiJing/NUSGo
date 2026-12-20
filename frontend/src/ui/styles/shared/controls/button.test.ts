@@ -10,4 +10,10 @@ describe('icon button styles', () => {
   it('keeps the full touch target inside a crowded flex row', () => {
     expect(styles).toMatch(/\.button\.icon-button\s*{[^}]*flex-shrink:\s*0;[^}]*width:\s*var\(--control-height-sm\);/s)
   })
+
+  it('keeps quiet icon buttons neutral at rest and on hover or press', () => {
+    expect(styles).toMatch(/\.button\[data-variant='quiet'\]\s*{[^}]*border-color:\s*transparent;[^}]*color:\s*var\(--text-secondary\);[^}]*background:\s*transparent;/s)
+    expect(styles).toMatch(/\.button\[data-variant='quiet'\]:not\(:disabled\):not\(\[aria-pressed='true'\]\):active\s*{[^}]*color:\s*var\(--text-primary\);[^}]*background:\s*var\(--surface-control-hover\);/s)
+    expect(styles).toMatch(/@media\s*\(hover:\s*hover\)\s*{[\s\S]*?\.button\[data-variant='quiet'\][^{]*:hover\s*{[^}]*color:\s*var\(--text-primary\);[^}]*background-color:\s*var\(--surface-control-hover\);/s)
+  })
 })

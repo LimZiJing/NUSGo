@@ -162,7 +162,7 @@ export function ExploreContent({
             />
           )}
           {!communityMode && state.mode === 'venue-detail' && !minimized && (
-            <BackButton mode="inline" label={getVenueDetailReturnLabel(state)} onClick={onBack} />
+            <BackButton label={getVenueDetailReturnLabel(state)} onClick={onBack} />
           )}
           <h2
             id="explore-content-heading"

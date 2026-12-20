@@ -59,6 +59,19 @@
   background: transparent;
 }
 
+/* Quiet icon buttons are neutral chrome: no box at rest, neutral icon, neutral surface on hover and press. */
+
+.button[data-variant='quiet'] {
+  border-color: transparent;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.button[data-variant='quiet']:not(:disabled):not([aria-pressed='true']):active {
+  color: var(--text-primary);
+  background: var(--surface-control-hover);
+}
+
 .button svg {
   flex: 0 0 16px;
   width: 16px;
@@ -112,9 +125,10 @@
   cursor: not-allowed;
 }
 
-/* Ghost controls tint on hover and focus; disabled ghost and plain controls stay transparent. */
+/* Ghost controls tint on hover and focus; disabled ghost, plain and quiet controls stay transparent. */
 .button[data-variant='ghost']:disabled,
-.button[data-variant='plain']:disabled {
+.button[data-variant='plain']:disabled,
+.button[data-variant='quiet']:disabled {
   border-color: transparent;
   background: transparent;
 }
@@ -166,6 +180,11 @@
 
   .button[data-variant='plain']:not(:disabled):hover svg {
     opacity: 0.7;
+  }
+
+  .button[data-variant='quiet']:not(:disabled):not([aria-pressed='true']):hover {
+    color: var(--text-primary);
+    background-color: var(--surface-control-hover);
   }
 
   .button[data-variant='ghost']:not(:disabled):not([aria-pressed='true']):hover,

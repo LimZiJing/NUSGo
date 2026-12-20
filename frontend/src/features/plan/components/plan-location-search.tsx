@@ -184,7 +184,6 @@ export function PlanLocationSearch({
       <div className="plan-search-header">
       <div className="plan-search-bar">
         <BackButton
-          mode="header"
           label={`Back from ${roleLabel.toLocaleLowerCase()} search`}
           onClick={onBack}
         />

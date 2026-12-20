@@ -36,7 +36,7 @@ export function StopDetails({
 
   return (
     <div className="stop-selection" data-testid="stop-detail">
-      <BackButton mode="inline" label={backLabel} onClick={onBackToStops} />
+      <BackButton label={backLabel} onClick={onBackToStops} />
       <div className="stop-identity">
         <div className="stop-identity-copy">
           <h2

@@ -171,6 +171,12 @@ describe('Button and IconButton state attributes', () => {
       expect(button.hasAttribute(name)).toBe(false)
     }
   })
+
+  it('passes ariaDisabled through to an icon button', () => {
+    render(<IconButton label="Use map centre" icon={<svg />} ariaDisabled onClick={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'Use map centre' }).getAttribute('aria-disabled')).toBe('true')
+  })
 })
 
 describe('MenuItem', () => {

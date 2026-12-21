@@ -30,11 +30,15 @@ describe('PersonalWaypointPlacement', () => {
     const user = userEvent.setup()
     const { props } = renderPlacement()
 
-    expect(screen.getByRole('heading', { name: 'Adjust waypoint location' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Adjust location' })).toBeTruthy()
     expect(screen.getByText('1.293300° N · 103.784400° E')).toBeTruthy()
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Edit', 'Use map centre', 'Cancel', 'Done adjusting location',
+      '', '', 'Cancel', 'Done',
     ])
+    expect(screen.getByRole('button', { name: 'Edit coordinates' }).getAttribute('title')).toBe('Edit coordinates')
+    expect(screen.getByRole('button', { name: 'Use map centre' }).getAttribute('title')).toBe('Map is moving')
+    expect(screen.queryByText('Tap the map')).toBeNull()
+    expect(screen.queryByText('Selected location')).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(screen.queryByRole('spinbutton')).toBeNull()
 

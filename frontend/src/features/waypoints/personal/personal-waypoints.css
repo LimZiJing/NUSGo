@@ -1018,7 +1018,6 @@
 .personal-waypoint-placement-header { display: grid; gap: var(--space-1); }
 .personal-waypoint-placement h2 { margin: 0; color: var(--text-heading); font-family: var(--heading); font-size: var(--font-size-lg); font-weight: 650; line-height: 1.3; }
 .personal-waypoint-placement h2:focus { outline: none; }
-.personal-waypoint-placement-header p { margin: 0; color: var(--text-secondary); font-size: var(--font-size-sm); line-height: 1.4; }
 .personal-waypoint-selected-location {
   display: grid;
   min-width: 0;
@@ -1042,18 +1041,9 @@
 .personal-waypoint-selected-location-copy {
   display: grid;
   min-width: 0;
-  height: 32px;
-  align-content: space-between;
+  align-content: center;
+  gap: var(--space-1);
   overflow: hidden;
-}
-.personal-waypoint-selected-location-label {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .personal-waypoint-selected-location-coordinate {
   min-width: 0;
@@ -1066,8 +1056,6 @@
   white-space: nowrap;
 }
 .personal-waypoint-selected-location[data-editing] .personal-waypoint-selected-location-copy {
-  height: auto;
-  gap: var(--space-1);
   overflow: visible;
 }
 .personal-waypoint-coordinate-entry input {
@@ -1098,19 +1086,7 @@
 }
 .personal-waypoint-coordinate-note:not(:empty) { margin-top: var(--space-2); }
 .personal-waypoint-location-group > .personal-waypoint-error { margin: var(--space-2) 0 0; }
-.personal-waypoint-use-centre { width: 100%; margin-top: var(--space-2); }
-.personal-waypoint-placement-location-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
-.personal-waypoint-placement-location-actions > .personal-waypoint-location-action { width: 100%; min-width: 0; }
-.personal-waypoint-placement-location-actions .personal-waypoint-use-centre { margin-top: 0; }
-.personal-waypoint-use-current-location { min-width: 0; }
-@media (width <= 420px) {
-  .personal-waypoint-placement-location-actions > .personal-waypoint-location-action {
-    justify-content: center;
-    gap: var(--space-1);
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-xs);
-  }
-}
+.personal-waypoint-placement-location-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
 .personal-waypoint-placement > .personal-waypoint-actions {
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);

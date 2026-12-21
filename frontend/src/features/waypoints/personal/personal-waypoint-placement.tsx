@@ -3,7 +3,7 @@ import { Field } from '@base-ui/react/field'
 import { Input } from '@base-ui/react/input'
 import { parseCoordinateInput } from '../../../domain/waypoints/parse-coordinate-input'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
-import { Button } from '../../../ui/button'
+import { Button, IconButton } from '../../../ui/button'
 import { CompassIcon, CloseIcon, LocateIcon, MapPinIcon, PencilIcon } from '../../../ui/icons'
 import { getIsMobileViewport } from '../../../ui/mobile/mobile-viewport'
 
@@ -110,16 +110,12 @@ export function PersonalWaypointPlacement({
 
   return <section className="personal-waypoint-placement" aria-label="Adjust waypoint location">
     <header className="personal-waypoint-placement-header">
-      <h2 ref={headingRef} tabIndex={-1}>Adjust waypoint location</h2>
-      <p>Tap the map or use its centre to move the pin, then return to your form.</p>
+      <h2 ref={headingRef} tabIndex={-1}>Adjust location</h2>
     </header>
     <div className="personal-waypoint-location-group">
       <div className="personal-waypoint-selected-location" data-editing={editing || undefined}>
         <span className="personal-waypoint-selected-location-icon" aria-hidden="true"><MapPinIcon size={17} /></span>
         <div className="personal-waypoint-selected-location-copy">
-          <strong className="personal-waypoint-selected-location-label" id="personal-waypoint-selected-location-label">
-            Selected location
-          </strong>
           {editing
             ? <form className="personal-waypoint-coordinate-entry" data-owns-escape="true" onSubmit={submit} noValidate>
               <Field.Root className="personal-waypoint-coordinate-field" name="coordinate" invalid={Boolean(error)}>
@@ -153,10 +149,10 @@ export function PersonalWaypointPlacement({
               {formatSelectedCoordinate(coordinate)}
             </span>}
         </div>
-        <Button
+        <IconButton
           ref={editButtonRef}
-          label={editing ? 'Close' : 'Edit'}
-          ariaLabel={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          label={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          title={editing ? 'Close coordinate entry' : 'Edit coordinates'}
           icon={editing ? <CloseIcon /> : <PencilIcon />}
           variant="ghost"
           onClick={editing ? closeEdit : openEdit}
@@ -165,21 +161,20 @@ export function PersonalWaypointPlacement({
       {error && <p id="personal-waypoint-coordinate-error" className="personal-waypoint-error" role="alert">{error}</p>}
       <p className="personal-waypoint-coordinate-note" role="status">{visibleWarning}</p>
       <div className="personal-waypoint-placement-location-actions">
-        <Button
-          className="personal-waypoint-use-centre personal-waypoint-location-action"
+        <IconButton
           label="Use map centre"
+          title={onUseMapCentre ? 'Use map centre' : 'Map is moving'}
           icon={<CompassIcon />}
           disabled={!onUseMapCentre}
-          aria-disabled={!onUseMapCentre || undefined}
+          ariaDisabled={!onUseMapCentre || undefined}
           onClick={() => onUseMapCentre?.()}
         />
-        {showCurrentLocationAction && <Button
-          className="personal-waypoint-use-current-location personal-waypoint-location-action"
+        {showCurrentLocationAction && <IconButton
           label="Use current location"
+          title={onUseCurrentLocation ? 'Use current location' : 'Current location is unavailable'}
           icon={<LocateIcon />}
           disabled={!onUseCurrentLocation}
-          aria-disabled={!onUseCurrentLocation || undefined}
-          title={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}
+          ariaDisabled={!onUseCurrentLocation || undefined}
           ariaDescribedBy={!onUseCurrentLocation ? 'personal-waypoint-current-location-unavailable' : undefined}
           onClick={() => onUseCurrentLocation?.()}
         />}
@@ -190,7 +185,7 @@ export function PersonalWaypointPlacement({
     </div>
     <div className="personal-waypoint-actions">
       <Button label="Cancel" onClick={onCancel} />
-      <Button label="Done adjusting location" variant="primary" onClick={done} />
+      <Button label="Done" ariaLabel="Done adjusting location" variant="primary" onClick={done} />
     </div>
   </section>
 }

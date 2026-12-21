@@ -101,8 +101,8 @@ Keyboard: Enter, Space or ArrowDown on the trigger opens the list with the selec
 
 Universal actions use an icon on their own or an icon with a short visible label: back, close, search, clear, favourite, locate, refresh/retry, swap, more and zoom. Ambiguous or destructive actions keep an icon plus short label, or visible text alone when the person must read it to decide (form actions such as Cancel/Done, confirmations, recovery choices, status, arrival data and route names).
 
-- **Icon-only** controls are `IconButton` (or `BackButton`) with a required, context-specific `label`/`aria-label`; the icon is decorative and never carries meaning alone. Examples: BackButton, search clear, favourite stars, map zoom/locate/reset, dismiss notice, waypoint move/remove and scroll chevrons.
-- **Icon + short label** uses `Button` with `label` plus a decorative `icon`; the visible label remains the accessible name (or `ariaLabel` adds context). Examples: Reload, Try again, Add waypoint, Adjust on map, Directions, Edit/Delete waypoint, Suggest a correction, coordinate Edit/Close, Use map centre/current location, Clear/Show all categories, Browse stops.
+- **Icon-only** controls are `IconButton` (or `BackButton`) with a required, context-specific `label`/`aria-label`; the icon is decorative and never carries meaning alone. Examples: BackButton, search clear, favourite stars, map zoom/locate/reset, dismiss notice, adjust on map, use map centre/current location, coordinate Edit/Close, waypoint move/remove and scroll chevrons.
+- **Icon + short label** uses `Button` with `label` plus a decorative `icon`; the visible label remains the accessible name (or `ariaLabel` adds context). Examples: Reload, Try again, Add waypoint, Directions, Edit/Delete waypoint, Suggest a correction, Clear/Show all categories, Browse stops.
 - **Keep visible text** for status, arrival data, route names, form actions (`Cancel`, `Done`, submit), destructive confirmations (`Clear all`, `Reset saved waypoint data`, `Discard unreadable records`), menu rows and anything a user must read to decide. Do not add explanatory paragraphs to replace labels.
 - **State never rides on an icon alone:** pair icons with the same accessible state semantics (`aria-pressed`, `aria-expanded`, labels) and the existing colour-not-alone rules.
 
@@ -115,9 +115,9 @@ Universal actions use an icon on their own or an icon with a short visible label
 | Plan origin/destination search clear | Existing icon-only `IconButton` with role-specific name; kept |
 | Reload (error boundary), Try again (Community Waypoints) | Icon + short label with `RefreshIcon` |
 | Add waypoint, Browse stops | Icon + short label with `PlusIcon` / `BusIcon` |
-| Adjust on map, Use map centre, Use current location | Icon + short label with `LocateIcon` / `CompassIcon` |
+| Adjust on map, Use map centre, Use current location, coordinate Edit/Close | Icon-only `IconButton` with context aria-label and `title` tooltip (`LocateIcon` / `CompassIcon` / `PencilIcon` / `CloseIcon`) |
 | Directions (Personal Waypoint row and details) | Icon + short label with `NavigationIcon` |
-| Edit/Delete waypoint, Suggest a correction, coordinate Edit/Close | Icon + short label with `PencilIcon` / `TrashIcon` / `CloseIcon` |
+| Edit/Delete waypoint, Suggest a correction | Icon + short label with `PencilIcon` / `TrashIcon` / `CloseIcon` |
 | Clear / Show all (category visibility) | Icon + short label with `CloseIcon` / `CheckIcon` |
 | Swap origin/destination, Get route, locate, zoom, reset north | Existing icon-only `IconButton` with accessible name; kept |
 | Favourite star, dismiss notice, waypoint options, move/remove row, building/floor/price clear, scroll chevrons, PWA actions | Existing icon-only `IconButton` with accessible name; kept |

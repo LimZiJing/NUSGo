@@ -86,6 +86,7 @@ interface IconButtonProps {
   readonly onPointerCancel?: PointerEventHandler<HTMLButtonElement>
   readonly onLostPointerCapture?: PointerEventHandler<HTMLButtonElement>
   readonly ariaDescribedBy?: string
+  readonly ariaDisabled?: boolean
   readonly ariaKeyShortcuts?: string
   /** Layout only, such as alignment or flex sizing; the look comes from the props and tokens. */
   readonly className?: string
@@ -164,6 +165,7 @@ export function IconButton({
   onPointerCancel,
   onLostPointerCapture,
   ariaDescribedBy,
+  ariaDisabled,
   ariaKeyShortcuts,
   className,
   ref,
@@ -183,6 +185,7 @@ export function IconButton({
       aria-controls={controls}
       aria-busy={busy}
       aria-describedby={ariaDescribedBy}
+      aria-disabled={ariaDisabled}
       aria-keyshortcuts={ariaKeyShortcuts}
       onClick={onClick}
       onKeyDown={onKeyDown}

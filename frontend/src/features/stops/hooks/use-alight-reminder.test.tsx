@@ -9,7 +9,7 @@ import type {
   ReminderPreference,
 } from '../../../domain/push/push-notifications'
 import { PUSH_PREFERENCE_CHANGED_EVENT } from '../../../domain/push/push-notifications'
-import { useAlightReminder } from './use-alight-reminder'
+import { useAlightReminder, REMINDER_ERROR_VISIBLE_MS } from './use-alight-reminder'
 
 afterEach(cleanup)
 
@@ -175,6 +175,27 @@ describe('useAlightReminder', () => {
 
     expect(state('error')).toBe('Couldn’t update reminders. Try again.')
     expect(state('busy')).toBe('false')
+  })
+
+  it('treats an action error as temporary', async () => {
+    vi.useFakeTimers()
+    try {
+      render(<Probe pushService={service({
+        enableReminder: async () => { throw new Error('network') },
+      })} />)
+
+      await act(async () => {
+        screen.getByRole('button', { name: 'enable' }).click()
+      })
+      expect(state('error')).toBe('Couldn’t update reminders. Try again.')
+
+      act(() => {
+        vi.advanceTimersByTime(REMINDER_ERROR_VISIBLE_MS)
+      })
+      expect(state('error')).toBe('')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('clears the watch when it is turned off', async () => {

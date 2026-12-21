@@ -152,9 +152,8 @@ describe('StopDetails reminder control', () => {
     }, reminder({ enable }))
 
     // One route choice per route even though the same route can appear in both lists.
-    await user.click(screen.getByRole('button', { name: 'Choose reminder route' }))
+    await user.click(screen.getByRole('button', { name: 'Remind me: choose a route' }))
     await user.click(screen.getByRole('button', { name: 'Remind me for route D2' }))
-    await user.click(screen.getByRole('button', { name: /Remind me before route D2/ }))
 
     // The default two-minute lead time travels with the route, never one without the other.
     expect(enable).toHaveBeenCalledWith('D2', 120)

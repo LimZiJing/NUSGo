@@ -62,6 +62,7 @@ import {
   Toilet,
   Trash2,
   TreePine,
+  TriangleAlert,
   Utensils,
   X,
 } from 'lucide-react'
@@ -139,6 +140,10 @@ export function CheckIcon(props: IconProps) {
 
 export function AlertCircleIcon(props: IconProps) {
   return renderDecorativeIcon(CircleAlert, props)
+}
+
+export function TriangleAlertIcon(props: IconProps) {
+  return renderDecorativeIcon(TriangleAlert, props)
 }
 
 export function CloudOffIcon(props: IconProps) {

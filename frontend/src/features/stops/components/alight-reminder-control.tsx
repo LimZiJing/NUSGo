@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import { DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS } from '@nusgo/shared/push/reminders'
 import { Button } from '../../../ui/button'
-import { BellIcon, BellOffIcon, BellRingIcon, ChevronDownIcon } from '../../../ui/icons'
+import { BellIcon, BellOffIcon, BellRingIcon, TriangleAlertIcon } from '../../../ui/icons'
 import { RouteChip } from '../../../ui/route-chip'
 import type { PushAvailability, PushPermission, ReminderState } from '../../../domain/push/push-notifications'
 
@@ -36,7 +36,7 @@ function unavailableStatus(
     return {
       label: 'Add to Home Screen',
       detail: 'Safari Share → Add to Home Screen',
-      icon: <BellIcon size={18} />,
+      icon: <BellIcon size={16} />,
       showDetail: true,
     }
   }
@@ -44,7 +44,7 @@ function unavailableStatus(
     return {
       label: 'Reminders unavailable',
       detail: 'Not available in this browser.',
-      icon: <BellOffIcon size={18} />,
+      icon: <TriangleAlertIcon size={16} />,
       showDetail: false,
     }
   }
@@ -52,19 +52,32 @@ function unavailableStatus(
     return {
       label: 'Notifications blocked',
       detail: 'Allow notifications in browser settings.',
-      icon: <BellOffIcon size={18} />,
+      icon: <BellOffIcon size={16} />,
       showDetail: false,
     }
   }
   return null
 }
 
+function ReminderError({ message }: { readonly message: string }) {
+  return (
+    <p className="stop-reminder-error" role="alert">
+      {message ? (
+        <>
+          <TriangleAlertIcon size={16} />
+          <span>{message}</span>
+        </>
+      ) : null}
+    </p>
+  )
+}
+
 /**
  * The "remind me" control on stop details (#503).
  *
- * One bell toggles a reminder for the current route at the lead time chosen in Settings. When the
- * stop serves several routes, a small chevron opens a popover with route chips instead of keeping
- * a select and a lead-time picker on the stop screen.
+ * One bell toggles a reminder for a single route, or opens the route chooser first when the stop
+ * serves several routes. The chooser uses compact route chips instead of keeping a select and a
+ * lead-time picker on the stop screen.
  */
 export function AlightReminderControl({
   stopId,
@@ -74,13 +87,7 @@ export function AlightReminderControl({
 }: AlightReminderControlProps) {
   // One entry per route: a stop can list the same route as both live and scheduled.
   const options = [...new Map(routes.map((route) => [route.routeId, route])).values()]
-  const [selectedRouteId, setSelectedRouteId] = useState(options[0]?.routeId ?? '')
   const [optionsOpen, setOptionsOpen] = useState(false)
-  // Keep the chosen route valid when the routes under the control change.
-  const routeId = options.some(({ routeId: candidate }) => candidate === selectedRouteId)
-    ? selectedRouteId
-    : options[0]?.routeId ?? ''
-  const selectedRoute = options.find(({ routeId: candidate }) => candidate === routeId)
 
   const blocked = unavailableStatus(reminder.availability, reminder.permission)
   const watchedRouteId = reminder.watchedRouteId
@@ -95,7 +102,7 @@ export function AlightReminderControl({
 
   if (blocked) {
     return (
-      <div className="stop-reminder stop-reminder--status">
+      <div className="stop-reminder stop-reminder--status" role="status">
         <span className="stop-reminder-status-icon" aria-hidden="true">{blocked.icon}</span>
         <div className="stop-reminder-status-copy">
           <p className="stop-reminder-status-label">{blocked.label}</p>
@@ -103,75 +110,83 @@ export function AlightReminderControl({
             {blocked.detail}
           </p>
         </div>
-        <p className="stop-reminder-error" role="alert">{reminder.errorMessage}</p>
+        <ReminderError message={reminder.errorMessage} />
       </div>
     )
   }
 
   if (!canToggle) return null
 
+  const routeId = options[0]?.routeId ?? ''
+  const multiRoute = options.length > 1
+  const buttonLabel = reminder.busy ? 'Working' : watchedRouteId ? `Reminding · ${watchedRouteId}` : 'Remind me'
+  const buttonAriaLabel = watchedRouteId
+    ? `Stop reminder for route ${watchedRouteId}`
+    : multiRoute ? 'Remind me: choose a route' : `Remind me before route ${routeId} arrives`
+  const buttonIcon = watchedRouteId ? <BellRingIcon size={16} /> : <BellIcon size={16} />
+
+  const reminderAction = multiRoute && !watchedRouteId ? (
+    <Popover.Root open={optionsOpen} onOpenChange={setOptionsOpen}>
+      <Popover.Trigger
+        render={(
+          <Button
+            className="stop-reminder-action"
+            label={buttonLabel}
+            ariaLabel={buttonAriaLabel}
+            title={description}
+            variant="secondary"
+            icon={buttonIcon}
+            disabled={reminder.busy || routeId === ''}
+            busy={reminder.busy}
+            ariaDescribedBy={detailId}
+            onClick={() => undefined}
+          />
+        )}
+      />
+      <Popover.Portal>
+        <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
+          <Popover.Popup className="stop-reminder-options-popup" aria-label="Reminder route">
+            <div className="stop-reminder-route-chips">
+              {options.map((route) => (
+                <RouteChip
+                  key={route.routeId}
+                  routeId={route.routeId}
+                  routeColor={route.routeColor}
+                  ariaLabel={`Remind me for route ${route.routeId}`}
+                  title={route.routeName}
+                  size="compact"
+                  onClick={() => {
+                    setOptionsOpen(false)
+                    reminder.enable(route.routeId, leadTimeSeconds)
+                  }}
+                />
+              ))}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  ) : (
+    <Button
+      className="stop-reminder-action"
+      label={buttonLabel}
+      ariaLabel={buttonAriaLabel}
+      title={description}
+      variant="secondary"
+      icon={buttonIcon}
+      disabled={reminder.busy || (!watchedRouteId && routeId === '')}
+      busy={reminder.busy}
+      ariaDescribedBy={detailId}
+      onClick={watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
+    />
+  )
+
   return (
     <div className="stop-reminder">
-      <div className="stop-reminder-row">
-        <Button
-          className="stop-reminder-action"
-          label={reminder.busy ? 'Working' : watchedRouteId ? `Reminding · ${watchedRouteId}` : 'Remind me'}
-          ariaLabel={watchedRouteId
-            ? `Stop reminder for route ${watchedRouteId}`
-            : `Remind me before route ${selectedRoute?.routeId ?? routeId} arrives`}
-          title={description}
-          variant="secondary"
-          icon={watchedRouteId ? <BellRingIcon size={16} /> : <BellIcon size={16} />}
-          disabled={reminder.busy || (!watchedRouteId && routeId === '')}
-          busy={reminder.busy}
-          ariaDescribedBy={detailId}
-          onClick={watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
-        />
-        {!watchedRouteId && options.length > 1 && (
-          <Popover.Root open={optionsOpen} onOpenChange={setOptionsOpen}>
-            <Popover.Trigger
-              className="button icon-button stop-reminder-options"
-              data-variant="secondary"
-              data-size="sm"
-              aria-label="Choose reminder route"
-              title="Choose reminder route"
-            >
-              <ChevronDownIcon />
-            </Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
-                <Popover.Popup className="stop-reminder-options-popup" aria-label="Reminder route">
-                  <span className="stop-reminder-options-label">Route</span>
-                  <div className="stop-reminder-route-chips">
-                    {options.map((route) => (
-                      <RouteChip
-                        key={route.routeId}
-                        routeId={route.routeId}
-                        routeColor={route.routeColor}
-                        ariaLabel={`Remind me for route ${route.routeId}`}
-                        title={route.routeName}
-                        size="compact"
-                        active={route.routeId === routeId}
-                        pressed={route.routeId === routeId}
-                        onClick={() => {
-                          setSelectedRouteId(route.routeId)
-                          setOptionsOpen(false)
-                        }}
-                      />
-                    ))}
-                  </div>
-                </Popover.Popup>
-              </Popover.Positioner>
-            </Popover.Portal>
-          </Popover.Root>
-        )}
-      </div>
+      <div className="stop-reminder-row">{reminderAction}</div>
       <span id={detailId} className="visually-hidden">{description}</span>
-      {/*
-        The live region is always mounted and starts empty. A conditionally mounted alert would not
-        be announced when it appears, so a failed change could go unnoticed by a screen reader.
-      */}
-      <p className="stop-reminder-error" role="alert">{reminder.errorMessage}</p>
+      {/* The live region is always mounted and starts empty so a failed change is announced. */}
+      <ReminderError message={reminder.errorMessage} />
     </div>
   )
 }

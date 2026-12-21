@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import {
   PushSubscriptionError,
@@ -7,6 +7,9 @@ import {
   type ReminderPreference,
   type ReminderState,
 } from '../../../domain/push/push-notifications'
+
+/** Action errors stay visible briefly, then clear so the control returns to its resting state. */
+export const REMINDER_ERROR_VISIBLE_MS = 6000
 
 const ERROR_MESSAGES: Record<string, string> = {
   'not-installed': 'Install NUSGo to enable reminders.',
@@ -38,6 +41,30 @@ export function useAlightReminder(
   const [preference, setPreference] = useState<ReminderPreference | null>(service.readReminder)
   const [busy, setBusy] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearErrorTimer = useCallback(() => {
+    if (errorTimerRef.current !== null) {
+      clearTimeout(errorTimerRef.current)
+      errorTimerRef.current = null
+    }
+  }, [])
+
+  const clearError = useCallback(() => {
+    clearErrorTimer()
+    setErrorMessage('')
+  }, [clearErrorTimer])
+
+  const showError = useCallback((message: string) => {
+    clearErrorTimer()
+    setErrorMessage(message)
+    errorTimerRef.current = setTimeout(() => {
+      errorTimerRef.current = null
+      setErrorMessage('')
+    }, REMINDER_ERROR_VISIBLE_MS)
+  }, [clearErrorTimer])
+
+  useEffect(() => () => clearErrorTimer(), [clearErrorTimer])
 
   useEffect(() => {
     const refresh = (): void => {
@@ -59,31 +86,31 @@ export function useAlightReminder(
   const enable = useCallback((routeId: string, leadTimeSeconds: PushReminderLeadTimeSeconds): void => {
     if (!stopId) return
     setBusy(true)
-    setErrorMessage('')
+    clearError()
     void service.enableReminder({ stopId, routeId, leadTimeSeconds })
       .then((result) => {
         setPreference(result.preference)
         // A refusal leaves the answer unchanged, but the button must stop claiming it worked.
         if (result.permission !== 'granted') {
-          setErrorMessage('Notifications blocked — no reminder saved.')
+          showError('Notifications blocked — no reminder saved.')
         }
         setEnvironment(service.getEnvironment())
       })
-      .catch((error: unknown) => setErrorMessage(errorMessageFor(error)))
+      .catch((error: unknown) => showError(errorMessageFor(error)))
       .finally(() => setBusy(false))
-  }, [service, stopId])
+  }, [service, stopId, clearError, showError])
 
   const disable = useCallback((): void => {
     setBusy(true)
-    setErrorMessage('')
+    clearError()
     void service.disableReminder()
       .then((next) => setPreference(next))
-      .catch((error: unknown) => setErrorMessage(errorMessageFor(error)))
+      .catch((error: unknown) => showError(errorMessageFor(error)))
       .finally(() => {
         setEnvironment(service.getEnvironment())
         setBusy(false)
       })
-  }, [service])
+  }, [service, clearError, showError])
 
   // Only a reminder for *this* stop counts as watched; a reminder saved elsewhere stays untouched
   // in storage and is replaced only when the rider asks for this stop instead.

@@ -81,4 +81,17 @@ describe('stop row styles', () => {
     expect(rule(styles, '.stop-reminder-row .stop-reminder-action')).toMatch(/flex:\s*0 0 auto;/)
     expect(rule(styles, '.stop-selection-name')).not.toMatch(/font-size/)
   })
+
+  it('sizes the reminder route picker to its content and styles the alert as a full-width banner', () => {
+    const popup = rule(styles, '.stop-reminder-options-popup')
+    const error = rule(styles, '.stop-reminder-error')
+
+    expect(popup).toMatch(/width:\s*max-content;/)
+    expect(popup).not.toMatch(/min-width:\s*160px/)
+    expect(popup).toMatch(/max-width:\s*min\(260px, calc\(100vw - 32px\)\);/)
+    expect(styles).not.toMatch(/\.stop-reminder-options-label/)
+    expect(error).toMatch(/flex:\s*1 1 100%;/)
+    expect(error).toMatch(/background:\s*var\(--status-error-surface\);/)
+    expect(error).toMatch(/border:\s*1px solid color-mix/)
+  })
 })

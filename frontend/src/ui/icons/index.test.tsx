@@ -38,6 +38,7 @@ import {
   ShoppingBagIcon,
   SunIcon,
   TreePineIcon,
+  TriangleAlertIcon,
   ToiletIcon,
 } from './index'
 
@@ -78,6 +79,7 @@ const icons = [
   ShoppingBagIcon,
   SunIcon,
   TreePineIcon,
+  TriangleAlertIcon,
   ToiletIcon,
 ]
 

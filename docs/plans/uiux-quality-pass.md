@@ -287,6 +287,38 @@ Recorded 2026-12-15 (triage).
 - **Done when:** crowding reads at a glance without colour alone, the header fits one row, and unknown data is visibly 0/3.
 - **Status:** Done 2026-12-21 — `live-bus-markers.ts` popup DOM and `map.css`; tests assert 3 icons, filled counts (2 for medium, 3 for high, 1 for low, 0 for unknown) and aria labels. Browser at 1280×800 with stubbed vehicles on `?view=explore&route=A1`: clicking a bus marker opened a 240px popup whose header stayed 28px tall; `Estimated crowding: medium` showed 2 filled icons in `rgb(133, 77, 14)` and 1 unfilled in `rgb(85, 98, 116)`. **Follow-up 2026-12-21:** the next-stop block is now one compact row — **Next: <shortName>** (e.g. `Next: YIH`) — replacing the "Next stop" label plus 44px action box; the row is a 36px `button.live-bus-popup-next` with a 14px chevron (still opening stop details, accessible name keeps the full long name), the route pill is 28px tall, both rows use 13px text, and the popup gap is 8px. Tests updated (`live-bus-markers.test.ts` 30 passed); lint passed; frontend build passed; browser on the rebuilt local-rehearsal preview at 1280×800 showed `A1` / `Next: YIH`, 36px next row, 28px route pill and 8px gap.
 
+### B21. Live bus popup follows its content width — P2
+- **Problem:** the live bus popup forced a 240px content width, leaving short `A1 / Next: LT 27` popups mostly empty.
+- **Action:** use `fit-content` with the existing 240px/viewport maximum on `.live-bus-popup-content` and let the next-stop row stretch through the grid instead of `width: 100%`.
+- **Status:** Done 2026-12-22 — commit `f1616bf1`; `live-bus-marker-target.test.ts` covers the rule. Browser at 1280×800 on the rebuilt preview: `A1 / Next: KR MRT` content shrank to 133px (outer 159px); a long next-stop name capped at 240px and wrapped, no overflow.
+
+### B22. Stop circles render above selected route lines — P1
+- **Problem:** lazy route geometry added the transit casing, route lines and direction chevrons after the shuttle stop layers, so the route struck through stop circles and labels.
+- **Action:** insert all three transit layers before `BUS_STOP_CIRCLE_LAYER_ID` when it exists, matching the journey route layers.
+- **Status:** Done 2026-12-22 — commit `1a0b15a6`; `transit.test.ts` asserts insertion before installed stops and append when stops are not installed (10 passed). Browser route A1 view rendered with stop circles/labels intact at 1280×800 and 1440×900.
+
+### B23. Shared detail identity and compact detail actions — P1
+- **Problem:** stop and venue headers used different title sizes, icon alignment centred the icon on wrapped names, stop and venue subnames used different type/colour, and stop/venue detail actions stretched every button to half or full width (two primary buttons on stop details).
+- **Action:** add the shared `recipe-detail-*` identity (16px icon pinned to the first title line, 20px/600 title, 14px secondary subname aligned to the title column); right-align the stop LIVE pill on the subname row; move `Opposite stop` into the identity block as a quiet link; put detail actions in one compact wrapping row with Navigate as the only primary and Remind me neutral; stop stretching venue actions and give the building picker a natural width; update `DESIGN.md`, scales, behaviour and QA docs.
+- **Status:** Done 2026-12-22 — commits `5e4db9be` and `e49902e3` (test icon assertion follows the shared header). Targeted stop/explore/source tests 60 passed; `recipes.test.ts`, stops/explore style contracts updated. Browser at 1280×800 and 390×844: `Opp University Health Centre` wraps with the bus icon pinned to line 1 (icon y 68 vs line y 64), title 20px/24px, subname 14px `rgb(71, 85, 105)` aligned at x40, Opposite stop in the meta row, LIVE right-aligned at x331, Navigate 99px + Remind me 114px compact; venue `BIZ2-0111` title 20px and subname 14px secondary at both widths, actions 99px + 146px, no overflow.
+
+### B24. Icon-only Adjust on map in the Community form — P2
+- **Problem:** the Location card's `Adjust on map` text button wrapped below the locating/required message, leaving a large empty first row and making the card 109px tall.
+- **Action:** use a 36px `IconButton` with `LocateIcon`, the same accessible name and a title tooltip; keep it right-aligned beside the message/values in one nowrap row.
+- **Status:** Done 2026-12-22 — commit `4e5cd2de`; community form tests 27 passed. Browser at 1280×800: required message and 36×36 button share one row (card 99px tall with the long 3-line message, 84px on mobile); at 390×844 card 84px, no overflow.
+
+### B25. Simpler adjust-location panel with icon-only source controls — P1
+- **Problem:** the adjust-location panel repeated instructions and captions, showed two wide text buttons and a long Done label, and was 282px tall on desktop.
+- **Action:** remove the instruction paragraph and visible `Selected location` caption, shorten heading to **Adjust location** and visible Done (keeping the accessible name `Done adjusting location`), make coordinate Edit/Close and Use map centre/Use current location 36px icon buttons with titles and accessible names, and add `ariaDisabled` passthrough to `IconButton`.
+- **Status:** Done 2026-12-22 — commit `b922f675`; placement and button tests 31 passed; controls/behaviour/QA docs updated. Browser at 1280×800 and 390×844: panel 234px tall, no instruction/caption, coordinate card 62px, five controls are 36px icon buttons or Cancel/Done; scroll height fits; no overflow.
+
+### B26. Desktop PWA notices centred on the map area — P2
+- **Problem:** desktop notice container was right-anchored with a fixed max width inside the full viewport, so Download/Update NUSGo pills sat 142px right of the visible map centre at 1280×800.
+- **Action:** span the visible map area with left/right insets using `--desktop-navigation-width` and let pills centre within it.
+- **Status:** Done 2026-12-22 — commit `63102483` plus a styles test; pwa-notices and styles tests 25 passed; behaviour/QA docs updated. Browser: Download NUSGo pill centre offset 0px at 1280×800 (centre 820) and 1440×900 (centre 900); mobile 390×844 pill centre 195 equals viewport centre.
+
+**Small-change gate record (2026-12-22, head `e49902e3`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); frontend suite 1763 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` scripts 31 passed/2 skipped and shared 106 passed before the same frontend failure; backend suite separately 316 passed, 1 failed, 14 cancelled (pre-existing `eateries` mismatch); browser checks on the rebuilt local-rehearsal preview at 1280×800, 1440×900 and 390×844 as recorded above.
+
 ---
 
 ## C. Motion

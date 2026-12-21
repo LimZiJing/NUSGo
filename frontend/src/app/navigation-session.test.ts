@@ -41,6 +41,7 @@ function createMapDouble(ready: Promise<void> = Promise.resolve()) {
   return {
     ready,
     loadTransitData: vi.fn(),
+    setTransitGeometry: vi.fn(),
     setRouteSelection: vi.fn(),
     refitRoute: vi.fn(),
     focusStop: vi.fn(),
@@ -132,6 +133,17 @@ function createDependencies(
     loadTransit: vi.fn(async () => transit),
     ...overrides,
   }
+}
+
+function createLazyTransitDependencies(
+  overrides: Partial<NavigationSessionDependencies> = {},
+) {
+  const base = createDependencies()
+  const transit: LoadedTransitData = { ...base.transit, geometry: null }
+  const loadTransit = vi.fn(async () => transit)
+  const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(async () => geometry)
+  const dependencies = createDependencies({ loadTransit, loadTransitGeometry, ...overrides })
+  return { dependencies, loadTransitGeometry, transit }
 }
 
 function createDeferred<T>() {
@@ -1008,6 +1020,96 @@ describe('navigation session', () => {
       selectedRouteId: 'A1',
       rememberedMobileRouteId: 'A1',
     })
+  })
+
+  it('loads route geometry on demand only when Explore bus routes needs it', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(() => geometryDeferred.promise)
+    const { dependencies, transit } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+
+    await session.start(new AbortController().signal)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    expect(dependencies.map.loadTransitData).toHaveBeenCalledWith(
+      transit,
+      { route: null, overlappingRouteIds: expect.any(Set) },
+      expect.any(Function),
+    )
+    expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+    expect(session.getState().status).toBe('1 venues · 2 bus stops · 1 bus routes loaded')
+
+    session.enterMobileRoutes()
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+    expect(loadTransitGeometry).toHaveBeenCalledWith(transit.network, expect.any(AbortSignal))
+    expect(session.getState().selectedRouteId).toBe('A1')
+
+    session.selectMobileRoute('A1')
+    session.enterMobileRoutes()
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+
+    geometryDeferred.resolve(geometry)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledOnce()
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    expect(dependencies.map.setRouteSelection).toHaveBeenLastCalledWith({
+      route: expect.objectContaining({ id: 'A1' }),
+      overlappingRouteIds: expect.any(Set),
+    }, true)
+    session.dispose()
+  })
+
+  it('keeps route presentation closed when on-demand geometry is unavailable', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const failure = new Error('invalid route geometry')
+      failure.name = 'TransitValidationError'
+      const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(async () => {
+        throw failure
+      })
+      const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+      const session = createNavigationSession(dependencies)
+      await session.start(new AbortController().signal)
+
+      session.enterMobileRoutes()
+      await waitForState(session, (state) => state.resourceStatus.transit.status === 'failed')
+
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      expect(session.getState()).toMatchObject({
+        selectedRouteId: null,
+        selectedRouteColor: null,
+        status: expect.stringContaining('Transit route data validation failed'),
+        resourceStatus: {
+          transit: { status: 'failed', message: expect.stringContaining('Transit route data validation failed') },
+        },
+      })
+      expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+      session.selectMobileRoute('A1')
+      expect(session.getState().selectedRouteId).toBeNull()
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      session.dispose()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('aborts an on-demand geometry request when disposed', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(() => geometryDeferred.promise)
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.enterMobileRoutes()
+    const signal = loadTransitGeometry.mock.calls[0]?.[1]
+    expect(signal).toBeDefined()
+    session.dispose()
+    geometryDeferred.resolve(geometry)
+    await Promise.resolve()
+
+    expect(signal?.aborted).toBe(true)
+    expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
   })
 
   it('rejects unknown, unmapped, and malformed endpoint commands', async () => {

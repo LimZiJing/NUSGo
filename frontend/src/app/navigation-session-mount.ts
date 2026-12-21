@@ -2,7 +2,7 @@ import type { LoadedTransitData, LoadedVenueData } from './contracts/data'
 import type { LocationTracker } from './contracts/location'
 import type { MapSession, MapSessionOptions } from './contracts/map'
 import type { MapViewportInsets } from './contracts/map'
-import type { ShuttleVehiclePosition } from '@nusgo/shared'
+import type { BusRouteGeometry, ShuttleVehiclePosition } from '@nusgo/shared'
 import type { CommunityWaypoint } from '@nusgo/shared/waypoints/community'
 import type { JourneyPlanningClient } from '../infrastructure/pathfinding/client.ts'
 import type {
@@ -17,6 +17,7 @@ export interface NavigationSessionMountDependencies {
   ) => NavigationSession
   readonly loadVenues: (signal: AbortSignal) => Promise<LoadedVenueData>
   readonly loadTransit: (signal: AbortSignal) => Promise<LoadedTransitData>
+  readonly loadTransitGeometry?: (network: import('@nusgo/shared/transit/types').TransitNetwork, signal: AbortSignal) => Promise<BusRouteGeometry>
   readonly pathfinder: JourneyPlanningClient
   readonly locationTracker: LocationTracker
   readonly onStopSelected?: (stopId: string) => boolean
@@ -64,6 +65,7 @@ export function createNavigationSessionMount(
     map,
     loadVenues: dependencies.loadVenues,
     loadTransit: dependencies.loadTransit,
+    loadTransitGeometry: dependencies.loadTransitGeometry,
     pathfinder: dependencies.pathfinder,
     locationTracker: dependencies.locationTracker,
     onMapStopInteraction: dependencies.onMapStopInteraction,

@@ -1,11 +1,16 @@
 import type { LoadedTransitData, LoadedVenueData } from '../contracts/data'
+import type { BusRouteGeometry, TransitNetwork } from '@nusgo/shared/transit/types'
 import type { LocationTracker } from '../contracts/location'
 import type { ShuttleArrivalClient } from '../contracts/shuttle-arrivals'
 import type { ShuttleVehicleClient } from '../contracts/shuttle-vehicles'
 import type { PublicBusArrivalClient } from '../contracts/public-bus-arrivals'
 import type { JourneyPlanningClient } from '../../infrastructure/pathfinding/client'
 import { createJourneyPlanningClient } from '../../infrastructure/pathfinding/client'
-import { loadTransitMapData, loadVenueData } from '../../infrastructure/data/loaders'
+import {
+  loadTransitNetworkData,
+  loadTransitRouteGeometry,
+  loadVenueData,
+} from '../../infrastructure/data/loaders'
 import { loadCommunityWaypoints } from '../../infrastructure/data/community-waypoints'
 import {
   createCommunityWaypointSubmissionClient,
@@ -22,6 +27,10 @@ import {
 
 export interface AppServices {
   readonly loadTransit: (signal: AbortSignal) => Promise<LoadedTransitData>
+  readonly loadTransitGeometry: (
+    network: TransitNetwork,
+    signal: AbortSignal,
+  ) => Promise<BusRouteGeometry>
   readonly loadVenues: (signal: AbortSignal) => Promise<LoadedVenueData>
   readonly loadCommunityWaypoints: typeof loadCommunityWaypoints
   readonly submitCommunityWaypoint: CommunityWaypointSubmitter
@@ -52,7 +61,8 @@ export function createAppServices(options: CreateAppServicesOptions): AppService
   })
 
   return {
-    loadTransit: loadTransitMapData,
+    loadTransit: loadTransitNetworkData,
+    loadTransitGeometry: loadTransitRouteGeometry,
     loadVenues: loadVenueData,
     loadCommunityWaypoints,
     submitCommunityWaypoint: createCommunityWaypointSubmissionClient(),

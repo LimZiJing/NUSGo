@@ -22,7 +22,8 @@ What data the app ships with and how the map is built. For a one-page summary se
 ## Bus network
 
 - `frontend/public/data/shuttle-network.json` has 8 internal routes, 33 stops, service associations and ordered stop IDs. Route geometry is bundled road-following GeoJSON.
-- The transit loader returns one immutable canonical network through `index.network`. Network and geometry fetches start in parallel and are validated deterministically, and references are validated before any marker renders.
+- Startup loads and validates only `shuttle-network.json`. The larger `shuttle-routes.geojson` geometry is fetched and validated on demand when Explore → Bus routes or a selected route needs it; when it is unavailable, route presentation stays closed and no route line or route selection renders.
+- The transit loader returns one immutable canonical network through `index.network`. Validation is deterministic, and references are validated before any marker renders.
 - `frontend/public/data/bus-routes.json` is the original route-name source. The app now uses the normalised network model.
 - A checked-in verification manifest ties the network and geometry together. CI checks that they stay in sync.
 - Timing estimates are generated at build time. See [shuttle timing](shuttle-timing.md).

@@ -1,4 +1,5 @@
 import type { LoadedTransitData } from '../../src/app/contracts/data.js'
+import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
 import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { WalkingRouteEngine } from '../../../backend/src/pathfinding/walking/walking-contracts.js'
 import type { ShuttleArrivalClient } from '../../src/app/contracts/shuttle-arrivals.js'
@@ -13,7 +14,8 @@ import type { ShuttleServiceHoursClient } from '../../src/infrastructure/shuttle
 import type { PathfindingBenchmarkGroup, PathfindingBenchmarkScenario, PathfindingBenchmarkTimingProfile } from './manifest.js'
 
 /** Frontend transit data plus timing records, which only the offline benchmark reads. */
-export interface BenchmarkTransitData extends LoadedTransitData {
+export interface BenchmarkTransitData extends Omit<LoadedTransitData, 'geometry'> {
+  readonly geometry: BusRouteGeometry
   readonly shuttleTiming: ShuttleTimingData
 }
 

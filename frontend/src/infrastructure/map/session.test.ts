@@ -1884,4 +1884,43 @@ describe('MapSession', () => {
 
     vi.unstubAllGlobals()
   })
+
+  it('defers route layers until geometry arrives on demand', async () => {
+    vi.stubGlobal('document', { createElement: () => new FakeElement() })
+    const session = createMapSession({
+      container: {} as HTMLElement,
+      onMapError: vi.fn(),
+      onEmptyMapClick: vi.fn(),
+    })
+    const transitData = createTransitData()
+    const lazyTransitData = { ...transitData, geometry: null }
+    const selection = createRouteSelection(transitData)
+    const map = fakeMapState.maps.at(-1) as {
+      readonly sources: Set<string>
+      readonly layers: Set<string>
+      readonly sourceData: Map<string, { readonly data: unknown }>
+      readonly fitBounds: ReturnType<typeof vi.fn>
+    }
+    await session.ready
+
+    session.loadTransitData(lazyTransitData, { route: null, overlappingRouteIds: new Set() })
+    session.setRouteSelection(selection)
+
+    expect(map.sources.has('shuttle-route-geometry')).toBe(false)
+    expect(map.layers.has('shuttle-route-lines')).toBe(false)
+    expect(map.layers.has('shuttle-stop-circles')).toBe(true)
+    expect(map.fitBounds).not.toHaveBeenCalled()
+
+    session.setTransitGeometry(transitData.geometry)
+
+    expect(map.sources.has('shuttle-route-geometry')).toBe(true)
+    expect(map.sourceData.get('shuttle-route-geometry')?.data).toBe(transitData.geometry)
+    expect(map.layers.has('shuttle-route-casing')).toBe(true)
+    expect(map.layers.has('shuttle-route-lines')).toBe(true)
+    expect(map.layers.has('shuttle-route-directions')).toBe(true)
+    expect(map.fitBounds).toHaveBeenCalledOnce()
+
+    session.dispose()
+    vi.unstubAllGlobals()
+  })
 })

@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   loadBuildingCatalogue,
   loadTransitMapData,
+  loadTransitNetworkData,
+  loadTransitRouteGeometry,
   loadVenueData,
   type JsonFetcher,
 } from './loaders'
@@ -42,9 +44,50 @@ describe('data loaders', () => {
     expect(result.network).toBe(result.index.network)
     expect(Object.isFrozen(result.network)).toBe(true)
     expect(result.network.routes.length).toBeGreaterThan(0)
-    expect(result.geometry.features.length).toBe(result.network.routes.length)
+    expect(result.geometry?.features.length).toBe(result.network.routes.length)
     expect(result.index.routeById.get('A1')?.id).toBe('A1')
     expect(result.index.stopById.get('KR-MRT')?.id).toBe('KR-MRT')
+  })
+
+  it('loads only the transit network on startup and defers route geometry', async () => {
+    const calls: string[] = []
+    const fetcher: JsonFetcher = async (path) => {
+      calls.push(path)
+      if (path === '/data/shuttle-network.json') return network
+      throw new Error(`Unexpected resource: ${path}`)
+    }
+
+    const result = await loadTransitNetworkData(new AbortController().signal, fetcher)
+
+    expect(calls).toEqual(['/data/shuttle-network.json'])
+    expect(result.geometry).toBeNull()
+    expect(result.network.routes.length).toBeGreaterThan(0)
+    expect(result.index.routeById.get('A1')?.id).toBe('A1')
+    expect(result.index.stopById.get('KR-MRT')?.id).toBe('KR-MRT')
+  })
+
+  it('loads and validates route geometry on demand against the loaded network', async () => {
+    const signal = new AbortController().signal
+    const startup = await loadTransitNetworkData(
+      signal,
+      createFetcher({ '/data/shuttle-network.json': network }),
+    )
+    const calls: string[] = []
+    const geometryResult = await loadTransitRouteGeometry(startup.network, signal, async (path) => {
+      calls.push(path)
+      if (path === '/data/shuttle-routes.geojson') return geometry
+      throw new Error(`Unexpected resource: ${path}`)
+    })
+
+    expect(calls).toEqual(['/data/shuttle-routes.geojson'])
+    expect(geometryResult.features.length).toBe(startup.network.routes.length)
+    expect(geometryResult.features[0]?.properties.routeId).toBe('A1')
+
+    await expect(loadTransitRouteGeometry(
+      startup.network,
+      signal,
+      createFetcher({ '/data/shuttle-routes.geojson': { type: 'FeatureCollection', features: [] } }),
+    )).rejects.toBeInstanceOf(TransitValidationError)
   })
 
   it('validates venue JSON before exposing it to consumers', async () => {

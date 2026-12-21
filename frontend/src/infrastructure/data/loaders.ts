@@ -1,6 +1,9 @@
 import { createTransitNetworkIndex } from '../../domain/transit'
 import type { LoadedTransitData, LoadedVenueData } from '../../app/contracts/data'
 import { validateTransitMapData } from '@nusgo/shared/transit/map-data'
+import { validateTransitNetwork } from '@nusgo/shared/transit/model'
+import { validateBusRouteGeometry } from '@nusgo/shared/transit/geometry'
+import type { BusRouteGeometry, TransitNetwork } from '@nusgo/shared/transit/types'
 import {
   validateBuildingCatalogue,
   validateVenueSourceMap,
@@ -63,6 +66,25 @@ export async function loadBuildingCatalogue(
   return validateBuildingCatalogue(
     await fetcher('data/buildings.json', signal, 'Building catalogue'),
   )
+}
+
+export async function loadTransitNetworkData(
+  signal: AbortSignal,
+  fetcher: JsonFetcher = fetchJson,
+): Promise<LoadedTransitData> {
+  const networkInput = await fetcher('/data/shuttle-network.json', signal, 'bus network')
+  const network = validateTransitNetwork(networkInput)
+  const index = createTransitNetworkIndex(network)
+  return { network: index.network, geometry: null, index }
+}
+
+export async function loadTransitRouteGeometry(
+  network: TransitNetwork,
+  signal: AbortSignal,
+  fetcher: JsonFetcher = fetchJson,
+): Promise<BusRouteGeometry> {
+  const geometryInput = await fetcher('/data/shuttle-routes.geojson', signal, 'bus route geometry')
+  return validateBusRouteGeometry(network, geometryInput)
 }
 
 export async function loadTransitMapData(

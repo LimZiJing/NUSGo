@@ -830,6 +830,7 @@ function App() {
       onBasemapUnavailable: () => setBasemapUnavailable(true),
       loadVenues: services.loadVenues,
       loadTransit: services.loadTransit,
+      loadTransitGeometry: services.loadTransitGeometry,
       pathfinder: services.pathfinder,
       locationTracker: services.createLocationTracker(),
       onStopSelected: (stopId) => navigationSessionCallbacksRef.current.handleStopSelected(stopId),

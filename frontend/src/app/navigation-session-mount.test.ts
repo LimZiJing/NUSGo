@@ -16,6 +16,7 @@ function createMapDouble(): MapSession {
   return {
     ready: Promise.resolve(),
     loadTransitData: vi.fn(),
+    setTransitGeometry: vi.fn(),
     setRouteSelection: vi.fn(),
     refitRoute: vi.fn(),
     refitSelectedVenue: vi.fn(),

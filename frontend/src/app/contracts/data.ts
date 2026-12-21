@@ -15,6 +15,7 @@ export interface LoadedVenueData {
 
 export interface LoadedTransitData {
   readonly network: TransitNetwork
-  readonly geometry: BusRouteGeometry
+  /** Null until route geometry is requested on demand. */
+  readonly geometry: BusRouteGeometry | null
   readonly index: TransitIndex
 }

@@ -573,8 +573,10 @@ export function createLiveBusMarkers(
     setTransitData(data) {
       transitData = data
       routeCoordinatesById.clear()
-      for (const feature of data.geometry.features) {
-        routeCoordinatesById.set(feature.properties.routeId, feature.geometry.coordinates)
+      if (data.geometry) {
+        for (const feature of data.geometry.features) {
+          routeCoordinatesById.set(feature.properties.routeId, feature.geometry.coordinates)
+        }
       }
       applyVehicles()
     },

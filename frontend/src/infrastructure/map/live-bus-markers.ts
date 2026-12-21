@@ -29,6 +29,9 @@ interface LiveBusMarkerRecord {
   readonly popup: Popup
   popupContent: PopupContent
   readonly unregisterPopup: () => void
+  disposePopupListeners: () => void
+  popupOpen: boolean
+  popupDirty: boolean
   vehicle: ShuttleVehiclePosition
   routeCoordinates: readonly TransitGeoJsonPosition[] | null
   progressMeters: number | null
@@ -42,7 +45,6 @@ interface LiveBusMarkerRecord {
     readonly startedAt: number
     readonly durationMs: number
   } | null
-  animationFrame: number | null
   staleTimer: ReturnType<typeof setTimeout> | null
   expiryTimer: ReturnType<typeof setTimeout> | null
 }
@@ -59,25 +61,28 @@ function vehicleKey(vehicle: ShuttleVehiclePosition): string {
   return `${vehicle.routeId}:${vehicle.plate}`
 }
 
-function getNextStop(
-  vehicle: ShuttleVehiclePosition,
-  progressMeters: number | null,
-  routeCoordinates: readonly TransitGeoJsonPosition[] | null,
-  transitData: Pick<LoadedTransitData, 'index' | 'geometry'> | null,
-): TransitStop | null {
-  if (progressMeters === null || routeCoordinates === null || transitData === null) return null
-  const route = transitData.index.routeById.get(vehicle.routeId)
-  if (!route) return null
+interface RouteStopProgress {
+  readonly stop: TransitStop
+  readonly progressMeters: number
+}
 
-  const stops = route.stopIds.flatMap((stopId) => {
-    const stop = transitData.index.stopById.get(stopId)
-    if (!stop) return []
-    const position = snapToRoute([stop.longitude, stop.latitude], routeCoordinates)
-    return position ? [{ stop, progressMeters: position.progressMeters }] : []
-  }).sort((first, second) => first.progressMeters - second.progressMeters)
-  const nextStop = stops.find(({ progressMeters: stopProgress }) => stopProgress > progressMeters + 5)
-  if (nextStop) return nextStop.stop
-  return isClosedRoute(routeCoordinates) ? stops[0]?.stop ?? null : null
+/** First stop whose route progress is past `progressMeters + 5 m`, wrapping on closed loops. */
+function findNextStop(
+  stops: readonly RouteStopProgress[] | undefined,
+  closedRoute: boolean,
+  progressMeters: number | null,
+): TransitStop | null {
+  if (progressMeters === null || !stops || stops.length === 0) return null
+  const threshold = progressMeters + 5
+  let low = 0
+  let high = stops.length
+  while (low < high) {
+    const middle = (low + high) >>> 1
+    if (stops[middle].progressMeters > threshold) high = middle
+    else low = middle + 1
+  }
+  if (low < stops.length) return stops[low].stop
+  return closedRoute ? stops[0].stop : null
 }
 
 // Render the shared controls into MapLibre-owned DOM; native listeners are disposed below.
@@ -252,8 +257,6 @@ function prefersReducedMotion(): boolean {
 }
 
 function stopAnimation(record: LiveBusMarkerRecord): void {
-  if (record.animationFrame !== null) cancelAnimationFrame(record.animationFrame)
-  record.animationFrame = null
   record.animation = null
 }
 
@@ -269,6 +272,90 @@ export function createLiveBusMarkers(
   let disposed = false
   let activeVehicles: readonly ShuttleVehiclePosition[] = []
   let visible = false
+  let routeStopsById = new globalThis.Map<string, readonly RouteStopProgress[]>()
+  const closedRouteIds = new globalThis.Set<string>()
+  let animationFrame: number | null = null
+
+  // Stop progress is snapped once per route and geometry, so each vehicle update only searches.
+  const precomputeRouteStops = (): void => {
+    routeStopsById = new globalThis.Map()
+    closedRouteIds.clear()
+    if (!transitData) return
+    for (const route of transitData.index.routes) {
+      const routeCoordinates = routeCoordinatesById.get(route.id)
+      if (!routeCoordinates) continue
+      const stops: RouteStopProgress[] = []
+      for (const stopId of route.stopIds) {
+        const stop = transitData.index.stopById.get(stopId)
+        if (!stop) continue
+        const position = snapToRoute([stop.longitude, stop.latitude], routeCoordinates)
+        if (position) stops.push({ stop, progressMeters: position.progressMeters })
+      }
+      stops.sort((first, second) => first.progressMeters - second.progressMeters)
+      routeStopsById.set(route.id, stops)
+      if (isClosedRoute(routeCoordinates)) closedRouteIds.add(route.id)
+    }
+  }
+
+  const getNextStop = (routeId: string, progressMeters: number | null): TransitStop | null => (
+    findNextStop(routeStopsById.get(routeId), closedRouteIds.has(routeId), progressMeters)
+  )
+
+  const hasRunningAnimation = (): boolean => {
+    for (const record of records.values()) {
+      if (record.animation !== null) return true
+    }
+    return false
+  }
+
+  const cancelAnimationTick = (): void => {
+    if (animationFrame !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(animationFrame)
+    }
+    animationFrame = null
+  }
+
+  const cancelAnimationTickIfIdle = (): void => {
+    if (!hasRunningAnimation()) cancelAnimationTick()
+  }
+
+  const advanceRecordAnimation = (record: LiveBusMarkerRecord): void => {
+    const animation = record.animation
+    const routeCoordinates = record.routeCoordinates
+    if (!animation || !routeCoordinates) return
+    const progress = Math.min(1, Math.max(0, (Date.now() - animation.startedAt) / animation.durationMs))
+    const routePosition = interpolateRoutePosition(
+      routeCoordinates,
+      animation.fromProgressMeters,
+      animation.toProgressMeters,
+      progress,
+      animation.progressDeltaMeters,
+    )
+    if (routePosition) {
+      record.progressMeters = routePosition.progressMeters
+      record.marker.setLngLat(toMutableCoordinate(routePosition.coordinate))
+    }
+    if (progress >= 1) record.animation = null
+  }
+
+  // One shared tick advances every moving vehicle; it stops once no marker is animating.
+  const runAnimationTick = (): void => {
+    animationFrame = null
+    if (disposed || !visible) return
+    let animating = false
+    for (const record of records.values()) {
+      if (!record.animation) continue
+      advanceRecordAnimation(record)
+      if (record.animation) animating = true
+    }
+    if (animating) scheduleAnimationTick()
+  }
+
+  const scheduleAnimationTick = (): void => {
+    if (animationFrame !== null || typeof requestAnimationFrame !== 'function') return
+    animationFrame = requestAnimationFrame(runAnimationTick)
+  }
+
 
   // Rotate only the arrow; the bus and route badge stay readable in screen space.
   const updateHeadings = (): void => {
@@ -285,6 +372,8 @@ export function createLiveBusMarkers(
     clearTimer(record.staleTimer)
     clearTimer(record.expiryTimer)
     stopAnimation(record)
+    cancelAnimationTickIfIdle()
+    record.disposePopupListeners()
     record.unregisterPopup()
     record.popupContent.dispose()
     record.popup.remove()
@@ -295,10 +384,8 @@ export function createLiveBusMarkers(
   const updateRecordLabel = (record: LiveBusMarkerRecord, positionStatus: LiveBusPositionStatus): void => {
     const routeName = transitData?.index.routeById.get(record.vehicle.routeId)?.name ?? record.vehicle.routeId
     const nextStop = getNextStop(
-      record.vehicle,
+      record.vehicle.routeId,
       record.acceptedBaseline?.progressMeters ?? null,
-      record.routeCoordinates,
-      transitData,
     )
     updateMarkerLabel(record.element, routeName, record.vehicle, nextStop, positionStatus)
   }
@@ -335,34 +422,27 @@ export function createLiveBusMarkers(
     for (const key of records.keys()) removeRecord(key)
   }
 
-  const animateRecord = (key: string, record: LiveBusMarkerRecord): void => {
-    const animation = record.animation
-    const routeCoordinates = record.routeCoordinates
-    if (!animation || !routeCoordinates || records.get(key) !== record) return
-
-    const progress = Math.min(1, Math.max(0, (Date.now() - animation.startedAt) / animation.durationMs))
-    const routePosition = interpolateRoutePosition(
-      routeCoordinates,
-      animation.fromProgressMeters,
-      animation.toProgressMeters,
-      progress,
-      animation.progressDeltaMeters,
+  const rebuildPopupContent = (record: LiveBusMarkerRecord): void => {
+    const route = transitData?.index.routeById.get(record.vehicle.routeId)
+    const routeName = route?.name ?? record.vehicle.routeId
+    const nextStop = getNextStop(
+      record.vehicle.routeId,
+      record.acceptedBaseline?.progressMeters ?? null,
     )
-    if (routePosition) {
-      record.progressMeters = routePosition.progressMeters
-      record.marker.setLngLat(toMutableCoordinate(routePosition.coordinate))
-    }
-
-    if (progress < 1) {
-      record.animationFrame = requestAnimationFrame(() => animateRecord(key, record))
-    } else {
-      record.animationFrame = null
-      record.animation = null
-    }
+    record.popupContent.dispose()
+    record.popupContent = createLiveBusPopupContent(
+      routeName,
+      record.vehicle,
+      nextStop,
+      route?.color,
+      () => record.popup.remove(),
+      onSelectStop,
+    )
+    record.popup.setDOMContent(record.popupContent.element)
+    record.popupDirty = false
   }
 
   const updateRecord = (
-    key: string,
     record: LiveBusMarkerRecord,
     vehicle: ShuttleVehiclePosition,
     routeCoordinates: readonly TransitGeoJsonPosition[] | null,
@@ -393,6 +473,7 @@ export function createLiveBusMarkers(
       : null
     if (match?.kind === 'rejected') {
       stopAnimation(record)
+      cancelAnimationTickIfIdle()
       const acceptedPosition = record.routeCoordinates && baseline
         ? interpolateRoutePosition(
           record.routeCoordinates,
@@ -439,14 +520,10 @@ export function createLiveBusMarkers(
       : SHUTTLE_VEHICLE_REFRESH_INTERVAL_MS
     const route = transitData?.index.routeById.get(vehicle.routeId)
     const routeName = route?.name ?? vehicle.routeId
-    const nextStop = getNextStop(
-      vehicle,
-      routePosition?.progressMeters ?? null,
-      routeCoordinates,
-      transitData,
-    )
+    const nextStop = getNextStop(vehicle.routeId, routePosition?.progressMeters ?? null)
 
     stopAnimation(record)
+    cancelAnimationTickIfIdle()
     record.positionUncertain = false
     record.vehicle = vehicle
     record.routeCoordinates = routeCoordinates
@@ -458,9 +535,14 @@ export function createLiveBusMarkers(
     updateMarkerRouteColor(record.element, route?.color)
     updateMarkerHeading(record.element, vehicle.headingDegrees, map.getBearing())
     updateMarkerLabel(record.element, routeName, vehicle, nextStop)
-    record.popupContent.dispose()
-    record.popupContent = createLiveBusPopupContent(routeName, vehicle, nextStop, route?.color, () => record.popup.remove(), onSelectStop)
-    record.popup.setDOMContent(record.popupContent.element)
+    if (record.popupOpen) {
+      record.popupContent.dispose()
+      record.popupContent = createLiveBusPopupContent(routeName, vehicle, nextStop, route?.color, () => record.popup.remove(), onSelectStop)
+      record.popup.setDOMContent(record.popupContent.element)
+      record.popupDirty = false
+    } else {
+      record.popupDirty = true
+    }
 
     if (
       sameRoute &&
@@ -480,7 +562,7 @@ export function createLiveBusMarkers(
         startedAt: now,
         durationMs,
       }
-      record.animationFrame = requestAnimationFrame(() => animateRecord(key, record))
+      scheduleAnimationTick()
       return
     }
 
@@ -504,7 +586,7 @@ export function createLiveBusMarkers(
       const routeCoordinates = routeCoordinatesById.get(vehicle.routeId) ?? null
       const existing = records.get(key)
       if (existing) {
-        updateRecord(key, existing, vehicle, routeCoordinates)
+        updateRecord(existing, vehicle, routeCoordinates)
         scheduleLifecycle(key, existing)
         continue
       }
@@ -522,12 +604,7 @@ export function createLiveBusMarkers(
       const routePosition = match?.kind === 'matched' ? match.position : null
       const route = transitData?.index.routeById.get(vehicle.routeId)
       const routeName = route?.name ?? vehicle.routeId
-      const nextStop = getNextStop(
-        vehicle,
-        routePosition?.progressMeters ?? null,
-        routeCoordinates,
-        transitData,
-      )
+      const nextStop = getNextStop(vehicle.routeId, routePosition?.progressMeters ?? null)
       const element = createMarkerElement(vehicle, routeName, nextStop, route?.color, map.getBearing())
       const popup = new Popup({
         className: 'live-bus-popup',
@@ -547,6 +624,9 @@ export function createLiveBusMarkers(
         popup,
         popupContent,
         unregisterPopup,
+        disposePopupListeners: () => undefined,
+        popupOpen: false,
+        popupDirty: false,
         vehicle,
         routeCoordinates,
         progressMeters: routePosition?.progressMeters ?? null,
@@ -556,9 +636,21 @@ export function createLiveBusMarkers(
         acceptedExpiresAtMs: Date.parse(vehicle.expiresAt),
         positionUncertain: false,
         animation: null,
-        animationFrame: null,
         staleTimer: null,
         expiryTimer: null,
+      }
+      const handlePopupOpen = (): void => {
+        record.popupOpen = true
+        if (record.popupDirty) rebuildPopupContent(record)
+      }
+      const handlePopupClose = (): void => {
+        record.popupOpen = false
+      }
+      popup.on('open', handlePopupOpen)
+      popup.on('close', handlePopupClose)
+      record.disposePopupListeners = () => {
+        popup.off('open', handlePopupOpen)
+        popup.off('close', handlePopupClose)
       }
       records.set(key, record)
       scheduleLifecycle(key, record)
@@ -578,6 +670,7 @@ export function createLiveBusMarkers(
           routeCoordinatesById.set(feature.properties.routeId, feature.geometry.coordinates)
         }
       }
+      precomputeRouteStops()
       applyVehicles()
     },
 
@@ -590,6 +683,7 @@ export function createLiveBusMarkers(
     dispose() {
       if (disposed) return
       disposed = true
+      cancelAnimationTick()
       map.off('rotate', updateHeadings)
       clearRecords()
       popupCoordinator.dispose()

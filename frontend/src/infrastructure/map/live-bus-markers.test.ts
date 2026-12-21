@@ -7,16 +7,77 @@ import type { LoadedTransitData } from '../../app/contracts/data'
 import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
 import { createTransitIndex } from '../../domain/transit'
 import { createTransferTransitNetwork, createValidTransitNetwork } from '../../domain/transit/test-fixtures'
+import { snapToRoute } from './live-bus-routing'
 
-const markerHarness = vi.hoisted(() => ({
-  markers: [] as Array<{
-    element: HTMLButtonElement
-    coordinate: readonly [number, number] | null
-    rotation: number
-    removed: boolean
-    popupContent: HTMLElement | null
-  }>,
-}))
+interface FakePopupHandle {
+  readonly content: HTMLElement | null
+  readonly open: boolean
+  openPopup(): void
+  closePopup(): void
+}
+
+const markerHarness = vi.hoisted(() => {
+  class FakePopup {
+    content: HTMLElement | null = null
+    open = false
+    private readonly handlers = new globalThis.Map<string, Set<() => void>>()
+
+    setDOMContent(content: HTMLElement) {
+      this.content = content
+      return this
+    }
+
+    isOpen() {
+      return this.open
+    }
+
+    on(event: string, handler: () => void) {
+      const set = this.handlers.get(event) ?? new Set<() => void>()
+      set.add(handler)
+      this.handlers.set(event, set)
+      return this
+    }
+
+    off(event: string, handler: () => void) {
+      this.handlers.get(event)?.delete(handler)
+      return this
+    }
+
+    emit(event: string) {
+      for (const handler of this.handlers.get(event) ?? []) handler()
+    }
+
+    openPopup() {
+      this.open = true
+      this.emit('open')
+    }
+
+    closePopup() {
+      this.open = false
+      this.emit('close')
+    }
+
+    remove() {
+      if (this.open) this.closePopup()
+    }
+  }
+  return {
+    FakePopup,
+    markers: [] as Array<{
+      element: HTMLButtonElement
+      coordinate: readonly [number, number] | null
+      rotation: number
+      removed: boolean
+      popupContent: HTMLElement | null
+      popup: FakePopupHandle | null
+    }>,
+  }
+})
+
+vi.mock('./live-bus-routing', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./live-bus-routing')>()
+  return { ...actual, snapToRoute: vi.fn(actual.snapToRoute) }
+})
 
 vi.mock('maplibre-gl', () => ({
   Marker: class {
@@ -29,6 +90,7 @@ vi.mock('maplibre-gl', () => ({
         rotation: 0,
         removed: false,
         popupContent: null,
+        popup: null,
       }
       markerHarness.markers.push(this.record)
     }
@@ -50,6 +112,7 @@ vi.mock('maplibre-gl', () => ({
 
     setPopup(popup: { content: HTMLElement | null }) {
       this.record.popupContent = popup.content
+      this.record.popup = popup as FakePopupHandle
       return this
     }
 
@@ -61,31 +124,11 @@ vi.mock('maplibre-gl', () => ({
       this.record.removed = true
     }
   },
-  Popup: class {
-    content: HTMLElement | null = null
-
+  Popup: class extends markerHarness.FakePopup {
     constructor(options: { closeButton: boolean; offset: number }) {
+      super()
       void options
     }
-
-    setDOMContent(content: HTMLElement) {
-      this.content = content
-      return this
-    }
-
-    on(event: string, handler: () => void) {
-      void event
-      void handler
-      return this
-    }
-
-    off(event: string, handler: () => void) {
-      void event
-      void handler
-      return this
-    }
-
-    remove() {}
   },
 }))
 
@@ -616,6 +659,117 @@ describe('live bus markers', () => {
     vi.advanceTimersByTime(30_000)
     expect(record?.removed).toBe(true)
 
+    markers.dispose()
+  })
+
+  it('snaps stop progress once per route instead of on every vehicle update', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(observedAt))
+    vi.mocked(snapToRoute).mockClear()
+    const markers = createLiveBusMarkers(createMap())
+    markers.setTransitData(createTransitData(['A1', 'D1']))
+    const snapsAfterSetup = vi.mocked(snapToRoute).mock.calls.length
+    expect(snapsAfterSetup).toBeGreaterThan(0)
+
+    const first = createVehicle({ lng: 103.781, lat: 1.3 })
+    markers.setVehicles([first], true)
+    markers.setVehicles([{
+      ...first,
+      lng: 103.782,
+      observedAt: '2026-11-01T00:00:30.000Z',
+      expiresAt: '2026-11-01T00:02:00.000Z',
+    }], true)
+    markers.setVehicles([{
+      ...first,
+      lng: 103.783,
+      observedAt: '2026-11-01T00:01:00.000Z',
+      expiresAt: '2026-11-01T00:02:30.000Z',
+    }], true)
+
+    expect(vi.mocked(snapToRoute).mock.calls.length).toBe(snapsAfterSetup)
+    markers.dispose()
+  })
+
+  it('does not rebuild a closed popup and refreshes it when opened', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(observedAt))
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+    const markers = createLiveBusMarkers(createMap(), vi.fn())
+    markers.setTransitData(createTransitData())
+    const first = createVehicle({ lng: 103.781, lat: 1.3 })
+    markers.setVehicles([first], true)
+
+    const popup = markerHarness.markers[0]?.popup
+    const initialContent = popup?.content
+    expect(initialContent).not.toBeNull()
+
+    markers.setVehicles([{
+      ...first,
+      lng: 103.783,
+      load: 'high',
+      observedAt: '2026-11-01T00:00:30.000Z',
+      expiresAt: '2026-11-01T00:02:00.000Z',
+    }], true)
+    expect(popup?.content).toBe(initialContent)
+
+    popup?.openPopup()
+    const openedContent = popup?.content
+    expect(openedContent).not.toBe(initialContent)
+    expect(openedContent?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('High crowding')
+
+    markers.setVehicles([{
+      ...first,
+      lng: 103.784,
+      load: 'low',
+      observedAt: '2026-11-01T00:01:00.000Z',
+      expiresAt: '2026-11-01T00:02:30.000Z',
+    }], true)
+    expect(popup?.content).not.toBe(openedContent)
+    expect(popup?.content?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('Low crowding')
+    markers.dispose()
+  })
+
+  it('runs one shared animation tick for all vehicles and stops it when hidden', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(observedAt))
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+    const frames: Array<FrameRequestCallback> = []
+    vi.stubGlobal('requestAnimationFrame', vi.fn((callback: FrameRequestCallback) => {
+      frames.push(callback)
+      return frames.length
+    }))
+    const cancelFrame = vi.fn()
+    vi.stubGlobal('cancelAnimationFrame', cancelFrame)
+    const markers = createLiveBusMarkers(createMap())
+    markers.setTransitData(createTransitData(['A1', 'D1']))
+    const first = createVehicle({ routeId: 'A1', plate: 'BUS-A', lng: 103.781, lat: 1.3 })
+    const second = createVehicle({ routeId: 'D1', plate: 'BUS-B', lng: 103.781, lat: 1.3 })
+    markers.setVehicles([first, second], true)
+
+    markers.setVehicles([
+      {
+        ...first,
+        lng: 103.783,
+        observedAt: '2026-11-01T00:00:30.000Z',
+        expiresAt: '2026-11-01T00:02:00.000Z',
+      },
+      {
+        ...second,
+        lng: 103.783,
+        observedAt: '2026-11-01T00:00:30.000Z',
+        expiresAt: '2026-11-01T00:02:00.000Z',
+      },
+    ], true)
+
+    expect(frames).toHaveLength(1)
+    vi.setSystemTime(new Date('2026-11-01T00:00:15.000Z'))
+    frames[0]?.(0)
+    expect(frames).toHaveLength(2)
+    expect(markerHarness.markers[0]?.coordinate?.[0]).toBeCloseTo(103.782, 5)
+    expect(markerHarness.markers[1]?.coordinate?.[0]).toBeCloseTo(103.782, 5)
+
+    markers.setVehicles([], false)
+    expect(cancelFrame).toHaveBeenCalledWith(2)
     markers.dispose()
   })
 

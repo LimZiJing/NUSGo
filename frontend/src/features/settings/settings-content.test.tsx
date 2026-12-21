@@ -3,7 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ComponentProps } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PushNotificationService } from '../../domain/push/push-notifications'
 import { SettingsContent } from './settings-content'
 import type { SettingsSectionId } from './settings-section'
@@ -36,6 +36,8 @@ function SettingsHarness(props: Partial<SettingsContentBaseProps>) {
         onThemePreferenceChange={() => undefined}
         minuteFormat="prime"
         onMinuteFormatChange={() => undefined}
+        reminderLeadTime={120}
+        onReminderLeadTimeChange={() => undefined}
         favoriteStops={[]}
         onMoveFavorite={() => undefined}
         onRemoveFavorite={() => undefined}
@@ -93,6 +95,21 @@ describe('Settings navigation', () => {
     expect(screen.getByRole('option', { name: /Notifications/ })).toBeTruthy()
     await user.keyboard('{ArrowDown}{Enter}')
     expect(screen.getByRole('region', { name: 'Notifications' })).toBeTruthy()
+  })
+
+  it('keeps the reminder lead time in Notifications instead of on each stop', async () => {
+    const user = userEvent.setup()
+    const onReminderLeadTimeChange = vi.fn()
+    render(<SettingsHarness onReminderLeadTimeChange={onReminderLeadTimeChange} />)
+
+    await user.click(screen.getByRole('button', { name: 'Notifications' }))
+    const leadTime = screen.getByRole('group', { name: 'Remind before' })
+    expect(leadTime.querySelectorAll('button')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: '2 minutes before arrival' }).getAttribute('aria-pressed'))
+      .toBe('true')
+    await user.click(screen.getByRole('button', { name: '3 minutes before arrival' }))
+
+    expect(onReminderLeadTimeChange).toHaveBeenCalledWith(180)
   })
 
   it('clears a search query with Escape before leaving the category list', async () => {

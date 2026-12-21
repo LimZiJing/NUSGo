@@ -29,6 +29,7 @@ import {
 import type { NavigationView } from '../ui/navigation-view'
 import { createMapSession } from '../infrastructure/map/session'
 import { MoreEntryButton } from '../ui/more-entry-button'
+import { CloudOffIcon } from '../ui/icons'
 import { MapNavigationControl } from '../ui/map-navigation-control'
 import { MapLegend } from '../ui/map-legend'
 import type { MorePanelPage } from '../ui/more-panel-surface'
@@ -62,6 +63,11 @@ import {
   readMinuteFormatPreference,
   saveMinuteFormatPreference,
 } from '../ui/minute-format-preference'
+import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
+import {
+  readReminderLeadTimePreference,
+  saveReminderLeadTimePreference,
+} from '../ui/reminder-lead-time-preference'
 import { usePersonalWaypointWorkflow } from '../features/waypoints/personal/hooks/use-personal-waypoint-workflow'
 import { usePersonalWaypointCategoryVisibility } from '../features/waypoints/personal/hooks/use-personal-waypoint-category-visibility'
 import { usePersonalWaypointPanelState } from '../features/waypoints/personal/use-personal-waypoint-panel-state'
@@ -98,6 +104,7 @@ import {
   ReleaseNotesScreen,
   SettingsContentScreen,
 } from './composition/lazy-more-screens'
+import { prefetchMoreScreens } from './composition/lazy-more-loaders'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
 import type { ShuttleArrivalSnapshot } from '../domain/transit/arrivals'
 import type { PublicBusArrivalSnapshot } from '../domain/transit/public-bus-arrivals'
@@ -191,8 +198,20 @@ function App() {
   // Coordinate placement needs the full map stage, so keep the More panel inactive while it is open.
   const waypointPlacementActive = morePage === 'placing' || morePage === 'community-placing'
   const isMoreOpen = morePage !== 'closed' && !waypointPlacementActive
+
+  // Warm the lazy More screens after paint and as soon as More opens, so the first visit to a
+  // submenu never shows an empty panel while its chunk loads. The chunks stay out of the first load.
+  useEffect(() => {
+    const timer = window.setTimeout(prefetchMoreScreens, 1500)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (isMoreOpen) prefetchMoreScreens()
+  }, [isMoreOpen])
   const [themePreference, setThemePreference] = useState<ThemePreference>(readThemePreference)
   const [minuteFormat, setMinuteFormat] = useState<MinuteFormat>(readMinuteFormatPreference)
+  const [reminderLeadTime, setReminderLeadTime] = useState<PushReminderLeadTimeSeconds>(readReminderLeadTimePreference)
   const [liveBusLayerEnabled, setLiveBusLayerEnabled] = useState(false)
   const [simulatedAtMs, setSimulatedAtMs] = useState<number | null>(null)
   const [testClock] = useState(createJourneyTestClockStore)
@@ -280,6 +299,10 @@ function App() {
   const changeMinuteFormat = useCallback((format: MinuteFormat): void => {
     saveMinuteFormatPreference(format)
     setMinuteFormat(format)
+  }, [])
+  const changeReminderLeadTime = useCallback((seconds: PushReminderLeadTimeSeconds): void => {
+    saveReminderLeadTimePreference(seconds)
+    setReminderLeadTime(seconds)
   }, [])
   const commandAdapter = useMemo(() => createNavigationSessionCommandAdapter(), [])
   const commands = commandAdapter(session)
@@ -1058,6 +1081,7 @@ function App() {
     <StopsWorkspace
       ref={stopsWorkspaceRef}
       minuteFormat={minuteFormat}
+      reminderLeadTime={reminderLeadTime}
       transitIndex={state.transitIndex}
       mapCenter={mapCenter}
       location={state.location}
@@ -1451,7 +1475,12 @@ function App() {
             {liveBusLayerEnabled && (
               liveVehicles.status === 'error' ||
               (liveVehicles.snapshot?.unavailableRouteIds?.length ?? 0) > 0
-            ) && <p className="live-bus-status" role="status">Live buses unavailable</p>}
+            ) && <p className="live-bus-status" role="status">
+              <span className="status-icon status-icon--warning" aria-hidden="true">
+                <CloudOffIcon size={16} />
+              </span>
+              <span className="visually-hidden">Live buses unavailable</span>
+            </p>}
           </div>
           <MapLegend
             hasSelectedRoute={state.selectedRouteId !== null}
@@ -1597,6 +1626,8 @@ function App() {
                 onThemePreferenceChange={changeThemePreference}
                 minuteFormat={minuteFormat}
                 onMinuteFormatChange={changeMinuteFormat}
+                reminderLeadTime={reminderLeadTime}
+                onReminderLeadTimeChange={changeReminderLeadTime}
                 favoriteStops={stopsPanelState.favoriteStops}
                 onMoveFavorite={reorderFavorite}
                 onRemoveFavorite={removeFavorite}

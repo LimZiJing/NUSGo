@@ -5,6 +5,7 @@ import type { MinuteFormat } from '../../domain/trip/minute-format'
 import type { PublicBusArrivalSnapshot } from '../../domain/transit/public-bus-arrivals'
 import type { ShuttleArrivalSnapshot } from '../../domain/transit/arrivals'
 import type { PushNotificationService } from '../../domain/push/push-notifications'
+import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import type { StopsArrivalLoader } from '../../features/stops/hooks/use-stops-arrivals'
 import type { StopsServiceWindowsLoader } from '../../features/stops/hooks/use-stops-service-windows'
 import { useAlightReminder } from '../../features/stops/hooks/use-alight-reminder'
@@ -31,6 +32,7 @@ export interface StopsWorkspaceState {
 
 interface StopsWorkspaceProps {
   readonly minuteFormat: MinuteFormat
+  readonly reminderLeadTime: PushReminderLeadTimeSeconds
   readonly transitIndex: TransitIndex | null
   readonly mapCenter: { readonly longitude: number; readonly latitude: number } | null
   readonly location: LocationTrackingState
@@ -60,6 +62,7 @@ interface StopsWorkspaceProps {
 
 const StopsWorkspaceView = forwardRef<StopsWorkspaceController, StopsWorkspaceProps>(function StopsWorkspaceView({
   minuteFormat,
+  reminderLeadTime,
   transitIndex,
   mapCenter,
   location,
@@ -155,6 +158,7 @@ const StopsWorkspaceView = forwardRef<StopsWorkspaceController, StopsWorkspacePr
       <StopsContent
         selectedStop={workflow.selectedStop}
         reminder={reminder}
+        reminderLeadTime={reminderLeadTime}
         backLabel={backLabel}
         onBackToStops={() => onBackToStops(workflow.backToStops)}
         onSelectOppositeStop={onSelectOppositeStop}

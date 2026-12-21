@@ -1,8 +1,9 @@
 import { Button, IconButton } from '../../../ui/button'
-import { CloseIcon, FavoriteIcon, BusIcon } from '../../../ui/icons'
+import { CloseIcon, FavoriteIcon, BusIcon, LocateOffIcon } from '../../../ui/icons'
 import { SkeletonRows } from '../../../ui/skeleton'
 import type { StopListEntry } from '../data/stop-list-data'
 import { StopCard } from './stop-card'
+import { ArrivalStatusLine } from './stop-departure-list'
 
 export function StopList({
   entries,
@@ -32,13 +33,13 @@ export function StopList({
   return (
     <>
       {liveArrivalMessage && (
-        <p className="recipe-status-row stop-live-arrival-message" role="status">
-          {liveArrivalMessage}
-        </p>
+        <ArrivalStatusLine message={liveArrivalMessage} className="recipe-status-row stop-live-arrival-message" />
       )}
       {locationNotice && selectedStopList === 'nearby' && (
         <div className="recipe-status-row stops-location-notice" role="status">
-          <span>{locationNotice}</span>
+          <span className="status-icon" aria-hidden="true"><LocateOffIcon size={16} /></span>
+          <span className="stops-location-notice-label" aria-hidden="true">Using map centre</span>
+          <span className="visually-hidden">{locationNotice}</span>
           <IconButton
             variant="plain"
             label="Dismiss location notice"

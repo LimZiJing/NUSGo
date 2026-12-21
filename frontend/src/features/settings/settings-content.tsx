@@ -1,8 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '../../ui/button'
+import { SegmentedControl } from '../../ui/segmented-control'
 import { SearchField } from '../../ui/search-field'
 import type { ThemePreference } from '../../ui/theme'
 import type { MinuteFormat } from '../../domain/trip/minute-format'
+import {
+  PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS,
+  type PushReminderLeadTimeSeconds,
+} from '@nusgo/shared/push/reminders'
 import { AppearanceSection } from './components/appearance-section'
 import { FavouritesSection, type FavoriteStopSummary } from './components/favourites-section'
 import { AboutSection } from './components/about-section'
@@ -21,6 +26,8 @@ interface SettingsContentProps {
   readonly onThemePreferenceChange: (preference: ThemePreference) => void
   readonly minuteFormat: MinuteFormat
   readonly onMinuteFormatChange: (format: MinuteFormat) => void
+  readonly reminderLeadTime: PushReminderLeadTimeSeconds
+  readonly onReminderLeadTimeChange: (seconds: PushReminderLeadTimeSeconds) => void
   readonly favoriteStops: readonly FavoriteStopSummary[]
   readonly onMoveFavorite: (stopId: string, neighborId: string) => void
   readonly onRemoveFavorite: (stopId: string) => void
@@ -52,7 +59,7 @@ const SETTINGS_SECTIONS: readonly SettingsSectionConfig[] = [
   {
     id: 'notifications',
     label: SETTINGS_SECTION_TITLES.notifications,
-    searchTerms: 'notification notifications push alert alerts delay delays service announcement announcements bell',
+    searchTerms: 'notification notifications push alert alerts delay delays service announcement announcements bell remind reminder before lead time timing',
     icon: <BellIcon />,
   },
   {
@@ -76,6 +83,21 @@ const SETTINGS_SECTIONS: readonly SettingsSectionConfig[] = [
 ]
 
 const SEARCH_RESULTS_ID = 'settings-search-results'
+
+const REMINDER_LEAD_TIME_OPTIONS = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.map((seconds) => {
+  const minutes = Math.round(seconds / 60)
+  return {
+    value: String(seconds),
+    label: (
+      <>
+        <span className="settings-minute-format-preview" aria-hidden="true">{minutes}m</span>
+        <span className="visually-hidden">
+          {minutes === 1 ? '1 minute' : `${minutes} minutes`} before arrival
+        </span>
+      </>
+    ),
+  }
+})
 
 function matchesSettingsSection(section: SettingsSectionConfig, query: string): boolean {
   const searchableText = [section.label, section.searchTerms]
@@ -130,6 +152,8 @@ export function SettingsContent({
   onThemePreferenceChange,
   minuteFormat,
   onMinuteFormatChange,
+  reminderLeadTime,
+  onReminderLeadTimeChange,
   favoriteStops,
   onMoveFavorite,
   onRemoveFavorite,
@@ -228,15 +252,34 @@ export function SettingsContent({
         />
       )}
       {section.id === 'notifications' && (
-        <PushNotificationsSection
-          availability={push.availability}
-          permission={push.permission}
-          enabled={push.enabled}
-          busy={push.busy}
-          errorMessage={push.errorMessage}
-          onEnable={push.enable}
-          onDisable={push.disable}
-        />
+        <>
+          <PushNotificationsSection
+            availability={push.availability}
+            permission={push.permission}
+            enabled={push.enabled}
+            busy={push.busy}
+            errorMessage={push.errorMessage}
+            onEnable={push.enable}
+            onDisable={push.disable}
+          />
+          <div className="settings-appearance-card">
+            <div className="settings-choice-group">
+              <div className="settings-choice-heading" id="settings-reminder-lead-time-heading">
+                Remind before
+              </div>
+              <SegmentedControl
+                className="settings-choice-options"
+                label="Remind before"
+                options={REMINDER_LEAD_TIME_OPTIONS}
+                value={String(reminderLeadTime)}
+                onValueChange={(value) => {
+                  const next = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.find((seconds) => String(seconds) === value)
+                  if (next !== undefined) onReminderLeadTimeChange(next)
+                }}
+              />
+            </div>
+          </div>
+        </>
       )}
       {section.id === 'favourites' && (
         <FavouritesSection

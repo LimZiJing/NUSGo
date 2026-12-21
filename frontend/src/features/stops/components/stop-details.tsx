@@ -4,6 +4,7 @@ import { Button, IconButton } from '../../../ui/button'
 import { InfoPill } from '../../../ui/info-pill'
 import { BusIcon, ChevronRightIcon, FavoriteIcon } from '../../../ui/icons'
 import type { ReminderState } from '../../../domain/push/push-notifications'
+import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import type { StopDetailsModel } from '../data/stop-details-model'
 import { AlightReminderControl } from './alight-reminder-control'
 import { StopDepartureList } from './stop-departure-list'
@@ -13,6 +14,7 @@ export function StopDetails({
   favorite,
   liveArrivalMessage,
   reminder = null,
+  reminderLeadTime,
   backLabel = 'Back to stops',
   onBackToStops,
   onSelectOppositeStop,
@@ -25,6 +27,8 @@ export function StopDetails({
   readonly liveArrivalMessage: string | null
   /** Supplied by app composition; absent when the browser cannot hold a reminder. */
   readonly reminder?: ReminderState | null
+  /** Lead time default chosen in Settings → Notifications. */
+  readonly reminderLeadTime?: PushReminderLeadTimeSeconds
   readonly backLabel?: string
   readonly onBackToStops: () => void
   readonly onSelectOppositeStop: (stopId: string) => void
@@ -94,6 +98,7 @@ export function StopDetails({
           // Canonical routes remain available while arrivals or service hours are unavailable.
           routes={stop.reminderRoutes}
           reminder={reminder}
+          leadTimeSeconds={reminderLeadTime}
         />
       )}
       <div className="recipe-card stop-departures">

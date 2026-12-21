@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
   CloudOff,
   Compass,
   Coffee,
@@ -38,6 +39,7 @@ import {
   MapPin,
   MapPinPlus,
   LocateFixed,
+  LocateOff,
   Microwave,
   Minus,
   Monitor,
@@ -330,4 +332,12 @@ export function TrashIcon(props: IconProps) {
 
 export function DownloadIcon(props: IconProps) {
   return renderDecorativeIcon(Download, props)
+}
+
+export function ClockIcon(props: IconProps) {
+  return renderDecorativeIcon(Clock, props)
+}
+
+export function LocateOffIcon(props: IconProps) {
+  return renderDecorativeIcon(LocateOff, props)
 }

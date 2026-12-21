@@ -1,0 +1,55 @@
+/* Compact icon statuses: one muted glyph in the same spot where a text line used to sit. */
+.status-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.status-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.status-icon--warning {
+  color: var(--status-warning);
+}
+
+.status-icon--error {
+  color: var(--status-error);
+}
+
+@keyframes status-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.status-spinner {
+  transform-origin: center;
+  animation: status-icon-spin 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-spinner {
+    animation: none;
+  }
+}
+
+/* Icon-led status lines: glyph plus an optional short label, with the full phrase kept hidden. */
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.35;
+}
+
+.status-line .status-icon {
+  width: 16px;
+  height: 16px;
+}

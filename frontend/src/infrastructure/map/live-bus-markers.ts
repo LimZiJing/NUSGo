@@ -17,7 +17,7 @@ import {
 } from './live-bus-routing'
 import { createPopupCoordinator, type PopupContent } from './popup'
 import { getRouteContrastTextColor } from '../../domain/transit/route-color'
-import { CloseIcon } from '../../ui/icons'
+import { BusIcon, CloseIcon } from '../../ui/icons'
 import { IconButton } from '../../ui/button'
 import { LiveBusVehicle } from './live-bus-vehicle'
 
@@ -111,22 +111,30 @@ function createLiveBusPopupContent(
   routeBadge.className = 'live-bus-popup-route'
   routeBadge.textContent = vehicle.routeId
   routeBadge.title = routeName
-  const loadValue = document.createElement('span')
-  loadValue.className = 'live-bus-popup-load-value'
-  loadValue.dataset.loadLevel = vehicle.load
-  loadValue.textContent = vehicle.load === 'unknown'
-    ? 'Crowding unknown'
-    : `${vehicle.load[0].toUpperCase() + vehicle.load.slice(1)} crowding`
-  loadValue.setAttribute('aria-label', vehicle.load === 'unknown'
+  const crowding = document.createElement('span')
+  crowding.className = 'live-bus-popup-crowding'
+  crowding.dataset.loadLevel = vehicle.load
+  crowding.setAttribute('role', 'img')
+  crowding.setAttribute('aria-label', vehicle.load === 'unknown'
     ? 'Crowding estimate unavailable'
     : `Estimated crowding: ${vehicle.load}`)
-  loadValue.title = 'Estimated crowding'
+  crowding.title = 'Estimated crowding'
+  const filledIcons = vehicle.load === 'low' ? 1 : vehicle.load === 'medium' ? 2 : vehicle.load === 'high' ? 3 : 0
+  const busIconMarkup = renderToStaticMarkup(createElement(BusIcon, { size: 14 }))
+  for (let index = 0; index < 3; index += 1) {
+    const icon = document.createElement('span')
+    icon.className = 'live-bus-popup-crowding-icon'
+    icon.dataset.filled = index < filledIcons ? 'true' : 'false'
+    icon.setAttribute('aria-hidden', 'true')
+    icon.innerHTML = busIconMarkup
+    crowding.append(icon)
+  }
   const closeButton = createPopupButton(createElement(IconButton, {
     label: 'Close bus details', icon: createElement(CloseIcon), variant: 'plain',
     className: 'live-bus-popup-close', onClick: onClose,
   }))
   closeButton.addEventListener('click', onClose)
-  header.append(routeBadge, loadValue, closeButton)
+  header.append(routeBadge, crowding, closeButton)
   element.append(header)
 
   const nextStopDetail = document.createElement('div')

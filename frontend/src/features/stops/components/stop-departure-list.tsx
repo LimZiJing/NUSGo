@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import type { ShuttleLoadLevel } from '@nusgo/shared'
+import { StatusIcon, type StatusIconTone } from '../../../ui/status-icon'
+import { ClockIcon, CloudOffIcon, MoonIcon, RefreshIcon } from '../../../ui/icons'
 import { PublicServiceChip, RouteChip } from '../../../ui/route-chip'
 import type {
   PublicServiceTiming,
@@ -91,17 +93,82 @@ function DepartureTimes({
   )
 }
 
-function publicTimingMessage(status: PublicServiceTiming['status']): string {
+function publicTimingPresentation(status: PublicServiceTiming['status']): {
+  readonly icon: ReactNode
+  readonly label: string
+  readonly tone: StatusIconTone
+} {
   switch (status) {
     case 'not-in-operation':
-      return 'Not in operation'
+      return { icon: <MoonIcon size={16} />, label: 'Not in operation', tone: 'muted' }
     case 'provider-error':
-      return 'Live timing unavailable'
+      return { icon: <CloudOffIcon size={16} />, label: 'Live timing unavailable', tone: 'warning' }
     case 'no-estimate':
-      return 'No estimate available'
+      return { icon: <ClockIcon size={16} />, label: 'No estimate available', tone: 'muted' }
     default:
-      return 'No live timing'
+      return { icon: <CloudOffIcon size={16} />, label: 'No live timing', tone: 'muted' }
   }
+}
+
+const ARRIVAL_STATUS: Readonly<Record<string, {
+  readonly icon: ReactNode
+  readonly label: string
+  readonly visible?: string
+  readonly tone?: StatusIconTone
+}>> = {
+  'Updating…': {
+    icon: <RefreshIcon className="status-spinner" size={16} />,
+    label: 'Updating arrival times',
+  },
+  'Live times unavailable': {
+    icon: <CloudOffIcon size={16} />,
+    label: 'Live times unavailable',
+    tone: 'warning',
+  },
+  'No buses due soon': {
+    icon: <ClockIcon size={16} />,
+    label: 'No buses due soon',
+    visible: 'No buses due soon',
+  },
+  'No bus timings available.': {
+    icon: <CloudOffIcon size={16} />,
+    label: 'No bus timings available.',
+    visible: 'No timings',
+  },
+}
+
+/**
+ * Arrival status lines stay icon-led: a spinner while updating, a muted glyph for empty or
+ * unavailable data, with the full phrase kept in the live region for assistive tech.
+ */
+export function ArrivalStatusLine({
+  message,
+  className,
+}: {
+  readonly message: string
+  readonly className?: string
+}) {
+  const presentation = ARRIVAL_STATUS[message]
+  if (!presentation) {
+    return <p className={className} role="status">{message}</p>
+  }
+  return (
+    <p className={['status-line', className].filter(Boolean).join(' ')} role="status">
+      <span
+        className={`status-icon${presentation.tone ? ` status-icon--${presentation.tone}` : ''}`}
+        aria-hidden="true"
+      >
+        {presentation.icon}
+      </span>
+      {presentation.visible && <span className="status-line-label" aria-hidden="true">{presentation.visible}</span>}
+      <span className="visually-hidden">{presentation.label}</span>
+    </p>
+  )
+}
+
+function PublicTimingStatus({ status }: { readonly status: PublicServiceTiming['status'] }) {
+  const presentation = publicTimingPresentation(status)
+  return <StatusIcon {...presentation} />
 }
 
 export function StopDepartureList({
@@ -124,15 +191,18 @@ export function StopDepartureList({
     : publicServices
   if (departures.length === 0 && scheduledDepartures.length === 0 && visiblePublicServices.length === 0) {
     if (noLiveData) return null
-    return <p className="stop-departure-list-empty">{liveArrivalMessage ?? 'No bus timings available.'}</p>
+    return (
+      <ArrivalStatusLine
+        message={liveArrivalMessage ?? 'No bus timings available.'}
+        className="stop-departure-list-empty"
+      />
+    )
   }
 
   return (
     <>
       {!noLiveData && liveArrivalMessage && (
-        <p className="stop-live-arrival-message" role="status">
-          {liveArrivalMessage}
-        </p>
+        <ArrivalStatusLine message={liveArrivalMessage} className="stop-live-arrival-message" />
       )}
       <ul className="stop-departure-list" aria-label="Bus timings">
         {departures.map((departure) => (
@@ -170,7 +240,9 @@ export function StopDepartureList({
           <li key={`public-${serviceNumber}`} className="stop-departure-row">
             <PublicServiceChip serviceNumber={serviceNumber} size="compact" />
             {timings ? <DepartureTimes timings={timings} /> : (
-              <span className="stop-departure-status">{startMessage ?? publicTimingMessage(status)}</span>
+              <span className="stop-departure-status">
+                {startMessage ?? <PublicTimingStatus status={status} />}
+              </span>
             )}
           </li>
         ))}

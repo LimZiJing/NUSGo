@@ -47,7 +47,9 @@ describe('desktop Stops scroll ownership', () => {
   it('keeps the Nearby and Favourites switch reachable while the panel scrolls', () => {
     const selector = rule(desktopBlock, '.navigation-column .stops-list-selector-region')
     expect(selector).toMatch(/position:\s*sticky;/)
-    expect(selector).toMatch(/background:\s*var\(--surface-raised\);/)
+    // Matches the panel surface so the sticky wrapper never paints a contrasting band.
+    expect(selector).toMatch(/background:\s*var\(--surface\);/)
+    expect(selector).toMatch(/box-shadow:[^;]*var\(--surface\);/)
   })
 
   it('leaves the mobile sheet scrolling and its selector outside the scroll area', () => {

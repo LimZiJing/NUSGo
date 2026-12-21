@@ -144,14 +144,17 @@ describe('StopDetails reminder control', () => {
     const enable = vi.fn()
     renderStopDetails(undefined, vi.fn(), {
       ...stop,
-      reminderRoutes: [{ routeId: 'A1', routeName: 'A1' }, { routeId: 'D2', routeName: 'D2' }],
+      reminderRoutes: [
+        { routeId: 'A1', routeName: 'A1', routeColor: '#0b7258' },
+        { routeId: 'D2', routeName: 'D2', routeColor: '#6e1d72' },
+      ],
       liveArrivalMessage: 'Live times unavailable',
     }, reminder({ enable }))
 
     // One route choice per route even though the same route can appear in both lists.
-    await user.click(screen.getByRole('button', { name: /Route A1/ }))
-    await user.click(screen.getByRole('option', { name: 'D2' }))
-    await user.click(screen.getByRole('button', { name: 'Remind me' }))
+    await user.click(screen.getByRole('button', { name: 'Choose reminder route' }))
+    await user.click(screen.getByRole('button', { name: 'Remind me for route D2' }))
+    await user.click(screen.getByRole('button', { name: /Remind me before route D2/ }))
 
     // The default two-minute lead time travels with the route, never one without the other.
     expect(enable).toHaveBeenCalledWith('D2', 120)

@@ -555,9 +555,11 @@ describe('live bus markers', () => {
     expect(popup?.style.getPropertyValue('--live-bus-route-color')).toBe('#123456')
     expect(popup?.style.getPropertyValue('--live-bus-route-text')).toBe('#ffffff')
     expect(popup?.querySelector('.live-bus-popup-next-name')?.textContent).toBe('Stop B')
-    expect(popup?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('Medium crowding')
-    expect(popup?.querySelector('.live-bus-popup-load-value')?.getAttribute('aria-label')).toBe('Estimated crowding: medium')
-    expect(popup?.querySelector('.live-bus-popup-load-value')?.getAttribute('data-load-level')).toBe('medium')
+    const crowding = popup?.querySelector('.live-bus-popup-crowding')
+    expect(crowding?.getAttribute('aria-label')).toBe('Estimated crowding: medium')
+    expect(crowding?.getAttribute('data-load-level')).toBe('medium')
+    expect(crowding?.querySelectorAll('.live-bus-popup-crowding-icon')).toHaveLength(3)
+    expect(crowding?.querySelectorAll('.live-bus-popup-crowding-icon[data-filled="true"]')).toHaveLength(2)
     const stopAction = popup?.querySelector<HTMLButtonElement>('.live-bus-popup-stop-action')
     expect(stopAction?.textContent).toBe('Stop B›')
     expect(stopAction?.getAttribute('aria-label')).toBe('View details for Stop B bus stop')
@@ -577,7 +579,9 @@ describe('live bus markers', () => {
 
     const popup = markerHarness.markers[0]?.popupContent
     expect(popup?.querySelector('.live-bus-popup-next-name')?.textContent).toBe('Unavailable')
-    expect(popup?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('Crowding unknown')
+    const crowding = popup?.querySelector('.live-bus-popup-crowding')
+    expect(crowding?.getAttribute('aria-label')).toBe('Crowding estimate unavailable')
+    expect(crowding?.querySelectorAll('.live-bus-popup-crowding-icon[data-filled="true"]')).toHaveLength(0)
     expect(popup?.querySelector('.live-bus-popup-stop-action')).toBeNull()
     expect(popup?.style.getPropertyValue('--live-bus-route-color')).toBe('')
     markers.dispose()
@@ -715,7 +719,9 @@ describe('live bus markers', () => {
     popup?.openPopup()
     const openedContent = popup?.content
     expect(openedContent).not.toBe(initialContent)
-    expect(openedContent?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('High crowding')
+    expect(openedContent?.querySelector('.live-bus-popup-crowding')?.getAttribute('aria-label'))
+      .toBe('Estimated crowding: high')
+    expect(openedContent?.querySelectorAll('.live-bus-popup-crowding-icon[data-filled="true"]')).toHaveLength(3)
 
     markers.setVehicles([{
       ...first,
@@ -725,7 +731,9 @@ describe('live bus markers', () => {
       expiresAt: '2026-11-01T00:02:30.000Z',
     }], true)
     expect(popup?.content).not.toBe(openedContent)
-    expect(popup?.content?.querySelector('.live-bus-popup-load-value')?.textContent).toBe('Low crowding')
+    expect(popup?.content?.querySelector('.live-bus-popup-crowding')?.getAttribute('aria-label'))
+      .toBe('Estimated crowding: low')
+    expect(popup?.content?.querySelectorAll('.live-bus-popup-crowding-icon[data-filled="true"]')).toHaveLength(1)
     markers.dispose()
   })
 

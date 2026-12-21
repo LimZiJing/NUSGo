@@ -504,7 +504,9 @@
 }
 
 .live-bus-status {
+  display: inline-flex;
   max-width: 180px;
+  align-items: center;
   margin: 0;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
@@ -562,32 +564,40 @@
   overflow-wrap: anywhere;
 }
 
-.live-bus-popup-load-value {
-  display: flex;
+.live-bus-popup-crowding {
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
   color: var(--load-level-unknown);
-  font: 500 var(--font-size-xs)/1.3 var(--sans);
 }
 
-.live-bus-popup-load-value::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  content: '';
+.live-bus-popup-crowding[data-load-level='low'] {
+  --crowding-level-color: var(--load-level-low);
 }
 
-.live-bus-popup-load-value[data-load-level='low'] {
-  color: var(--load-level-low);
+.live-bus-popup-crowding[data-load-level='medium'] {
+  --crowding-level-color: var(--load-level-medium);
 }
 
-.live-bus-popup-load-value[data-load-level='medium'] {
-  color: var(--load-level-medium);
+.live-bus-popup-crowding[data-load-level='high'] {
+  --crowding-level-color: var(--load-level-high);
 }
 
-.live-bus-popup-load-value[data-load-level='high'] {
-  color: var(--load-level-high);
+.live-bus-popup-crowding-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.live-bus-popup-crowding-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Filled icons carry the level; unfilled stay muted, so an unknown estimate reads as 0 of 3. */
+.live-bus-popup-crowding-icon[data-filled='true'] {
+  color: var(--crowding-level-color, var(--load-level-unknown));
 }
 
 .live-bus-popup-stop-action {

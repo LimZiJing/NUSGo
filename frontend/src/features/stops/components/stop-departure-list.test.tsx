@@ -8,8 +8,8 @@ import { StopDepartureList } from './stop-departure-list'
 afterEach(cleanup)
 
 describe('StopDepartureList', () => {
-  it('marks the empty timing state for muted card styling', () => {
-    render(
+  it('marks the empty timing state with an icon status line', () => {
+    const { container } = render(
       <StopDepartureList
         departures={[]}
         publicServices={[]}
@@ -17,7 +17,26 @@ describe('StopDepartureList', () => {
       />,
     )
 
-    expect(screen.getByText('No bus timings available.').className).toBe('stop-departure-list-empty')
+    const empty = container.querySelector('.stop-departure-list-empty')
+    expect(empty?.getAttribute('role')).toBe('status')
+    expect(within(empty as HTMLElement).getByText('No timings').getAttribute('aria-hidden')).toBe('true')
+    expect(within(empty as HTMLElement).getByText('No bus timings available.')).toBeTruthy()
+  })
+
+  it('shows updating as a spinner and unavailable times as an icon with a live phrase', () => {
+    const { container } = render(
+      <StopDepartureList
+        departures={[]}
+        liveArrivalMessage="Updating…"
+        publicServices={[]}
+        onSelectRoute={vi.fn()}
+      />,
+    )
+
+    const status = container.querySelector('.stop-departure-list-empty')
+    expect(status?.querySelector('.status-spinner')).not.toBeNull()
+    expect(within(status as HTMLElement).getByText('Updating arrival times')).toBeTruthy()
+    expect(screen.queryByText('Updating…')).toBeNull()
   })
 
   it('announces minute timings as minutes regardless of their visual symbol', () => {
@@ -279,7 +298,7 @@ describe('StopDepartureList', () => {
     )
 
     expect(screen.getByText('Starts 7:04 AM')).toBeTruthy()
-    expect(screen.getByText('No live timing')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'No live timing' })).toBeTruthy()
     expect(document.querySelectorAll('.stop-departure-status')).toHaveLength(2)
   })
 
@@ -296,9 +315,9 @@ describe('StopDepartureList', () => {
       />,
     )
 
-    expect(screen.getByText('No estimate available')).toBeTruthy()
-    expect(screen.getByText('Not in operation')).toBeTruthy()
-    expect(screen.getByText('Live timing unavailable')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'No estimate available' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Not in operation' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Live timing unavailable' })).toBeTruthy()
   })
 
   it('shows a public service start time when live arrivals are unavailable', () => {

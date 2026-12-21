@@ -282,9 +282,9 @@ describe('mobile Stops tab state', () => {
     await waitFor(() => expect(screen.getByText('5′')).toBeTruthy())
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
-    await user.click(screen.getByRole('button', { name: 'Appearance' }))
-    await user.click(screen.getByRole('button', { name: '12 minutes shown as 12m' }))
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
+    await user.click(await screen.findByRole('button', { name: 'Appearance' }))
+    await user.click(await screen.findByRole('button', { name: '12 minutes shown as 12m' }))
     expect(localStorage.getItem('navus:minute-format:v1')).toBe('m')
 
     await user.click(screen.getByRole('button', { name: 'Back to Settings' }))
@@ -386,9 +386,9 @@ describe('mobile Stops tab state', () => {
     const initialSnapOffset = stopsSheet.style.getPropertyValue('--drawer-snap-point-offset')
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Add waypoint' }))
-    expect(screen.getByRole('textbox', { name: 'Name' })).toBeTruthy()
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('button', { name: 'Add waypoint' }, { timeout: 5000 }))
+    expect(await screen.findByRole('textbox', { name: 'Name' }, { timeout: 5000 })).toBeTruthy()
 
     window.dispatchEvent(new Event('resize'))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -404,12 +404,12 @@ describe('mobile Stops tab state', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Add waypoint' }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: 'Add waypoint' }))
 
     expect(screen.getByRole('heading', { name: 'Add waypoint' })).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to previous view' }))
-    expect(screen.getByRole('textbox', { name: 'Name' })).toBeTruthy()
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toBeTruthy()
     expect(screen.queryByRole('spinbutton', { name: 'Latitude' })).toBeNull()
     expect(document.activeElement).not.toBe(screen.getByRole('textbox', { name: 'Name' }))
   })

@@ -54,25 +54,17 @@ import { useExplorePanelFocus } from '../features/explore/hooks/use-explore-pane
 import { usePlanTripForm } from '../features/plan/hooks/use-plan-trip-form'
 import { useShuttleVehicles } from '../features/live-buses/hooks/use-shuttle-vehicles'
 import { LiveBusToggle } from '../features/live-buses/components/live-bus-toggle'
-import { SettingsContent } from '../features/settings/settings-content'
-import { getSettingsSectionTitle, type SettingsSectionId } from '../features/settings/settings-section'
+import { getSettingsSectionTitle } from '../features/settings/settings-section'
+import { useSettingsNavigation } from '../features/settings/use-settings-navigation'
 import { buildBasePathUrl } from '../infrastructure/data/json'
 import type { MinuteFormat } from '../domain/trip/minute-format'
 import {
   readMinuteFormatPreference,
   saveMinuteFormatPreference,
 } from '../ui/minute-format-preference'
-import { MoreMenu } from '../features/more/more-menu'
-import { ReleaseNotes } from '../features/releases/release-notes'
-import {
-  PersonalWaypointForm,
-  PersonalWaypointDetails,
-  PersonalWaypointPlacement,
-  PersonalWaypointsHome,
-  PersonalWaypointListActions,
-  usePersonalWaypointWorkflow,
-  usePersonalWaypointCategoryVisibility,
-} from '../features/waypoints/personal'
+import { usePersonalWaypointWorkflow } from '../features/waypoints/personal/hooks/use-personal-waypoint-workflow'
+import { usePersonalWaypointCategoryVisibility } from '../features/waypoints/personal/hooks/use-personal-waypoint-category-visibility'
+import { usePersonalWaypointPanelState } from '../features/waypoints/personal/use-personal-waypoint-panel-state'
 import { createLocalPersonalWaypointStore } from '../infrastructure/data/local-personal-waypoint-store'
 import { createLocalPersonalWaypointCategoryVisibilityStore } from '../infrastructure/data/local-personal-waypoint-category-visibility-store'
 import {
@@ -91,26 +83,24 @@ import { isValidLocationCoordinates } from '../domain/location/coordinates'
 import { createPersonalWaypointTripEndpoint } from '../domain/trip/personal-waypoint-endpoints'
 import type { PersonalWaypoint } from '../domain/waypoints/personal/personal-waypoint'
 import { CommunityWaypointPanel } from '../features/waypoints/community/community-waypoint-panel'
-import { CommunityWaypointSubmissionForm } from '../features/waypoints/community/submission/form'
 import { useCommunityWaypointDiscovery } from '../features/waypoints/community/use-community-waypoint-discovery'
-import type { CommunityWaypoint } from '@nusgo/shared/waypoints/community'
+import { useCommunitySubmissionState } from '../features/waypoints/community/submission/use-community-submission-state'
+import {
+  CommunityWaypointSubmissionFormScreen,
+  MoreMenuScreen,
+  PersonalWaypointDetailsScreen,
+  PersonalWaypointFormScreen,
+  PersonalWaypointListActionsScreen,
+  PersonalWaypointPlacementScreen,
+  PersonalWaypointsHomeScreen,
+  ReleaseNotesScreen,
+  SettingsContentScreen,
+} from './composition/lazy-more-screens'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
 import type { ShuttleArrivalSnapshot } from '../domain/transit/arrivals'
 import type { PublicBusArrivalSnapshot } from '../domain/transit/public-bus-arrivals'
 import type { StopsArrivalLoader } from '../features/stops/hooks/use-stops-arrivals'
 import type { StopsServiceWindowsLoader } from '../features/stops/hooks/use-stops-service-windows'
-
-interface PersonalWaypointPanelReturnTarget {
-  readonly page: MorePanelPage
-  readonly detent: MobileSheetDetent
-  readonly focusTarget: HTMLElement | null
-}
-
-// Keep the selected place with the panel location that opened its details.
-interface PersonalWaypointDetailsSelection {
-  readonly waypointId: string
-  readonly returnTarget: PersonalWaypointPanelReturnTarget
-}
 
 const EMPTY_PERSONAL_WAYPOINTS: readonly PersonalWaypoint[] = []
 
@@ -141,23 +131,49 @@ function App() {
   const [session, setSession] = useState<NavigationSession | null>(null)
   const [morePage, setMorePage] = useState<MorePanelPage>('closed')
   const [moreSheetDetent, setMoreSheetDetent] = useState<MobileSheetDetent>('partial')
-  const [selectedSettingsSection, setSelectedSettingsSection] = useState<SettingsSectionId | null>(null)
-  const [isEditingPersonalWaypoints, setIsEditingPersonalWaypoints] = useState(false)
-  const [hasPersonalWaypointSearchFilter, setHasPersonalWaypointSearchFilter] = useState(false)
-  const [personalWaypointEditReturnPage, setPersonalWaypointEditReturnPage] = useState<'waypoints' | 'waypoint-details'>('waypoint-details')
-  const [placementReturnPage, setPlacementReturnPage] = useState<'creating' | 'editing-waypoint' | null>(null)
-  const [personalWaypointDetails, setPersonalWaypointDetails] = useState<PersonalWaypointDetailsSelection | null>(null)
+  const { activeSection: selectedSettingsSection, setActiveSection: setSelectedSettingsSection, resetActiveSection: resetSettingsSection } = useSettingsNavigation()
+  const [moreScreenReadyRevision, setMoreScreenReadyRevision] = useState(0)
+  const skipScreenReadyFocusPageRef = useRef<MorePanelPage | null>(null)
+  const handleWaypointsScreenReady = useCallback((): void => {
+    if (skipScreenReadyFocusPageRef.current === 'waypoints') {
+      skipScreenReadyFocusPageRef.current = null
+      return
+    }
+    setMoreScreenReadyRevision((revision) => revision + 1)
+  }, [])
+  const handlePersonalFormReady = useCallback((): void => {
+    setMoreScreenReadyRevision((revision) => revision + 1)
+  }, [])
+  const {
+    isEditingPersonalWaypoints,
+    setIsEditingPersonalWaypoints,
+    hasPersonalWaypointSearchFilter,
+    setHasPersonalWaypointSearchFilter,
+    personalWaypointEditReturnPage,
+    setPersonalWaypointEditReturnPage,
+    personalWaypointDetails,
+    setPersonalWaypointDetails,
+    selectedPersonalWaypointCategory,
+    setSelectedPersonalWaypointCategory,
+    placementReturnPage,
+    setPlacementReturnPage,
+  } = usePersonalWaypointPanelState<MorePanelPage, MobileSheetDetent>()
   const selectedPersonalWaypointId = personalWaypointDetails?.waypointId ?? null
-  const [selectedPersonalWaypointCategory, setSelectedPersonalWaypointCategory] = useState<string | null>(null)
   const pendingWaypointReturnFocusRef = useRef<HTMLElement | null>(null)
-  const [communitySubmissionWaypoint, setCommunitySubmissionWaypoint] = useState<CommunityWaypoint | null>(null)
-  const [communitySubmissionCoordinate, setCommunitySubmissionCoordinate] = useState<WaypointCoordinate>(
-    DEFAULT_PERSONAL_WAYPOINT_COORDINATE,
-  )
-  const [communitySubmissionLocationStatus, setCommunitySubmissionLocationStatus] = useState<'locating' | 'ready' | 'required'>('required')
-  const [communitySubmissionLocationAccuracy, setCommunitySubmissionLocationAccuracy] = useState<number | null>(null)
-  const [communitySubmissionReturnPage, setCommunitySubmissionReturnPage] = useState<'menu' | 'explore'>('menu')
-  const [isCommunitySubmissionPending, setIsCommunitySubmissionPending] = useState(false)
+  const {
+    communitySubmissionWaypoint,
+    setCommunitySubmissionWaypoint,
+    communitySubmissionCoordinate,
+    setCommunitySubmissionCoordinate,
+    communitySubmissionLocationStatus,
+    setCommunitySubmissionLocationStatus,
+    communitySubmissionLocationAccuracy,
+    setCommunitySubmissionLocationAccuracy,
+    communitySubmissionReturnPage,
+    setCommunitySubmissionReturnPage,
+    isCommunitySubmissionPending,
+    setIsCommunitySubmissionPending,
+  } = useCommunitySubmissionState()
   const communitySubmissionReturnFocusRef = useRef<HTMLElement | null>(null)
   const communitySubmissionPlacementFocusRef = useRef<HTMLButtonElement | null>(null)
   const [personalWaypointStore] = useState(createLocalPersonalWaypointStore)
@@ -332,7 +348,7 @@ function App() {
     setCommunitySubmissionCoordinate({ longitude: coordinate[0], latitude: coordinate[1] })
     setCommunitySubmissionLocationStatus('ready')
     setCommunitySubmissionLocationAccuracy(null)
-  }, [])
+  }, [setCommunitySubmissionCoordinate, setCommunitySubmissionLocationAccuracy, setCommunitySubmissionLocationStatus])
   // A typed or pasted coordinate can be anywhere, so bring the pin into view as well as moving it.
   const applyTypedWaypointCoordinate = useCallback((coordinate: WaypointCoordinate): void => {
     updatePersonalWaypointDraft({ coordinate })
@@ -343,7 +359,7 @@ function App() {
     setCommunitySubmissionLocationStatus('ready')
     setCommunitySubmissionLocationAccuracy(null)
     commands.panToCoordinate([coordinate.longitude, coordinate.latitude])
-  }, [commands])
+  }, [commands, setCommunitySubmissionCoordinate, setCommunitySubmissionLocationAccuracy, setCommunitySubmissionLocationStatus])
   const focusPersonalWaypoint = useCallback((waypoint: PersonalWaypoint): void => {
     commands.focusPersonalWaypoint(waypoint)
   }, [commands])
@@ -356,7 +372,7 @@ function App() {
     setPersonalWaypointDetails(null)
     setMorePage(returnTarget?.page ?? 'waypoints')
     setMoreSheetDetent(returnTarget?.detent ?? 'full')
-  }, [personalWaypointDetails])
+  }, [personalWaypointDetails, setPersonalWaypointDetails])
   const openPersonalWaypointDetails = useCallback((
     waypointId: string,
     returnPage: MorePanelPage,
@@ -373,17 +389,17 @@ function App() {
     })
     setMoreSheetDetent('full')
     setMorePage('waypoint-details')
-  }, [])
+  }, [setPersonalWaypointDetails])
   const openPersonalWaypointCategory = useCallback((category: string): void => {
     focusCategoryPickerAfterBackRef.current = false
     setSelectedPersonalWaypointCategory(category)
     openCategoryPicker()
-  }, [openCategoryPicker])
+  }, [openCategoryPicker, setSelectedPersonalWaypointCategory])
   const backToPersonalWaypointCategories = useCallback((): void => {
     focusCategoryPickerAfterBackRef.current = true
     setSelectedPersonalWaypointCategory(null)
     openCategoryPicker()
-  }, [openCategoryPicker])
+  }, [openCategoryPicker, setSelectedPersonalWaypointCategory])
   const handlePersonalWaypointMapSelection = useCallback((waypointId: string, trigger: HTMLButtonElement): void => {
     if (morePage === 'editing-waypoint' || waypointPlacementActive) return
     if (personalWaypointDetails) {
@@ -391,7 +407,7 @@ function App() {
       return
     }
     openPersonalWaypointDetails(waypointId, morePage, moreSheetDetent, trigger)
-  }, [morePage, moreSheetDetent, openPersonalWaypointDetails, personalWaypointDetails, waypointPlacementActive])
+  }, [morePage, moreSheetDetent, openPersonalWaypointDetails, personalWaypointDetails, setPersonalWaypointDetails, waypointPlacementActive])
   const personalWaypointsForMap = personalWaypoints.readResult.kind === 'ready'
     ? personalWaypoints.readResult.waypoints
     : EMPTY_PERSONAL_WAYPOINTS
@@ -547,7 +563,7 @@ function App() {
       if (needsLocationRestart) commands.locateUser()
       else commands.enableLocationTracking()
     }
-  }, [commands, session, state.location])
+  }, [commands, session, state.location, setCommunitySubmissionCoordinate, setCommunitySubmissionLocationAccuracy, setCommunitySubmissionLocationStatus, setCommunitySubmissionReturnPage, setCommunitySubmissionWaypoint, setIsCommunitySubmissionPending])
   const beginCommunityCorrection = useCallback((waypointId: string, trigger: HTMLButtonElement): void => {
     const waypoint = communityWaypoints.find(({ id }) => id === waypointId)
     if (!waypoint) return
@@ -560,7 +576,7 @@ function App() {
     communitySubmissionReturnFocusRef.current = trigger
     setMoreSheetDetent('full')
     setMorePage('community-submission')
-  }, [communityWaypoints])
+  }, [communityWaypoints, setCommunitySubmissionCoordinate, setCommunitySubmissionLocationAccuracy, setCommunitySubmissionLocationStatus, setCommunitySubmissionReturnPage, setCommunitySubmissionWaypoint, setIsCommunitySubmissionPending])
   const communityContent = (
     <CommunityWaypointPanel
       discovery={communityDiscovery}
@@ -578,7 +594,7 @@ function App() {
     setMorePage('closed')
     setMoreSheetDetent('partial')
     setIsEditingPersonalWaypoints(false)
-  }, [appNavigation])
+  }, [appNavigation, setPersonalWaypointDetails, setIsEditingPersonalWaypoints])
   // Feature hooks own view behavior; App wires their bindings into the content components.
   const explorePanelFocus = useExplorePanelFocus({
     state: state.exploreState,
@@ -976,7 +992,7 @@ function App() {
   }
   const openSettings = (): void => {
     setIsEditingPersonalWaypoints(false)
-    setSelectedSettingsSection(null)
+    resetSettingsSection()
     setMoreSheetDetent('full')
     setMorePage('settings')
   }
@@ -1105,6 +1121,9 @@ function App() {
     communitySubmissionReturnPage,
     isCommunitySubmissionPending,
     selectedSettingsSection,
+    setIsEditingPersonalWaypoints,
+    setPlacementReturnPage,
+    setSelectedSettingsSection,
   ])
   const closeMore = goBackInMore
   const toggleMore = (): void => {
@@ -1151,7 +1170,7 @@ function App() {
     setMoreSheetDetent('full')
   }
   const personalWaypointHeaderAction = morePage === 'waypoints' && canEditPersonalWaypoints
-    ? <PersonalWaypointListActions
+    ? <PersonalWaypointListActionsScreen
       editing={isEditingPersonalWaypoints}
       hasSearchFilter={hasPersonalWaypointSearchFilter}
       onToggleEditing={() => setIsEditingPersonalWaypoints((editing) => !editing)}
@@ -1170,6 +1189,7 @@ function App() {
       } else if (isMoreOpen && morePage === 'waypoints') personalWaypointsInitialFocusRef.current?.focus()
       else if (isMoreOpen) moreInitialFocusRef.current?.focus()
       else moreEntryButtonRef.current?.focus()
+      skipScreenReadyFocusPageRef.current = morePage
       moreWasOpenRef.current = isMoreOpen
       skipMoreFocusRestoreRef.current = false
       return
@@ -1196,7 +1216,7 @@ function App() {
     }
     moreWasOpenRef.current = isMoreOpen
     skipMoreFocusRestoreRef.current = false
-  }, [activePersonalWaypointCategory, isMobileViewport, isMoreOpen, morePage])
+  }, [activePersonalWaypointCategory, isMobileViewport, isMoreOpen, morePage, moreScreenReadyRevision])
 
   useEffect(() => {
     if (morePage === 'closed') return
@@ -1234,14 +1254,14 @@ function App() {
           onZoomOut={commands.zoomOut}
           onResetNorth={commands.resetNorth}
         />
-        {morePage === 'placing' && <PersonalWaypointPlacement
+        {morePage === 'placing' && <PersonalWaypointPlacementScreen
           coordinate={personalWaypoints.draft.coordinate}
           onUseMapCentre={mapCenter && !isMapMoving ? () => updatePersonalWaypointDraft({ coordinate: mapCenter }) : undefined}
           onApplyCoordinate={applyTypedWaypointCoordinate}
           onContinue={() => setMorePage(placementReturnPage ?? 'creating')}
           onCancel={cancelWaypointPlacement}
         />}
-        {morePage === 'community-placing' && <PersonalWaypointPlacement
+        {morePage === 'community-placing' && <PersonalWaypointPlacementScreen
           coordinate={communitySubmissionCoordinate}
           showCurrentLocationAction
           onUseMapCentre={mapCenter && !isMapMoving
@@ -1363,7 +1383,7 @@ function App() {
             initialFocusRef: moreInitialFocusRef,
             onClose: closeMore,
             onDetentChange: setMoreSheetDetent,
-            content: morePage === 'menu' ? <MoreMenu installSection={<PwaInstallSection />}
+            content: morePage === 'menu' ? <MoreMenuScreen installSection={<PwaInstallSection />}
               waypointCount={personalWaypoints.readResult.kind === 'ready'
                 ? personalWaypoints.readResult.waypoints.length
                 : null}
@@ -1371,7 +1391,8 @@ function App() {
               onSuggestCommunityWaypoint={() => beginCommunityWaypointSuggestion()}
               onOpenSettings={openSettings}
               onOpenReleaseNotes={openReleaseNotes}
-            /> : morePage === 'waypoints' ? <PersonalWaypointsHome
+            /> : morePage === 'waypoints' ? <PersonalWaypointsHomeScreen
+              onReady={handleWaypointsScreenReady}
               readResult={personalWaypoints.readResult}
               status={personalWaypoints.statusKind === 'problem' ? personalWaypoints.status : null}
               onAdd={beginWaypointCreation}
@@ -1399,7 +1420,7 @@ function App() {
               categoryBackButtonRef={personalWaypointCategoryBackRef}
               categoryPickerTriggerRef={personalWaypointCategoryPickerRef}
               initialFocusRef={personalWaypointsInitialFocusRef}
-            /> : morePage === 'waypoint-details' ? <PersonalWaypointDetails
+            /> : morePage === 'waypoint-details' ? <PersonalWaypointDetailsScreen
               waypoint={selectedPersonalWaypoint}
               canManage={canManageSelectedPersonalWaypoint}
               onDirections={() => {
@@ -1410,7 +1431,8 @@ function App() {
                 beginPersonalWaypointEdit(selectedPersonalWaypoint, 'waypoint-details')
               }}
               onDelete={deleteSelectedPersonalWaypoint}
-            /> : morePage === 'creating' || morePage === 'editing-waypoint' ? <PersonalWaypointForm
+            /> : morePage === 'creating' || morePage === 'editing-waypoint' ? <PersonalWaypointFormScreen
+              onReady={handlePersonalFormReady}
               draft={personalWaypoints.draft}
               categoryOptions={personalWaypointCategoryOptions}
               issues={personalWaypoints.issues}
@@ -1439,14 +1461,14 @@ function App() {
                 }
               }}
             /> : morePage === 'community-submission' || morePage === 'community-placing' ? (
-              <CommunityWaypointSubmissionForm
+              <CommunityWaypointSubmissionFormScreen
                 waypoint={communitySubmissionWaypoint}
                 coordinate={communitySubmissionCoordinate}
                 locationStatus={communitySubmissionLocationStatus}
                 locationAccuracy={communitySubmissionLocationAccuracy}
                 buildingIndex={state.buildings}
                 venues={state.venues}
-                onAdjustLocation={(trigger) => {
+                onAdjustLocation={(trigger: HTMLButtonElement) => {
                   communitySubmissionPlacementFocusRef.current = trigger
                   setMorePage('community-placing')
                 }}
@@ -1454,8 +1476,8 @@ function App() {
                 onBack={goBackInMore}
                 onPendingChange={setIsCommunitySubmissionPending}
               />
-            ) : morePage === 'release-notes' ? <ReleaseNotes /> : morePage === 'settings' ? (
-              <SettingsContent
+            ) : morePage === 'release-notes' ? <ReleaseNotesScreen /> : morePage === 'settings' ? (
+              <SettingsContentScreen
                 communityWaypointDownloadUrl={buildBasePathUrl('data/community-waypoints.geojson')}
                 themePreference={themePreference}
                 activeSection={selectedSettingsSection}

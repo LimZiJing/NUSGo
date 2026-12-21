@@ -279,14 +279,15 @@ describe('desktop shared navigation shell', () => {
       render(<App />)
 
       await user.click(screen.getByRole('button', { name: 'More' }))
+      await screen.findByRole('button', { name: 'Suggest a waypoint' }, { timeout: 5000 })
       await user.tab()
       await user.tab()
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Suggest a waypoint' }))
       await user.keyboard('{Enter}')
 
       expect(await screen.findByRole('heading', { name: 'Suggest a waypoint' })).toBeTruthy()
-      expect(screen.getByText('Using current location')).toBeTruthy()
-      await user.click(screen.getByRole('radio', { name: 'Water cooler' }))
+      expect(await screen.findByText('Using current location', {}, { timeout: 5000 })).toBeTruthy()
+      await user.click(await screen.findByRole('radio', { name: 'Water cooler' }, { timeout: 5000 }))
       await user.click(screen.getByRole('button', { name: 'Send suggestion' }))
 
       expect(await screen.findByRole('heading', { name: 'Suggestion received' })).toBeTruthy()
@@ -306,10 +307,10 @@ describe('desktop shared navigation shell', () => {
     const view = render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Suggest a waypoint' }))
+    await user.click(await screen.findByRole('button', { name: 'Suggest a waypoint' }))
 
     expect(appHarness.commands.enableLocationTracking).toHaveBeenCalledOnce()
-    expect(screen.getByText('Getting your current location…')).toBeTruthy()
+    expect(await screen.findByText('Getting your current location…')).toBeTruthy()
 
     appHarness.state = {
       ...(appHarness.state as Record<string, unknown>),
@@ -338,11 +339,11 @@ describe('desktop shared navigation shell', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Suggest a waypoint' }))
+    await user.click(await screen.findByRole('button', { name: 'Suggest a waypoint' }))
 
     expect(appHarness.commands.locateUser).toHaveBeenCalledOnce()
     expect(appHarness.commands.enableLocationTracking).not.toHaveBeenCalled()
-    expect(screen.getByText('Getting your current location…')).toBeTruthy()
+    expect(await screen.findByText('Getting your current location…')).toBeTruthy()
   })
 
   it.each(['desktop', 'mobile'] as const)(
@@ -357,7 +358,7 @@ describe('desktop shared navigation shell', () => {
       const trigger = await screen.findByRole('button', { name: 'Suggest a waypoint' })
       await user.click(trigger)
 
-      expect(screen.getByRole('radio', { name: 'Water cooler' })).toBeTruthy()
+      expect(await screen.findByRole('radio', { name: 'Water cooler' })).toBeTruthy()
       await user.click(screen.getByRole('button', { name: 'Cancel' }))
       await waitFor(() => expect(document.activeElement).toBe(trigger))
     },
@@ -433,11 +434,11 @@ describe('desktop shared navigation shell', () => {
     }))
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Suggest a waypoint' }))
-    await user.click(screen.getByRole('radio', { name: 'Water cooler' }))
+    await user.click(await screen.findByRole('button', { name: 'Suggest a waypoint' }))
+    await user.click(await screen.findByRole('radio', { name: 'Water cooler' }))
     await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
 
-    expect(screen.getByRole('region', { name: 'Adjust waypoint location' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Adjust waypoint location' })).toBeTruthy()
     const unavailableCurrentLocation = screen.getByRole('button', { name: 'Use current location' })
     expect(unavailableCurrentLocation.getAttribute('aria-disabled')).toBe('true')
     expect(unavailableCurrentLocation.getAttribute('aria-describedby')).toBeTruthy()
@@ -448,7 +449,7 @@ describe('desktop shared navigation shell', () => {
     act(() => onMapChange?.([103.8, 1.3]))
     await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
 
-    expect(screen.getByText('1.300000° N')).toBeTruthy()
+    expect(await screen.findByText('1.300000° N')).toBeTruthy()
     expect(screen.getByText('103.800000° E')).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Adjust on map' }))
     await user.click(screen.getByRole('button', { name: 'Send suggestion' }))
@@ -867,7 +868,7 @@ describe('push notification navigation', () => {
     const worker = stubServiceWorker()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
 
     clickNotification(worker, '?view=stops')
 
@@ -880,7 +881,7 @@ describe('push notification navigation', () => {
     const worker = stubServiceWorker()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
     clickNotification(worker, url)
     await waitFor(() => expect(screen.getByRole('region', { name: 'Stops' }).contains(document.activeElement)).toBe(true))
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'More' }))
@@ -1105,7 +1106,7 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Release notes' }))
+    await user.click(await screen.findByRole('button', { name: 'Release notes' }))
     const panel = document.querySelector('.more-panel-surface')
     expect(panel?.getAttribute('data-page')).toBe('release-notes')
     expect(panel?.getAttribute('data-detent')).toBe('full')
@@ -1122,11 +1123,11 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Release notes' }))
+    await user.click(await screen.findByRole('button', { name: 'Release notes' }))
     const panel = document.querySelector('.more-panel-surface')
     expect(panel?.getAttribute('data-page')).toBe('release-notes')
     expect(screen.getByRole('heading', { name: 'Release notes' })).toBeTruthy()
-    expect(screen.getByText('No release history is available yet.')).toBeTruthy()
+    expect(await screen.findByText('No release history is available yet.')).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to previous view' }))
 
     await user.keyboard('{Escape}')
@@ -1152,10 +1153,10 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
     const sheet = document.querySelector('.more-panel-surface')
     expect(sheet?.getAttribute('data-detent')).toBe('full')
-    const trigger = screen.getByRole('button', { name: 'Waypoint list options' })
+    const trigger = await screen.findByRole('button', { name: 'Waypoint list options' })
     await user.click(trigger)
     if (focusTarget === 'menu item') screen.getByRole('button', { name: 'Edit list' }).focus()
 
@@ -1222,8 +1223,8 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
     expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledWith(waypoint)
 
     await user.click(screen.getByRole('button', { name: 'Directions to Quiet bench, Rest spot' }))
@@ -1239,10 +1240,10 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Explore' }))
     expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-page')).toBe('waypoint-details')
-    await user.click(screen.getByRole('button', { name: 'Directions' }))
+    await user.click(await screen.findByRole('button', { name: 'Directions' }))
     expect(appHarness.commands.navigateToEndpoint).toHaveBeenCalledTimes(2)
     expect(appHarness.commands.navigateToEndpoint).toHaveBeenLastCalledWith(expect.objectContaining({
       kind: 'personal-waypoint',
@@ -1389,10 +1390,9 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
     const panel = document.querySelector('.more-panel-surface')
-    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
-
+    expect(await screen.findByRole('button', { name: 'Add waypoint' })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /Categories/ }))
     await user.click(screen.getByRole('checkbox', { name: 'Show Food & drink markers' }))
     expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
@@ -1437,18 +1437,19 @@ describe('More surface', () => {
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'My waypoints' }))
-    await user.click(screen.getByRole('button', { name: /Categories/ }))
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
+    await user.click(await screen.findByRole('button', { name: /Categories/ }))
     await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
 
     const panel = document.querySelector('.more-panel-surface')
     expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
-    expect(screen.getByText('Near the garden')).toBeTruthy()
+    expect(await screen.findByText('Near the garden')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Edit waypoint' }))
     expect(panel?.getAttribute('data-page')).toBe('editing-waypoint')
-    await user.clear(screen.getByLabelText('Name'))
-    await user.type(screen.getByLabelText('Name'), 'Shaded bench')
+    const nameInput = await screen.findByLabelText('Name')
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Shaded bench')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(panel?.getAttribute('data-page')).toBe('waypoint-details')
@@ -1542,7 +1543,7 @@ describe('More surface', () => {
     const user = userEvent.setup()
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(await screen.findByRole('button', { name: 'Settings' }))
     const panel = document.querySelector<HTMLElement>('.more-panel-surface')
     expect(panel?.dataset.detent).toBe('full')
 

@@ -15,8 +15,8 @@ Use `var(--sans)` for all text (`font: 600 14px/1.2 var(--sans)`). Do not write 
 | `--font-size-md` | 14px | Body text and everyday controls |
 | `--font-size-lg` | 16px | Prominent controls, section titles on mobile |
 | `--font-size-xl` | 18px | Panel titles |
-| `--font-size-2xl` | 20px | Larger titles |
-| `--font-size-3xl` | 24px | Stop and venue headings |
+| `--font-size-2xl` | 20px | Detail and panel headings |
+| `--font-size-3xl` | 24px | Large headings (waypoints, route browser) |
 
 - **12px is the minimum.** Nothing is set below 12px. This is a product decision for legibility on small screens; WCAG 2.2 has no minimum text size (it requires text to resize to 200%, SC 1.4.4).
 - Display sizes above 24px (30, 36 and 56px today) keep literal values until a use shows they need a token.

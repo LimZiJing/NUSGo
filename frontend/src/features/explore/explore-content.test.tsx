@@ -107,7 +107,7 @@ describe('ExploreContent', () => {
 
     expect(markup).toContain('id="explore-venue-detail-heading"')
     expect(markup).toContain('>COM1-0210</h3>')
-    expect(markup).toContain('<p class="venue-detail-name">Computing 1, Level 2</p>')
+    expect(markup).toContain('<p class="venue-detail-name recipe-detail-subname">Computing 1, Level 2</p>')
     expect(markup).toContain('Floor 2 · Computing 1')
     expect(markup).not.toContain('venue-detail-coordinates')
     expect(markup).not.toContain('1.300000, 103.770000')

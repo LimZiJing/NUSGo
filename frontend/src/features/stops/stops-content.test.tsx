@@ -50,17 +50,19 @@ describe('StopsContent', () => {
 
     expect(screen.getByRole('button', { name: 'Back to stops' })).toBeTruthy()
     const stopHeading = screen.getByRole('heading', { name: 'University Hall, bus stop' })
-    expect(stopHeading.querySelector('.location-identity-icon--stop[aria-hidden="true"]')).toBeTruthy()
+    expect(container.querySelector('.stop-identity .location-identity-icon--stop[aria-hidden="true"]')).toBeTruthy()
     expect(screen.getByText('SR7')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Add University Hall, bus stop to favourites' }).getAttribute('aria-pressed'))
       .toBe('false')
 
     const content = screen.getByTestId('stop-detail')
-    const order = ['University Hall', 'Navigate', 'Opposite stop']
+    const order = ['University Hall', 'SR7', 'Opposite stop', 'Navigate']
     const contentText = content.textContent ?? ''
     expect(order.map((label) => contentText.indexOf(label))).toEqual(
       [...order].map((label) => contentText.indexOf(label)).sort((a, b) => a - b),
     )
+    expect(stopHeading.closest('.stop-identity')).toBeTruthy()
+    expect(content.querySelector('.stop-actions')?.textContent).not.toContain('Opposite stop')
     expect(within(screen.getByRole('list', { name: 'Bus timings' })).getAllByRole('listitem'))
       .toHaveLength(3)
     expect(screen.getByRole('img', { name: 'No live timing' })).toBeTruthy()

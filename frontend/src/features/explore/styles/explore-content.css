@@ -173,13 +173,7 @@
 }
 
 .explore-content-detail h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
-  color: var(--text-primary);
-  font: 600 var(--font-size-2xl)/1.2 var(--sans);
-  text-align: left;
 }
 
 .location-identity-icon {
@@ -194,28 +188,14 @@
   stroke-width: 1.75;
 }
 
-.venue-detail-identity > h3:focus {
+.venue-detail-identity .venue-detail-title:focus {
   outline: none;
-}
-
-.venue-detail-identity {
-  display: grid;
-  gap: 2px;
-}
-
-.venue-detail-name {
-  color: var(--text-primary);
-  font-size: var(--font-size-md);
-  line-height: 1.3;
-  text-align: left;
 }
 
 .venue-detail-location {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--text-primary);
-  text-align: left;
 }
 
 .venue-detail-icon {
@@ -236,19 +216,13 @@
   gap: 8px;
 }
 
-.venue-detail-actions .navigate-button {
-  flex: 1 1 0;
-  justify-content: center;
-}
-
 .venue-detail-actions .venue-building-picker {
-  flex: 1 1 8rem;
+  flex: 0 1 11rem;
 }
 
 .explore-content-detail .venue-detail-action {
   display: inline-flex;
   align-items: center;
-  flex: 1 1 0;
   justify-content: center;
   align-self: flex-start;
   gap: 8px;
@@ -558,10 +532,6 @@
 
   .explore-content .explore-content-results {
     max-height: 28dvh;
-  }
-
-  .explore-content-detail h3 {
-    font-size: var(--font-size-3xl);
   }
 
   .explore-content .segmented-control-option:focus-visible,

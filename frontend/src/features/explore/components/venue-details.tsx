@@ -122,24 +122,27 @@ export function VenueDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      <div className="venue-detail-identity">
-        <h3
-          id="explore-venue-detail-heading"
-          ref={headingRef}
-          tabIndex={-1}
-          aria-label={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
-        >
-          <VenueIcon venue={venue.venue} />
-          {presentation.title}
-        </h3>
-        <p className="venue-detail-name">{presentation.detail}</p>
+      <div className="venue-detail-identity recipe-detail-identity">
+        <span className="recipe-detail-icon"><VenueIcon venue={venue.venue} /></span>
+        <div className="recipe-detail-copy">
+          <h3
+            id="explore-venue-detail-heading"
+            className="venue-detail-title recipe-detail-title"
+            ref={headingRef}
+            tabIndex={-1}
+            aria-label={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
+          >
+            {presentation.title}
+          </h3>
+          <p className="venue-detail-name recipe-detail-subname">{presentation.detail}</p>
+          {floorAndBuilding && (
+            <p className="venue-detail-location recipe-detail-subname">
+              <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
+              <span>{floorAndBuilding}</span>
+            </p>
+          )}
+        </div>
       </div>
-      {floorAndBuilding && (
-        <p className="venue-detail-location">
-          <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
-          <span>{floorAndBuilding}</span>
-        </p>
-      )}
       <div className="venue-detail-actions">
         <NavigateButton
           disabled={!hasCoordinates}
@@ -192,17 +195,20 @@ export function BuildingDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      <div className="venue-detail-identity">
-        <h3
-          id="explore-venue-detail-heading"
-          ref={headingRef}
-          tabIndex={-1}
-          aria-label={`${building.name}, building`}
-        >
-          <BuildingIcon className="location-identity-icon location-identity-icon--building" />
-          {building.name}
-        </h3>
-        {sharedAddress && <p className="venue-detail-name">{sharedAddress}</p>}
+      <div className="venue-detail-identity recipe-detail-identity">
+        <BuildingIcon className="location-identity-icon location-identity-icon--building recipe-detail-icon" />
+        <div className="recipe-detail-copy">
+          <h3
+            id="explore-venue-detail-heading"
+            className="venue-detail-title recipe-detail-title"
+            ref={headingRef}
+            tabIndex={-1}
+            aria-label={`${building.name}, building`}
+          >
+            {building.name}
+          </h3>
+          {sharedAddress && <p className="venue-detail-name recipe-detail-subname">{sharedAddress}</p>}
+        </div>
       </div>
       {!hasChips && buildings.length > 1 && sharedAddress && (
         <p className="recipe-status-row venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>

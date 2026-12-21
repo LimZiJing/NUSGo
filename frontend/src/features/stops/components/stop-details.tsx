@@ -41,65 +41,69 @@ export function StopDetails({
   return (
     <div className="stop-selection" data-testid="stop-detail">
       <BackButton label={backLabel} onClick={onBackToStops} />
-      <div className="stop-identity">
-        <div className="stop-identity-copy">
-          <h2
-            id="stops-content-heading"
-            className="stop-selection-name"
-            aria-label={`${stop.longName}, bus stop`}
-          >
-            <BusIcon className="location-identity-icon location-identity-icon--stop" />
-            <span>{stop.longName}</span>
-          </h2>
-          <span className="stop-id">
-            {stop.id}
+      <div className="stop-identity recipe-detail-identity">
+        <BusIcon className="location-identity-icon location-identity-icon--stop recipe-detail-icon" />
+        <div className="recipe-detail-copy">
+          <div className="stop-identity-heading">
+            <h2
+              id="stops-content-heading"
+              className="stop-selection-name recipe-detail-title"
+              aria-label={`${stop.longName}, bus stop`}
+            >
+              {stop.longName}
+            </h2>
+            <IconButton
+              className="stop-favorite"
+              variant="plain"
+              label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
+              icon={<FavoriteIcon filled={favorite} />}
+              pressed={favorite}
+              onClick={() => onToggleFavorite(stop.id)}
+            />
+          </div>
+          <div className="stop-identity-meta">
+            <span className="stop-id recipe-detail-subname">{stop.id}</span>
+            {oppositeStop ? (
+              <Button
+                className="stop-opposite-link"
+                variant="ghost"
+                label="Opposite stop"
+                trailingIcon={<ChevronRightIcon />}
+                ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
+                onClick={() => onSelectOppositeStop(oppositeStop.id)}
+              />
+            ) : null}
             {(stop.live || stop.pollState === 'failing') && (
               <InfoPill
+                className="stop-identity-status"
                 text={stop.pollState === 'failing' ? 'RETRYING' : 'LIVE'}
                 colorScheme={stop.pollState === 'failing' ? 'error' : 'success'}
                 leadingDot
                 pulse={stop.pollState !== 'idle'}
               />
             )}
-          </span>
+          </div>
         </div>
-        <IconButton
-          className="stop-favorite"
-          variant="plain"
-          label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
-          icon={<FavoriteIcon filled={favorite} />}
-          pressed={favorite}
-          onClick={() => onToggleFavorite(stop.id)}
-        />
       </div>
       <div className="stop-actions">
         <NavigateButton
           ariaLabel="Navigate to this stop"
           onClick={() => onNavigateToStop(stop.id)}
         />
-        {oppositeStop ? (
-          <Button
-            variant="secondary"
-            label="Opposite stop"
-            trailingIcon={<ChevronRightIcon />}
-            ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
-            onClick={() => onSelectOppositeStop(oppositeStop.id)}
+        {reminder && (
+          <AlightReminderControl
+            stopId={stop.id}
+            // Canonical routes remain available while arrivals or service hours are unavailable.
+            routes={stop.reminderRoutes}
+            reminder={reminder}
+            leadTimeSeconds={reminderLeadTime}
           />
-        ) : null}
+        )}
       </div>
       {liveArrivalMessage && (
         <p className="recipe-status-row stop-live-arrival-message" role="status">
           {liveArrivalMessage}
         </p>
-      )}
-      {reminder && (
-        <AlightReminderControl
-          stopId={stop.id}
-          // Canonical routes remain available while arrivals or service hours are unavailable.
-          routes={stop.reminderRoutes}
-          reminder={reminder}
-          leadTimeSeconds={reminderLeadTime}
-        />
       )}
       <div className="recipe-card stop-departures">
         <StopDepartureList

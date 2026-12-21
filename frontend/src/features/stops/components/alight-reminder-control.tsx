@@ -120,7 +120,7 @@ export function AlightReminderControl({
             ? `Stop reminder for route ${watchedRouteId}`
             : `Remind me before route ${selectedRoute?.routeId ?? routeId} arrives`}
           title={description}
-          variant={watchedRouteId ? 'secondary' : 'primary'}
+          variant="secondary"
           icon={watchedRouteId ? <BellRingIcon size={16} /> : <BellIcon size={16} />}
           disabled={reminder.busy || (!watchedRouteId && routeId === '')}
           busy={reminder.busy}

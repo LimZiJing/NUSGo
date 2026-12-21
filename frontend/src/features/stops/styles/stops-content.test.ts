@@ -74,4 +74,11 @@ describe('stop row styles', () => {
     expect(styles).toMatch(/\.stop-card \.stop-live-arrival-message\s*{[^}]*padding:\s*0 var\(--space-2\) var\(--space-2\);/s)
     expect(styles).toMatch(/\.stop-departures \.stop-departure-list\s*{[^}]*margin:\s*0 var\(--space-2\);/s)
   })
+
+  it('keeps detail actions compact in one wrapping row instead of stretching them', () => {
+    expect(styles).not.toMatch(/\.stop-actions > \.button\s*{[^}]*(?:^|[;{\s])flex:\s*1/s)
+    expect(rule(styles, '.stop-actions')).toMatch(/flex-wrap:\s*wrap;/)
+    expect(rule(styles, '.stop-reminder-row .stop-reminder-action')).toMatch(/flex:\s*0 0 auto;/)
+    expect(rule(styles, '.stop-selection-name')).not.toMatch(/font-size/)
+  })
 })

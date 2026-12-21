@@ -15,4 +15,16 @@ describe('shared surface recipes', () => {
     expect(card).toMatch(/background:\s*var\(--surface-card\);/)
     expect(card).not.toMatch(/padding\s*:/)
   })
+
+  it('shares one detail identity scale with the icon pinned to the first title line', () => {
+    const identity = recipes.match(/\.recipe-detail-identity\s*{([^}]*)}/s)?.[1] ?? ''
+    const title = recipes.match(/\.recipe-detail-title\s*{([^}]*)}/s)?.[1] ?? ''
+    const subname = recipes.match(/\.recipe-detail-subname\s*{([^}]*)}/s)?.[1] ?? ''
+
+    expect(identity).toMatch(/grid-template-columns:\s*16px minmax\(0, 1fr\);/)
+    expect(recipes).toMatch(/\.recipe-detail-icon\s*{[^}]*margin-top:\s*var\(--space-1\);/s)
+    expect(title).toMatch(/font:\s*600 var\(--font-size-2xl\)\/1\.2 var\(--sans\);/)
+    expect(subname).toMatch(/font:\s*400 var\(--font-size-md\)\/1\.3 var\(--sans\);/)
+    expect(subname).toMatch(/color:\s*var\(--text-secondary\);/)
+  })
 })

@@ -46,7 +46,7 @@
   visibility: hidden;
 }
 
-/* Centre dot: a solid accent circle with the same glow ring as .bus-stop-marker-nearby. */
+/* Centre dot: a solid accent circle with the nearby-stop glow ring. */
 .nearby-crosshair {
   display: block;
   width: 6px;
@@ -299,19 +299,6 @@
     opacity: .45;
     transform: scale(1.8);
   }
-}
-
-.bus-stop-marker {
-  width: 14px;
-  height: 14px;
-  padding: 0;
-  border: 2px solid var(--map-marker-neutral);
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: var(--shadow-map-stop-marker);
-  box-sizing: border-box;
-  cursor: pointer;
-  appearance: none;
 }
 
 .live-bus-marker {
@@ -637,20 +624,6 @@
   }
 }
 
-/* Placed before selected and journey rules so route and journey colours still win. */
-.bus-stop-marker-nearby {
-  border-width: 2px;
-  border-color: var(--accent);
-  box-shadow: var(--ring-map-nearby-location);
-}
-
-/* A selected or on-route stop fills with the route colour (or the theme accent); other stops stay hollow muted rings. */
-.bus-stop-marker-selected {
-  border-color: var(--bus-stop-selected-color, var(--accent));
-  background: var(--bus-stop-selected-color, var(--accent));
-  box-shadow: var(--shadow-map-selected-stop);
-}
-
 .journey-duration-marker {
   z-index: 4;
   display: inline-flex;
@@ -679,25 +652,6 @@
 .journey-duration-marker:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.bus-stop-marker-journey {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--map-stop-selected-surface), var(--map-stop-selected-surface)) padding-box,
-    var(--bus-stop-journey-color, var(--map-stop-selected)) border-box;
-}
-
-.bus-stop-marker-dimmed {
-  opacity: 0.2;
-}
-
-.bus-stop-marker-disabled {
-  cursor: default;
-}
-
-.bus-stop-marker-hidden {
-  display: none;
 }
 
 .bus-stop-legend {

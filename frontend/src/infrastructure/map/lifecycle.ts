@@ -21,6 +21,7 @@ import {
   JOURNEY_SELECTED_SHUTTLE_LAYER_ID,
   JOURNEY_SELECTED_WALKING_LAYER_ID,
 } from './path-layers'
+import { BUS_STOP_CIRCLE_LAYER_ID, BUS_STOP_LABEL_LAYER_ID } from './shuttle-stops'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 setWorkerUrl(maplibreWorkerUrl)
@@ -352,6 +353,8 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
       JOURNEY_SELECTED_WALKING_LAYER_ID,
       JOURNEY_SELECTED_SHUTTLE_LAYER_ID,
       JOURNEY_SELECTED_DIRECTION_LAYER_ID,
+      BUS_STOP_CIRCLE_LAYER_ID,
+      BUS_STOP_LABEL_LAYER_ID,
     ].filter((layerId) => map.getLayer(layerId))
     if (routeLayerIds.length > 0 && map.queryRenderedFeatures(
       event.point,

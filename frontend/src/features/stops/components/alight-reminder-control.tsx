@@ -110,7 +110,6 @@ export function AlightReminderControl({
             {blocked.detail}
           </p>
         </div>
-        <ReminderError message={reminder.errorMessage} />
       </div>
     )
   }

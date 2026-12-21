@@ -150,11 +150,16 @@ describe('AlightReminderControl', () => {
   })
 
   it('shows the blocked status and next step when permission was denied', () => {
-    renderControl(reminderState({ permission: 'denied' }))
+    renderControl(reminderState({
+      permission: 'denied',
+      errorMessage: 'Notifications blocked — no reminder saved.',
+    }))
 
     expect(screen.getByText('Notifications blocked')).toBeTruthy()
     expect(screen.getByText('Allow notifications in browser settings.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Remind me/ })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.querySelector('.stop-reminder--status .stop-reminder-error')).toBeNull()
   })
 
   it('shows a short unavailable status when reminders are unsupported', () => {

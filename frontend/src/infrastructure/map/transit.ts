@@ -6,6 +6,7 @@ import type {
 } from 'maplibre-gl'
 import type { MapViewportInsets } from '../../app/contracts/map'
 import { getOverlayPalette } from './overlay-theme'
+import { BUS_STOP_CIRCLE_LAYER_ID } from './shuttle-stops'
 import type { TransitIndex } from '../../domain/transit'
 import { isMobileLayout } from '../../domain/layout-breakpoint'
 import type {
@@ -361,24 +362,26 @@ export function createTransitRouteLayers(
     })
   }
   const palette = getOverlayPalette()
+  // Keep route lines beneath the stop circles and labels so buses never strike through stops.
+  const beforeId = map.getLayer(BUS_STOP_CIRCLE_LAYER_ID) ? BUS_STOP_CIRCLE_LAYER_ID : undefined
   if (ownsCasingLayer) {
     map.addLayer({
       ...TRANSIT_ROUTE_CASING_LAYER,
       paint: { ...TRANSIT_ROUTE_CASING_LAYER.paint, 'line-color': palette.routeCasing },
-    })
+    }, beforeId)
   }
   if (ownsRouteLayer) {
     map.addLayer({
       ...TRANSIT_ROUTE_LAYER,
       paint: { ...TRANSIT_ROUTE_LAYER.paint, 'line-color': palette.routeBase },
-    })
+    }, beforeId)
   }
   if (ownsDirectionImage) {
     map.addImage(TRANSIT_ROUTE_DIRECTION_IMAGE_ID, createDirectionChevronImage(), {
       pixelRatio: DIRECTION_IMAGE_PIXEL_RATIO,
     })
   }
-  if (ownsDirectionLayer) map.addLayer(TRANSIT_ROUTE_DIRECTION_LAYER)
+  if (ownsDirectionLayer) map.addLayer(TRANSIT_ROUTE_DIRECTION_LAYER, beforeId)
 
   let disposed = false
   let journeyActive = false

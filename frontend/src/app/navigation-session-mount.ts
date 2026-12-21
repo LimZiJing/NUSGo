@@ -116,6 +116,7 @@ export interface NavigationSessionCommands {
   readonly selectVenue: (result: Parameters<NavigationSession['selectVenue']>[0]) => void
   readonly selectBuilding: (buildingId: string) => void
   readonly selectBuildingPart: (buildingId: string, partId: string | null) => void
+  readonly clearVenueSelection: () => void
   readonly back: () => void
   readonly closeToRoot: () => void
   readonly escape: () => void
@@ -190,6 +191,7 @@ function createNavigationSessionCommands(
     selectVenue: (result) => session?.selectVenue(result),
     selectBuilding: (buildingId) => session?.selectBuilding(buildingId),
     selectBuildingPart: (buildingId, partId) => session?.selectBuildingPart(buildingId, partId),
+    clearVenueSelection: () => session?.clearVenueSelection(),
     back: () => session?.back(),
     closeToRoot: () => session?.closeToRoot(),
     escape: () => session?.escape(),

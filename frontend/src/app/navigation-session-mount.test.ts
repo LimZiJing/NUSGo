@@ -88,6 +88,7 @@ function createSessionDouble(overrides: Partial<NavigationSession> = {}): Naviga
     selectVenue: vi.fn(),
     selectBuilding: vi.fn(),
     selectBuildingPart: vi.fn(),
+    clearVenueSelection: vi.fn(),
     enterMobileRoutes: vi.fn(),
     suspendMobileRoutes: vi.fn(),
     leaveMobileRoutes: vi.fn(),

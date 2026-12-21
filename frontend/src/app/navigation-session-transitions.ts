@@ -156,6 +156,16 @@ export function createNavigationSessionPanelTransitions(
       })
     },
 
+    /** Drops a venue or building detail selection, as a map click on empty space does. */
+    clearVenueSelection(): void {
+      host.enqueue(() => {
+        if (host.isDisposed()) return
+        if (host.getExploreState().mode !== 'venue-detail') return
+        host.clearVenue()
+        updatePanel({ type: 'map-click' })
+      })
+    },
+
     handleMapClick(): void {
       host.enqueue(() => {
         if (host.isDisposed()) return

@@ -29,6 +29,13 @@ First paint mounts the map shell, basemap fallback surface and map chrome before
 - Sheets scroll natively, respect safe-area and visual-viewport sizes, honour reduced motion and are non-modal. Base UI Drawer handles swipes and snap points, while the app owns detent state.
 - Stops timing displays and their chevrons update without disclosure animations during sheet movement; directly expanding or collapsing a stop retains its normal animation.
 
+## Address bar and history
+
+- The query string mirrors the active view and selection: `?view=explore|stops|plan|more`, `?stop=<id>`, `?venue=<id>` (a room, food venue or building) and `?route=<id>`. The default Stops view omits the view parameter, so its plain URL is `/`. Unknown or invalid values are ignored. Personal waypoint records, notes, coordinates and search text never appear in the URL.
+- User-initiated view and selection changes use `history.pushState`, so Back steps in-app; clearing or correcting the current entry uses `replaceState`.
+- Opening or reloading a shared link restores the view and selection once its data has loaded. Push notification links (`?stop=<id>` and `?view=stops`) keep their existing behaviour: they open the destination and clear the query, and that cleared URL is not written back until the next user action.
+- Browser back and forward restore the view and selection from each history entry.
+
 ## Explore
 
 - **Segments:** the segmented control lists **Bus routes** on the left and **Find venue** on the right. Explore opens on Bus routes, so the route list is available as soon as someone enters the tab.

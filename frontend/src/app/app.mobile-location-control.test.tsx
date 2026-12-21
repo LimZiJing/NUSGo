@@ -55,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   appHarness.onMapCenterChange = null
   appHarness.initialMapCenter = [103, 1]
   localStorage.clear()

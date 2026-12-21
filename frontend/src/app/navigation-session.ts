@@ -146,6 +146,7 @@ export interface NavigationSession {
   selectVenue(result: VenueSearchResult): void
   selectBuilding(buildingId: string): void
   selectBuildingPart(buildingId: string, partId: string | null): void
+  clearVenueSelection(): void
   reportStartupFailure(): void
   back(): void
   escape(): void
@@ -1125,6 +1126,7 @@ export function createNavigationSession(
     selectVenue: panelTransitions.selectVenue,
     selectBuilding: panelTransitions.selectBuilding,
     selectBuildingPart: panelTransitions.selectBuildingPart,
+    clearVenueSelection: panelTransitions.clearVenueSelection,
     back: panelTransitions.back,
     escape: panelTransitions.escape,
     closeToRoot: panelTransitions.closeToRoot,

@@ -1388,6 +1388,26 @@ describe('navigation session', () => {
     expect(dependencies.map.clearVenue).toHaveBeenCalledTimes(2)
   })
 
+  it('clears a venue selection without leaving it in Explore history', async () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.selectVenue(venueResult)
+    session.clearVenueSelection()
+
+    expect(session.getState().exploreState).toMatchObject({
+      mode: 'neutral',
+      selectedVenue: null,
+      selectedBuildingId: null,
+      history: [],
+    })
+    expect(dependencies.map.clearVenue).toHaveBeenCalledOnce()
+
+    session.clearVenueSelection()
+    expect(dependencies.map.clearVenue).toHaveBeenCalledOnce()
+  })
+
   it('opens a nearby stop while preserving the venue-details return path', async () => {
     const dependencies = createDependencies()
     const session = createNavigationSession(dependencies)

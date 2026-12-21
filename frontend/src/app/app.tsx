@@ -74,6 +74,8 @@ import {
 import { createPushNotificationService } from '../infrastructure/push/push-runtime'
 import { scheduleLaunchPushClick, subscribeToPushClicks, type PushClickTarget } from '../pwa/push-click'
 import { useAppNavigation, useAppNavigationState } from './navigation/use-app-navigation'
+import { useAppUrlStateSync } from './navigation/use-app-url-state'
+import { readLaunchAppUrlState, type AppUrlState, type UrlView } from './url-state'
 import { useMapOverlayLayout } from './map-layout/use-map-overlay-layout'
 import { useMobilePlanRefit } from './map-layout/use-mobile-plan-refit'
 import { useStopsEntryRefit } from './map-layout/use-stops-entry-refit'
@@ -502,14 +504,123 @@ function App() {
     () => subscribeToPushClicks(openNotificationTarget),
     [openNotificationTarget],
   )
+  const openNotificationTargetRef = useRef(openNotificationTarget)
+  useLayoutEffect(() => {
+    openNotificationTargetRef.current = openNotificationTarget
+  }, [openNotificationTarget])
+  // Launch links are read once on mount: later URL changes driven by URL state sync must never
+  // be mistaken for a push link and re-open its destination.
   useEffect(() => scheduleLaunchPushClick({
     search: window.location.search,
-    open: openNotificationTarget,
+    open: (target) => openNotificationTargetRef.current(target),
     // Dropping the link after navigation keeps a reload or later visit from reopening the stop.
     clearQuery: () => window.history.replaceState(null, '', window.location.pathname + window.location.hash),
-  }), [openNotificationTarget])
+  }), [])
   const dispatchNavigation = appNavigation.dispatch
   const selectNavigationView = appNavigation.selectView
+  const [launchUrlState] = useState(() => readLaunchAppUrlState(window.location.search))
+  const urlRestoreDoneRef = useRef(false)
+  const openMoreMenuPage = useCallback((): void => {
+    setMorePage('menu')
+  }, [])
+  const restoreVenueFromUrl = useCallback((venueId: string): void => {
+    const building = state.buildings?.byId.get(venueId)
+    if (building) {
+      commands.selectBuilding(building.id)
+      return
+    }
+    const venue = state.venues?.[venueId]
+    if (venue) commands.selectVenue({ code: venueId, venue })
+  }, [commands, state.buildings, state.venues])
+  // Restores view and selection from a shared link once the session and its data are ready.
+  // Scheduled like the launch push link so startup restoration never writes state mid-commit.
+  useEffect(() => {
+    if (urlRestoreDoneRef.current || session === null) return
+    if (
+      launchUrlState.view === null && launchUrlState.stopId === null &&
+      launchUrlState.venueId === null && launchUrlState.routeId === null
+    ) {
+      urlRestoreDoneRef.current = true
+      return
+    }
+    if (
+      (launchUrlState.venueId !== null && state.venues === null && state.resourceStatus.venue.status === 'pending') ||
+      (launchUrlState.routeId !== null && state.transitIndex === null && state.resourceStatus.transit.status === 'pending')
+    ) return
+    const timeout = window.setTimeout(() => {
+      urlRestoreDoneRef.current = true
+      if (launchUrlState.view === 'more') {
+        openMoreMenuPage()
+      } else if (launchUrlState.view !== null) {
+        appNavigation.selectView(launchUrlState.view)
+      }
+      if (launchUrlState.venueId !== null) restoreVenueFromUrl(launchUrlState.venueId)
+      if (launchUrlState.routeId !== null) {
+        commands.enterMobileRoutes()
+        commands.selectMobileRoute(launchUrlState.routeId)
+      }
+      if (launchUrlState.stopId !== null) appNavigation.openStopDetailsFromMap(launchUrlState.stopId)
+    }, 0)
+    return () => window.clearTimeout(timeout)
+  }, [
+    appNavigation,
+    commands,
+    launchUrlState,
+    openMoreMenuPage,
+    restoreVenueFromUrl,
+    session,
+    state.resourceStatus.transit.status,
+    state.resourceStatus.venue.status,
+    state.transitIndex,
+    state.venues,
+  ])
+  const applyUrlState = useCallback((urlState: AppUrlState): void => {
+    const view: UrlView = urlState.view ?? 'stops'
+    if (view === 'more') {
+      if (morePage === 'closed') setMorePage('menu')
+    } else {
+      if (morePage !== 'closed') {
+        skipMoreFocusRestoreRef.current = true
+        setMorePage('closed')
+      }
+      selectNavigationView(view)
+    }
+    if (urlState.venueId !== null) {
+      restoreVenueFromUrl(urlState.venueId)
+    } else if (state.exploreState.selectedVenue !== null || state.exploreState.selectedBuildingId !== null) {
+      commands.clearVenueSelection()
+    }
+    if (urlState.routeId !== null) {
+      commands.enterMobileRoutes()
+      commands.selectMobileRoute(urlState.routeId)
+    } else if (state.selectedRouteId !== null) {
+      commands.suspendMobileRoutes()
+    }
+    if (urlState.stopId !== null) {
+      appNavigation.openStopDetailsFromMap(urlState.stopId)
+    } else if (stopsPanelState.focusedStopId !== null) {
+      stopsWorkspaceRef.current?.backToStops()
+    }
+  }, [
+    appNavigation,
+    commands,
+    morePage,
+    restoreVenueFromUrl,
+    selectNavigationView,
+    state.exploreState.selectedBuildingId,
+    state.exploreState.selectedVenue,
+    state.selectedRouteId,
+    stopsPanelState.focusedStopId,
+  ])
+  useAppUrlStateSync({
+    view: isMoreOpen ? 'more' : activeView === 'stops' ? null : activeView,
+    stopId: activeView === 'stops' ? stopsPanelState.focusedStopId : null,
+    venueId: activeView === 'explore'
+      ? state.exploreState.selectedVenue?.code ?? state.exploreState.selectedBuildingId
+      : null,
+    routeId: state.selectedRouteId,
+    onPopState: applyUrlState,
+  })
   const communityWaypoints = communityDiscovery.waypoints
   const selectCommunityWaypoint = communityDiscovery.selectWaypoint
   const communityMarkersEnabled = !waypointPlacementActive && !isMoreOpen

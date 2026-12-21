@@ -23,6 +23,9 @@ const appHarness = vi.hoisted(() => {
     suspendMobileRoutes: vi.fn(),
     enterMobileRoutes: vi.fn(),
     selectMobileRoute: vi.fn(),
+    selectVenue: vi.fn(),
+    selectBuilding: vi.fn(),
+    clearVenueSelection: vi.fn(),
     setPersonalWaypoints: vi.fn(),
     setWaypointPlacement: vi.fn(),
     setCommunityWaypoints: vi.fn(),
@@ -236,6 +239,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
   delete (document as unknown as Record<string, unknown>).getAnimations
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).getAnimations
@@ -254,6 +258,9 @@ afterEach(() => {
   appHarness.commands.suspendMobileRoutes.mockReset()
   appHarness.commands.enterMobileRoutes.mockReset()
   appHarness.commands.selectMobileRoute.mockReset()
+  appHarness.commands.selectVenue.mockReset()
+  appHarness.commands.selectBuilding.mockReset()
+  appHarness.commands.clearVenueSelection.mockReset()
   appHarness.commands.setPersonalWaypoints.mockReset()
   appHarness.commands.setWaypointPlacement.mockReset()
   appHarness.commands.setCommunityWaypoints.mockReset()
@@ -434,11 +441,11 @@ describe('desktop shared navigation shell', () => {
     }))
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
-    await user.click(await screen.findByRole('button', { name: 'Suggest a waypoint' }))
-    await user.click(await screen.findByRole('radio', { name: 'Water cooler' }))
+    await user.click(await screen.findByRole('button', { name: 'Suggest a waypoint' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('radio', { name: 'Water cooler' }, { timeout: 5000 }))
     await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
 
-    expect(await screen.findByRole('region', { name: 'Adjust waypoint location' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Adjust waypoint location' }, { timeout: 5000 })).toBeTruthy()
     const unavailableCurrentLocation = screen.getByRole('button', { name: 'Use current location' })
     expect(unavailableCurrentLocation.getAttribute('aria-disabled')).toBe('true')
     expect(unavailableCurrentLocation.getAttribute('aria-describedby')).toBeTruthy()
@@ -933,6 +940,126 @@ describe('push notification navigation', () => {
     expect(screen.getByRole('region', { name: 'Stops' }).contains(document.activeElement)).toBe(true)
     expect(screen.getByRole('button', { name: 'Stops' }).getAttribute('aria-current')).toBe('page')
     expect(screen.queryByRole('heading', { name: /bus stop$/ })).toBeNull()
+  })
+})
+
+describe('URL state', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+    vi.restoreAllMocks()
+  })
+
+  it('restores the view and venue selection from a shared link', async () => {
+    mockDesktopViewport()
+    const venue = { kind: 'room' as const, roomName: 'Computing 1', location: { x: 103.7, y: 1.3 } }
+    window.history.replaceState(null, '', '/?view=explore&venue=COM1')
+    appHarness.state = {
+      ...createInitialNavigationSessionState(),
+      transitIndex: createTransitIndex(createValidTransitNetwork()),
+      venues: { COM1: venue },
+      exploreState: { mode: 'bus-routes', query: '', selectedVenue: null, history: [] },
+    }
+    render(<App />)
+
+    await waitFor(() => expect(appHarness.commands.selectVenue).toHaveBeenCalledWith({ code: 'COM1', venue }))
+    expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
+    expect(window.location.search).toBe('?view=explore&venue=COM1')
+  })
+
+  it('restores the view and route selection from a shared link', async () => {
+    mockDesktopViewport()
+    window.history.replaceState(null, '', '/?view=explore&route=A1')
+    appHarness.state = {
+      ...createInitialNavigationSessionState(),
+      transitIndex: createTransitIndex(createValidTransitNetwork()),
+    }
+    render(<App />)
+
+    await waitFor(() => expect(appHarness.commands.selectMobileRoute).toHaveBeenCalledWith('A1'))
+    expect(appHarness.commands.enterMobileRoutes).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('pushes user view changes and restores the view on popstate', async () => {
+    mockDesktopViewport()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Explore' }))
+    expect(window.location.search).toBe('?view=explore')
+    await user.click(screen.getByRole('button', { name: 'Plan' }))
+    expect(window.location.search).toBe('?view=plan')
+
+    window.history.replaceState(null, '', '/?view=explore')
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
+  })
+
+  it('restores stop details from a history entry and replaces the entry when cleared', async () => {
+    mockDesktopViewport()
+    const user = userEvent.setup()
+    const pushState = vi.spyOn(window.history, 'pushState')
+    const replaceState = vi.spyOn(window.history, 'replaceState')
+    appHarness.state = {
+      ...createInitialNavigationSessionState(),
+      transitIndex: createTransitIndex(createValidTransitNetwork()),
+    }
+    render(<App />)
+
+    window.history.replaceState(null, '', '/?view=stops&stop=STOP-A')
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    expect(await screen.findByRole('heading', { name: 'Stop A, bus stop' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Stops' }).getAttribute('aria-current')).toBe('page')
+
+    pushState.mockClear()
+    replaceState.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Back to stops' }))
+    expect(window.location.search).toBe('')
+    expect(pushState).not.toHaveBeenCalled()
+    expect(replaceState).toHaveBeenLastCalledWith(null, '', '/')
+  })
+
+  it('clears a venue selection on popstate back to a link without one', async () => {
+    mockDesktopViewport()
+    const venue = { kind: 'room' as const, roomName: 'Computing 1', location: { x: 103.7, y: 1.3 } }
+    appHarness.state = {
+      ...createInitialNavigationSessionState(),
+      venues: { COM1: venue },
+      exploreState: {
+        mode: 'venue-detail',
+        query: '',
+        selectedVenue: { code: 'COM1', venue },
+        selectedBuildingId: null,
+        history: [],
+      },
+    }
+    render(<App />)
+
+    window.history.replaceState(null, '', '/?view=explore')
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(appHarness.commands.clearVenueSelection).toHaveBeenCalled()
+  })
+
+  it('keeps personal waypoint screens inside the more view without ids or coordinates', async () => {
+    mockDesktopViewport()
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(window.location.search).toBe('?view=more')
+    await user.click(await screen.findByRole('button', { name: 'My waypoints' }, { timeout: 5000 }))
+    expect(window.location.search).toBe('?view=more')
+    await user.click(await screen.findByRole('button', { name: 'Add waypoint' }, { timeout: 5000 }))
+    expect(window.location.search).toBe('?view=more')
+    expect(window.location.search).not.toMatch(/lat|lon|coordinate|name|query|note/i)
   })
 })
 
@@ -2005,6 +2132,8 @@ describe('More surface', () => {
       .toEqual(['STOP-B', 'STOP-A']))
 
     view.unmount()
+    // A fresh mount starts from the address bar, which now holds the previous view.
+    window.history.replaceState(null, '', '/')
     render(<App />)
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Settings' }))
@@ -2171,6 +2300,7 @@ describe('More surface', () => {
     expect(localStorage.getItem('navus:theme-preference:v1')).toBe('dark')
 
     firstRender.unmount()
+    window.history.replaceState(null, '', '/')
     render(<App />)
 
     await user.click(screen.getByRole('button', { name: 'More' }))

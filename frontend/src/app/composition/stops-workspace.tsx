@@ -17,6 +17,7 @@ import { getStopsSheetSummary } from './mobile-sheet-summary'
 
 export interface StopsWorkspaceController {
   readonly focusStop: StopsWorkflow['focusStop']
+  readonly backToStops: StopsWorkflow['backToStops']
   readonly reorderFavorite: StopsWorkflow['reorderFavorite']
   readonly removeFavorite: StopsWorkflow['removeFavorite']
   readonly clearFavoriteStops: StopsWorkflow['clearFavoriteStops']
@@ -100,10 +101,12 @@ const StopsWorkspaceView = forwardRef<StopsWorkspaceController, StopsWorkspacePr
 
   useImperativeHandle(controllerRef, () => ({
     focusStop: workflow.focusStop,
+    backToStops: workflow.backToStops,
     reorderFavorite: workflow.reorderFavorite,
     removeFavorite: workflow.removeFavorite,
     clearFavoriteStops: workflow.clearFavoriteStops,
   }), [
+    workflow.backToStops,
     workflow.clearFavoriteStops,
     workflow.focusStop,
     workflow.removeFavorite,

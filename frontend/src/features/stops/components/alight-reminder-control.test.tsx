@@ -81,6 +81,7 @@ describe('AlightReminderControl', () => {
 
     expect(enable).toHaveBeenCalledExactlyOnceWith('D1', 120)
     expect(screen.queryByRole('dialog', { name: 'Reminder route' })).toBeNull()
+    expect(document.querySelector('.stop-reminder-options-popup')).toBeNull()
     expect(screen.getByRole('button', { name: 'Remind me: choose a route' }).getAttribute('aria-expanded')).toBe('false')
   })
 

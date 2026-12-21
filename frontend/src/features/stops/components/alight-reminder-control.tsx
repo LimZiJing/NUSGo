@@ -145,32 +145,34 @@ export function AlightReminderControl({
           />
         )}
       />
-      <Popover.Portal>
-        <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
-          <Popover.Popup
-            id={`stop-reminder-options-${stopId}`}
-            className="stop-reminder-options-popup"
-            aria-label="Reminder route"
-          >
-            <div className="stop-reminder-route-chips">
-              {options.map((route) => (
-                <RouteChip
-                  key={route.routeId}
-                  routeId={route.routeId}
-                  routeColor={route.routeColor}
-                  ariaLabel={`Remind me for route ${route.routeId}`}
-                  title={route.routeName}
-                  size="compact"
-                  onClick={() => {
-                    setOptionsOpen(false)
-                    reminder.enable(route.routeId, leadTimeSeconds)
-                  }}
-                />
-              ))}
-            </div>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
+      {optionsOpen && (
+        <Popover.Portal>
+          <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
+            <Popover.Popup
+              id={`stop-reminder-options-${stopId}`}
+              className="stop-reminder-options-popup"
+              aria-label="Reminder route"
+            >
+              <div className="stop-reminder-route-chips">
+                {options.map((route) => (
+                  <RouteChip
+                    key={route.routeId}
+                    routeId={route.routeId}
+                    routeColor={route.routeColor}
+                    ariaLabel={`Remind me for route ${route.routeId}`}
+                    title={route.routeName}
+                    size="compact"
+                    onClick={() => {
+                      setOptionsOpen(false)
+                      reminder.enable(route.routeId, leadTimeSeconds)
+                    }}
+                  />
+                ))}
+              </div>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      )}
     </Popover.Root>
   ) : (
     <Button

@@ -8,6 +8,8 @@ The app has three workflow tabs (Explore, Stops, Plan) over one shared map. Stop
 
 First paint mounts the map shell, basemap fallback surface and map chrome before venue and transit data resolve. While data loads, Stops, venue search, bus routes and the Community Waypoints category list show decorative skeleton rows matching their loaded structure; the loading status text stays in the existing polite live regions (visually hidden while loading) and skeleton pulses are removed under reduced motion.
 
+On desktop, top map notices (Download/Update NUSGo, offline and map-unavailable pills) are centred in the visible map area beside the navigation column; on mobile they centre in the viewport.
+
 **Desktop (wider than 768px, or wider than 640px and no taller than 420px)**
 - One persistent left column holds the active feature panel and workflow tabs. The map reserves the column's measured width as its left inset. Short landscape uses this side-by-side layout regardless of pointer type.
 - Inactive tabs stay mounted but inert, so their state survives tab switches and breakpoint changes.

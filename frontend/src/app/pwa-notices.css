@@ -110,8 +110,8 @@
 @media (width > 768px), (width > 640px) and (height <= 420px) {
   .pwa-notices {
     right: max(12px, env(safe-area-inset-right, 0px));
-    left: auto;
-    width: min(34rem, calc(100% - var(--desktop-navigation-width, 0px) - 24px));
+    left: calc(var(--desktop-navigation-width, 0px) + 12px);
+    width: auto;
     transform: none;
   }
 }

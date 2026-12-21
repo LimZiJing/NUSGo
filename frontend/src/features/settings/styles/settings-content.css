@@ -12,7 +12,9 @@
   display: grid;
   gap: var(--space-2);
   min-width: 0;
-  padding-block: var(--space-2);
+  /* The shared panel content scroll already provides the 12px top gap, so only the bottom
+     gap belongs here and the search field lines up with other More submenu pages. */
+  padding-block: 0 var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface);
 }

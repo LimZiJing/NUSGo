@@ -16,4 +16,8 @@ describe('icon button styles', () => {
     expect(styles).toMatch(/\.button\[data-variant='quiet'\]:not\(:disabled\):not\(\[aria-pressed='true'\]\):active\s*{[^}]*color:\s*var\(--text-primary\);[^}]*background:\s*var\(--surface-control-hover\);/s)
     expect(styles).toMatch(/@media\s*\(hover:\s*hover\)\s*{[\s\S]*?\.button\[data-variant='quiet'\][^{]*:hover\s*{[^}]*color:\s*var\(--text-primary\);[^}]*background-color:\s*var\(--surface-control-hover\);/s)
   })
+
+  it('pulls a leading back button out by its icon inset so the arrow lines up with content', () => {
+    expect(styles).toMatch(/\.button\.back-button\s*{[^}]*margin-inline-start:\s*calc\(-1 \* \(var\(--control-height-sm\) - 16px\) \/ 2\);/s)
+  })
 })

@@ -984,8 +984,6 @@
 
 .personal-waypoint-category-back .button { justify-self: start; }
 
-.personal-waypoint-category-back .button:only-child { margin-left: -8px; }
-
 .personal-waypoint-category-picker .button { min-height: 40px; }
 
 @media (max-width: 480px) {

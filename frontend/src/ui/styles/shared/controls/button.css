@@ -95,6 +95,15 @@
   width: var(--control-height-lg);
 }
 
+/*
+ * Optical alignment: the 16px arrow glyph is centred in the 36px button, so a leading back
+ * control is pulled out by that 10px inset to line its arrow up with the content edge below.
+ * Controls inside their own bordered field (Plan search) opt back out in feature CSS.
+ */
+.button.back-button {
+  margin-inline-start: calc(-1 * (var(--control-height-sm) - 16px) / 2);
+}
+
 .button:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);

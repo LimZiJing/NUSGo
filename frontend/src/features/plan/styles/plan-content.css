@@ -840,6 +840,10 @@
   background: var(--surface-raised);
 }
 
+.plan-search-bar .back-button {
+  margin-inline-start: 0;
+}
+
 .plan-search-bar-icon {
   flex: 0 0 16px;
   width: 16px;

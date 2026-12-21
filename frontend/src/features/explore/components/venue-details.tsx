@@ -123,8 +123,10 @@ export function VenueDetails({
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
       <div className="venue-detail-identity recipe-detail-identity">
-        <span className="recipe-detail-icon"><VenueIcon venue={venue.venue} /></span>
-        <div className="recipe-detail-copy">
+        <div className="recipe-detail-heading">
+          <span className="recipe-detail-icon" aria-hidden="true">
+            <VenueIcon venue={venue.venue} />
+          </span>
           <h3
             id="explore-venue-detail-heading"
             className="venue-detail-title recipe-detail-title"
@@ -134,14 +136,14 @@ export function VenueDetails({
           >
             {presentation.title}
           </h3>
-          <p className="venue-detail-name recipe-detail-subname">{presentation.detail}</p>
-          {floorAndBuilding && (
-            <p className="venue-detail-location recipe-detail-subname">
-              <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
-              <span>{floorAndBuilding}</span>
-            </p>
-          )}
         </div>
+        <p className="venue-detail-name recipe-detail-subname">{presentation.detail}</p>
+        {floorAndBuilding && (
+          <p className="venue-detail-location">
+            <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
+            <span>{floorAndBuilding}</span>
+          </p>
+        )}
       </div>
       <div className="venue-detail-actions">
         <NavigateButton
@@ -196,8 +198,10 @@ export function BuildingDetails({
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
       <div className="venue-detail-identity recipe-detail-identity">
-        <BuildingIcon className="location-identity-icon location-identity-icon--building recipe-detail-icon" />
-        <div className="recipe-detail-copy">
+        <div className="recipe-detail-heading">
+          <span className="recipe-detail-icon" aria-hidden="true">
+            <BuildingIcon className="location-identity-icon location-identity-icon--building" />
+          </span>
           <h3
             id="explore-venue-detail-heading"
             className="venue-detail-title recipe-detail-title"
@@ -207,8 +211,8 @@ export function BuildingDetails({
           >
             {building.name}
           </h3>
-          {sharedAddress && <p className="venue-detail-name recipe-detail-subname">{sharedAddress}</p>}
         </div>
+        {sharedAddress && <p className="venue-detail-name recipe-detail-subname">{sharedAddress}</p>}
       </div>
       {!hasChips && buildings.length > 1 && sharedAddress && (
         <p className="recipe-status-row venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>

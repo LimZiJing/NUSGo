@@ -272,18 +272,11 @@
     min-width: 0;
   }
 
-  .stop-identity-heading {
-    display: flex;
-    min-width: 0;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
   .stop-identity-meta {
     display: flex;
     min-width: 0;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--space-2);
   }
 
@@ -291,14 +284,8 @@
     min-width: 0;
   }
 
-  .stop-opposite-link {
+  .stop-opposite-button {
     flex: 0 0 auto;
-    margin-inline-start: calc(-1 * var(--space-2));
-  }
-
-  .stop-opposite-link svg {
-    width: 16px;
-    height: 16px;
   }
 
   .stop-identity-status {
@@ -307,6 +294,7 @@
 
   .stop-favorite {
     flex: 0 0 auto;
+    margin-top: calc((var(--space-6) - var(--control-height-sm)) / 2);
   }
 
   .stop-favorite svg {

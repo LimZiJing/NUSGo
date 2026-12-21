@@ -2,7 +2,7 @@ import { BackButton } from '../../../ui/back-button'
 import { NavigateButton } from '../../../ui/navigate-button'
 import { Button, IconButton } from '../../../ui/button'
 import { InfoPill } from '../../../ui/info-pill'
-import { BusIcon, ChevronRightIcon, FavoriteIcon } from '../../../ui/icons'
+import { ArrowDownUpIcon, BusIcon, FavoriteIcon } from '../../../ui/icons'
 import type { ReminderState } from '../../../domain/push/push-notifications'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import type { StopDetailsModel } from '../data/stop-details-model'
@@ -42,47 +42,47 @@ export function StopDetails({
     <div className="stop-selection" data-testid="stop-detail">
       <BackButton label={backLabel} onClick={onBackToStops} />
       <div className="stop-identity recipe-detail-identity">
-        <BusIcon className="location-identity-icon location-identity-icon--stop recipe-detail-icon" />
-        <div className="recipe-detail-copy">
-          <div className="stop-identity-heading">
-            <h2
-              id="stops-content-heading"
-              className="stop-selection-name recipe-detail-title"
-              aria-label={`${stop.longName}, bus stop`}
-            >
-              {stop.longName}
-            </h2>
-            <IconButton
-              className="stop-favorite"
-              variant="plain"
-              label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
-              icon={<FavoriteIcon filled={favorite} />}
-              pressed={favorite}
-              onClick={() => onToggleFavorite(stop.id)}
+        <div className="recipe-detail-heading">
+          <span className="recipe-detail-icon" aria-hidden="true">
+            <BusIcon className="location-identity-icon location-identity-icon--stop" />
+          </span>
+          <h2
+            id="stops-content-heading"
+            className="stop-selection-name recipe-detail-title"
+            aria-label={`${stop.longName}, bus stop`}
+          >
+            {stop.longName}
+          </h2>
+          <IconButton
+            className="stop-favorite"
+            variant="plain"
+            label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
+            icon={<FavoriteIcon filled={favorite} />}
+            pressed={favorite}
+            onClick={() => onToggleFavorite(stop.id)}
+          />
+        </div>
+        <div className="stop-identity-meta">
+          <span className="stop-id recipe-detail-subname">{stop.id}</span>
+          {oppositeStop ? (
+            <Button
+              className="stop-opposite-button"
+              variant="secondary"
+              label="Opp. Stop"
+              icon={<ArrowDownUpIcon />}
+              ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
+              onClick={() => onSelectOppositeStop(oppositeStop.id)}
             />
-          </div>
-          <div className="stop-identity-meta">
-            <span className="stop-id recipe-detail-subname">{stop.id}</span>
-            {oppositeStop ? (
-              <Button
-                className="stop-opposite-link"
-                variant="ghost"
-                label="Opposite stop"
-                trailingIcon={<ChevronRightIcon />}
-                ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
-                onClick={() => onSelectOppositeStop(oppositeStop.id)}
-              />
-            ) : null}
-            {(stop.live || stop.pollState === 'failing') && (
-              <InfoPill
-                className="stop-identity-status"
-                text={stop.pollState === 'failing' ? 'RETRYING' : 'LIVE'}
-                colorScheme={stop.pollState === 'failing' ? 'error' : 'success'}
-                leadingDot
-                pulse={stop.pollState !== 'idle'}
-              />
-            )}
-          </div>
+          ) : null}
+          {(stop.live || stop.pollState === 'failing') && (
+            <InfoPill
+              className="stop-identity-status"
+              text={stop.pollState === 'failing' ? 'RETRYING' : 'LIVE'}
+              colorScheme={stop.pollState === 'failing' ? 'error' : 'success'}
+              leadingDot
+              pulse={stop.pollState !== 'idle'}
+            />
+          )}
         </div>
       </div>
       <div className="stop-actions">

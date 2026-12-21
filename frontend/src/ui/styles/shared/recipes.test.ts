@@ -16,14 +16,23 @@ describe('shared surface recipes', () => {
     expect(card).not.toMatch(/padding\s*:/)
   })
 
-  it('shares one detail identity scale with the icon pinned to the first title line', () => {
+  it('shares one detail identity scale with a tinted icon tile and bordered subname', () => {
     const identity = recipes.match(/\.recipe-detail-identity\s*{([^}]*)}/s)?.[1] ?? ''
+    const heading = recipes.match(/\.recipe-detail-heading\s*{([^}]*)}/s)?.[1] ?? ''
+    const icon = recipes.match(/\.recipe-detail-icon\s*{([^}]*)}/s)?.[1] ?? ''
     const title = recipes.match(/\.recipe-detail-title\s*{([^}]*)}/s)?.[1] ?? ''
     const subname = recipes.match(/\.recipe-detail-subname\s*{([^}]*)}/s)?.[1] ?? ''
 
-    expect(identity).toMatch(/grid-template-columns:\s*16px minmax\(0, 1fr\);/)
-    expect(recipes).toMatch(/\.recipe-detail-icon\s*{[^}]*margin-top:\s*var\(--space-1\);/s)
+    expect(identity).toMatch(/display:\s*grid;/)
+    expect(identity).not.toMatch(/grid-template-columns/)
+    expect(heading).toMatch(/align-items:\s*flex-start;/)
+    expect(icon).toMatch(/width:\s*28px;/)
+    expect(icon).toMatch(/height:\s*28px;/)
+    expect(icon).toMatch(/border:\s*1px solid var\(--border-card\);/)
+    expect(icon).toMatch(/background:\s*var\(--accent-soft\);/)
+    expect(icon).toMatch(/color:\s*var\(--accent\);/)
     expect(title).toMatch(/font:\s*600 var\(--font-size-2xl\)\/1\.2 var\(--sans\);/)
+    expect(subname).toMatch(/border:\s*1px solid var\(--border-card\);/)
     expect(subname).toMatch(/font:\s*400 var\(--font-size-md\)\/1\.3 var\(--sans\);/)
     expect(subname).toMatch(/color:\s*var\(--text-secondary\);/)
   })

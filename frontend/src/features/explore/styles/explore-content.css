@@ -196,6 +196,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 var(--font-size-md)/1.3 var(--sans);
 }
 
 .venue-detail-icon {

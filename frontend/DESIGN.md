@@ -242,7 +242,7 @@ The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` a
 - **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.
 - **Chip row** (`.recipe-chip-row`): 8px `--space-2` gap between chips.
 - **Status row** (`.recipe-status-row`): 12px `--font-size-xs` status text that can sit beside a status dot.
-- **Detail identity** (`.recipe-detail-identity`): a 16px decorative icon pinned to the first title line beside a shared 20px/600 title and 14px `--text-secondary` subname; feature styles add meta rows such as the stop code, live pill, opposite-stop link and venue location line.
+- **Detail identity** (`.recipe-detail-identity`): a 28px accent-tinted, bordered icon tile pinned to the first title line, a shared 20px/600 title and a bordered 14px `--text-secondary` subname chip; rows stack flush at the panel's left edge, with feature styles adding meta and action rows.
 
 Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 

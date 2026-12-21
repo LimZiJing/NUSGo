@@ -48,6 +48,8 @@ describe('AlightReminderControl', () => {
     const description = document.getElementById(button.getAttribute('aria-describedby') ?? '')
     expect(description?.textContent).toBe('One alert, 2 minutes before arrival.')
     expect(button.getAttribute('data-variant')).toBe('secondary')
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(button.getAttribute('aria-controls')).toBe('stop-reminder-options-COM3')
     expect(screen.queryByRole('button', { name: 'Choose reminder route' })).toBeNull()
     expect(screen.queryByText('Arrival reminder')).toBeNull()
     expect(screen.queryByText('Live ETA · one alert')).toBeNull()
@@ -74,10 +76,12 @@ describe('AlightReminderControl', () => {
     renderControl(reminderState({ enable }))
 
     await user.click(screen.getByRole('button', { name: 'Remind me: choose a route' }))
+    expect(screen.getByRole('button', { name: 'Remind me: choose a route' }).getAttribute('aria-expanded')).toBe('true')
     await user.click(screen.getByRole('button', { name: 'Remind me for route D1' }))
 
     expect(enable).toHaveBeenCalledExactlyOnceWith('D1', 120)
     expect(screen.queryByRole('dialog', { name: 'Reminder route' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Remind me: choose a route' }).getAttribute('aria-expanded')).toBe('false')
   })
 
   it('hides route options for a stop with a single route and enables it directly', async () => {

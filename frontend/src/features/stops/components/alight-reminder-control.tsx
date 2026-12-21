@@ -139,13 +139,19 @@ export function AlightReminderControl({
             disabled={reminder.busy || routeId === ''}
             busy={reminder.busy}
             ariaDescribedBy={detailId}
+            expanded={optionsOpen}
+            controls={`stop-reminder-options-${stopId}`}
             onClick={() => undefined}
           />
         )}
       />
       <Popover.Portal>
         <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
-          <Popover.Popup className="stop-reminder-options-popup" aria-label="Reminder route">
+          <Popover.Popup
+            id={`stop-reminder-options-${stopId}`}
+            className="stop-reminder-options-popup"
+            aria-label="Reminder route"
+          >
             <div className="stop-reminder-route-chips">
               {options.map((route) => (
                 <RouteChip

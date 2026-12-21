@@ -17,7 +17,7 @@ import {
 } from './live-bus-routing'
 import { createPopupCoordinator, type PopupContent } from './popup'
 import { getRouteContrastTextColor } from '../../domain/transit/route-color'
-import { BusIcon, CloseIcon } from '../../ui/icons'
+import { BusIcon, ChevronRightIcon, CloseIcon } from '../../ui/icons'
 import { IconButton } from '../../ui/button'
 import { LiveBusVehicle } from './live-bus-vehicle'
 
@@ -137,42 +137,39 @@ function createLiveBusPopupContent(
   header.append(routeBadge, crowding, closeButton)
   element.append(header)
 
-  const nextStopDetail = document.createElement('div')
-  nextStopDetail.className = 'live-bus-popup-next-stop'
-  const nextStopLabel = document.createElement('span')
-  nextStopLabel.className = 'live-bus-popup-label'
-  nextStopLabel.textContent = 'Next stop'
-  const button = nextStop && onSelectStop ? document.createElement('button') : null
+  const nextLine = nextStop && onSelectStop ? document.createElement('button') : document.createElement('span')
+  nextLine.className = 'live-bus-popup-next'
+  const nextLabel = document.createElement('span')
+  nextLabel.className = 'live-bus-popup-next-label'
+  nextLabel.textContent = 'Next:'
   const nextStopName = document.createElement('strong')
   nextStopName.className = 'live-bus-popup-next-name'
-  nextStopName.textContent = nextStop?.longName ?? 'Unavailable'
-  nextStopDetail.append(nextStopLabel)
-  element.append(nextStopDetail)
+  nextStopName.textContent = nextStop?.shortName ?? 'Unavailable'
+  nextLine.append(nextLabel, nextStopName)
 
   const handleSelectStop = nextStop && onSelectStop
     ? () => onSelectStop(nextStop.id)
     : null
-  if (button && nextStop) {
-    button.type = 'button'
-    button.className = 'live-bus-popup-stop-action'
-    button.dataset.hoverFilter = 'none'
-    button.setAttribute('aria-label', `View details for ${nextStop.longName} bus stop`)
+  if (nextLine instanceof HTMLButtonElement && nextStop) {
+    nextLine.type = 'button'
+    nextLine.dataset.hoverFilter = 'none'
+    nextLine.setAttribute('aria-label', `View details for ${nextStop.longName} bus stop`)
     const chevron = document.createElement('span')
-    chevron.className = 'live-bus-popup-chevron'
+    chevron.className = 'live-bus-popup-next-chevron'
     chevron.setAttribute('aria-hidden', 'true')
-    chevron.textContent = '›'
-    button.append(nextStopName, chevron)
-    if (handleSelectStop) button.addEventListener('click', handleSelectStop)
-    nextStopDetail.append(button)
-  } else {
-    nextStopDetail.append(nextStopName)
+    chevron.innerHTML = renderToStaticMarkup(createElement(ChevronRightIcon, { size: 14 }))
+    nextLine.append(chevron)
+    if (handleSelectStop) nextLine.addEventListener('click', handleSelectStop)
   }
+  element.append(nextLine)
 
   return {
     element,
     dispose() {
       closeButton.removeEventListener('click', onClose)
-      if (button && handleSelectStop) button.removeEventListener('click', handleSelectStop)
+      if (nextLine instanceof HTMLButtonElement && handleSelectStop) {
+        nextLine.removeEventListener('click', handleSelectStop)
+      }
     },
   }
 }

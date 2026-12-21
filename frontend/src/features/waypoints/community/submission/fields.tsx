@@ -152,6 +152,8 @@ function LocationField({
   readonly error: string | undefined
   readonly onAdjustLocation: (trigger: HTMLButtonElement) => void
 }) {
+  const adjustButtonRef = useRef<HTMLButtonElement>(null)
+
   return (
     <div
       className="community-waypoint-submission-coordinate"
@@ -183,11 +185,15 @@ function LocationField({
               : 'Could not get your location. Set the waypoint location on the map before sending.'}
           </p>
         )}
-        <Button
+        <IconButton
+          ref={adjustButtonRef}
           className="community-waypoint-adjust-location-action"
           label="Adjust on map"
+          title="Adjust on map"
           icon={<LocateIcon size={15} />}
-          onClick={(event) => onAdjustLocation(event.currentTarget)}
+          onClick={() => {
+            if (adjustButtonRef.current) onAdjustLocation(adjustButtonRef.current)
+          }}
           ariaDescribedBy={error ? 'community-submission-coordinate-error' : undefined}
         />
       </div>

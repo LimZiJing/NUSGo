@@ -647,6 +647,8 @@
 }
 
 .community-waypoint-location-message {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
@@ -687,7 +689,7 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
 }
 
@@ -719,6 +721,7 @@
 
 .community-waypoint-submission-coordinate-content > .community-waypoint-adjust-location-action {
   flex: 0 0 auto;
+  align-self: center;
   margin-left: auto;
 }
 

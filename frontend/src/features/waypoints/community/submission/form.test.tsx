@@ -111,7 +111,10 @@ describe('CommunityWaypointSubmissionForm', () => {
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
     await user.type(screen.getByLabelText(/Building or landmark/), 'Central Library')
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
+    const adjustButton = screen.getByRole('button', { name: 'Adjust on map' })
+    expect(adjustButton.textContent).toBe('')
+    expect(adjustButton.getAttribute('title')).toBe('Adjust on map')
+    await user.click(adjustButton)
     expect(props.onAdjustLocation).toHaveBeenCalledOnce()
 
     await user.click(screen.getByRole('button', { name: 'Send suggestion' }))

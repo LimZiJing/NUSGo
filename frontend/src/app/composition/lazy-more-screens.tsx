@@ -5,16 +5,33 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react'
+import { SkeletonRows } from '../../ui/skeleton'
+import {
+  loadCommunitySubmission,
+  loadMoreMenu,
+  loadPersonalWaypoints,
+  loadReleaseNotes,
+  loadSettingsContent,
+} from './lazy-more-loaders'
 
-const MoreMenuChunk = lazy(() => import('../../features/more/more-menu').then((module) => ({ default: module.MoreMenu })))
-const SettingsContentChunk = lazy(() => import('../../features/settings/settings-content').then((module) => ({ default: module.SettingsContent })))
-const ReleaseNotesChunk = lazy(() => import('../../features/releases/release-notes').then((module) => ({ default: module.ReleaseNotes })))
-const PersonalWaypointsHomeChunk = lazy(() => import('../../features/waypoints/personal').then((module) => ({ default: module.PersonalWaypointsHome })))
-const PersonalWaypointDetailsChunk = lazy(() => import('../../features/waypoints/personal').then((module) => ({ default: module.PersonalWaypointDetails })))
-const PersonalWaypointFormChunk = lazy(() => import('../../features/waypoints/personal').then((module) => ({ default: module.PersonalWaypointForm })))
-const PersonalWaypointPlacementChunk = lazy(() => import('../../features/waypoints/personal').then((module) => ({ default: module.PersonalWaypointPlacement })))
-const PersonalWaypointListActionsChunk = lazy(() => import('../../features/waypoints/personal').then((module) => ({ default: module.PersonalWaypointListActions })))
-const CommunityWaypointSubmissionFormChunk = lazy(() => import('../../features/waypoints/community/submission/form').then((module) => ({ default: module.CommunityWaypointSubmissionForm })))
+const MoreMenuChunk = lazy(loadMoreMenu)
+const SettingsContentChunk = lazy(loadSettingsContent)
+const ReleaseNotesChunk = lazy(loadReleaseNotes)
+const PersonalWaypointsHomeChunk = lazy(() => loadPersonalWaypoints().then((module) => ({ default: module.PersonalWaypointsHome })))
+const PersonalWaypointDetailsChunk = lazy(() => loadPersonalWaypoints().then((module) => ({ default: module.PersonalWaypointDetails })))
+const PersonalWaypointFormChunk = lazy(() => loadPersonalWaypoints().then((module) => ({ default: module.PersonalWaypointForm })))
+const PersonalWaypointPlacementChunk = lazy(() => loadPersonalWaypoints().then((module) => ({ default: module.PersonalWaypointPlacement })))
+const PersonalWaypointListActionsChunk = lazy(() => loadPersonalWaypoints().then((module) => ({ default: module.PersonalWaypointListActions })))
+const CommunityWaypointSubmissionFormChunk = lazy(loadCommunitySubmission)
+
+function LazyScreenFallback() {
+  return (
+    <div className="lazy-screen-fallback" aria-busy="true">
+      <span className="visually-hidden">Loading</span>
+      <SkeletonRows variant="result" count={4} />
+    </div>
+  )
+}
 
 function ScreenReady({ onReady, children }: { readonly onReady?: () => void; readonly children: ReactNode }) {
   useLayoutEffect(() => {
@@ -27,7 +44,7 @@ type WithScreenReady<TProps> = TProps & { readonly onReady?: () => void }
 
 export function MoreMenuScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof MoreMenuChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><MoreMenuChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -35,7 +52,7 @@ export function MoreMenuScreen({ onReady, ...props }: WithScreenReady<ComponentP
 
 export function SettingsContentScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof SettingsContentChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><SettingsContentChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -43,7 +60,7 @@ export function SettingsContentScreen({ onReady, ...props }: WithScreenReady<Com
 
 export function ReleaseNotesScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof ReleaseNotesChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><ReleaseNotesChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -51,7 +68,7 @@ export function ReleaseNotesScreen({ onReady, ...props }: WithScreenReady<Compon
 
 export function PersonalWaypointsHomeScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof PersonalWaypointsHomeChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><PersonalWaypointsHomeChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -59,7 +76,7 @@ export function PersonalWaypointsHomeScreen({ onReady, ...props }: WithScreenRea
 
 export function PersonalWaypointDetailsScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof PersonalWaypointDetailsChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><PersonalWaypointDetailsChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -67,7 +84,7 @@ export function PersonalWaypointDetailsScreen({ onReady, ...props }: WithScreenR
 
 export function PersonalWaypointFormScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof PersonalWaypointFormChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><PersonalWaypointFormChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -75,7 +92,7 @@ export function PersonalWaypointFormScreen({ onReady, ...props }: WithScreenRead
 
 export function PersonalWaypointPlacementScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof PersonalWaypointPlacementChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><PersonalWaypointPlacementChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -83,7 +100,7 @@ export function PersonalWaypointPlacementScreen({ onReady, ...props }: WithScree
 
 export function PersonalWaypointListActionsScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof PersonalWaypointListActionsChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><PersonalWaypointListActionsChunk {...props} /></ScreenReady>
     </Suspense>
   )
@@ -91,7 +108,7 @@ export function PersonalWaypointListActionsScreen({ onReady, ...props }: WithScr
 
 export function CommunityWaypointSubmissionFormScreen({ onReady, ...props }: WithScreenReady<ComponentProps<typeof CommunityWaypointSubmissionFormChunk>>) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyScreenFallback />}>
       <ScreenReady onReady={onReady}><CommunityWaypointSubmissionFormChunk {...props} /></ScreenReady>
     </Suspense>
   )

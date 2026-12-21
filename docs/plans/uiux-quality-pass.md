@@ -245,6 +245,48 @@ Recorded 2026-12-15 (triage).
 - **Maintainability guardrail:** keep the spacing, border and arrow geometry in shared sheet/route-chip rules and tokens rather than feature-specific offsets, and add the CSS assertions above so the inconsistencies cannot quietly return in a future feature stylesheet.
 - **Status:** Done 2026-12-20 — commit `a92a0991` adds `--mobile-sheet-content-top-gap: var(--space-2)` in mobile `layout.css`, applies it as `padding-top` to Explore/Stops/Plan roots in `sheet.css`, removes the feature selector `margin-top` rules and guards them in `sheet.test.ts`; draws the Stops edge with `box-shadow: var(--shadow-sheet), inset 0 0 0 1px var(--border-subtle)`; shares `--route-chip-scroll-block-start/end` between list padding and the arrow box, renders bus arrows with `IconButton` + `ChevronLeftIcon`/`ChevronRightIcon` SVG (forwarding pointer handlers through `IconButton`), updates active/reduced-motion transforms and bus/floor tests; removes the visible Community section heading while keeping `aria-label="Building and floor (optional)"` and visible `Building or landmark (optional)` / `Floor (optional)` labels. Gates: `npm test` scripts/shared 8 files/106 tests passed; frontend 1717 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped; `npm run lint` passed; frontend workspace build passed (`VITE_API_ORIGIN=https://api.nusgo.invalid`); root build still fails at the pre-existing backend `eateries` typecheck; `git diff --check` clean. Browser on local-rehearsal preview: at 390×844 Explore/Stops/Plan content padding-top 8px with an 8px handle-to-first-control gap; full-detent Explore panel padding-top 8px and handle row 8–32px with first control at 40px (scroll 664/664); full-detent Stops 8px/24px/8px with 0px borders and inset shadow; at 1280×800 Explore bus arrow and chip both span y=70–114 and the community floor arrow/option span y=486–526; form group aria-label and labels match, no h3; bus/floor chevrons are icon-button SVGs. Screenshots in `b13-evidence`.
 
+### B14. Icon-led status notices — P1
+- **Problem (2026-12-21 review):** plain-text statuses read as filler: `Updating…`, the sentence-length location notice, public-bus `No live timing` / `No estimate available` / `Not in operation` / `Live timing unavailable`, the empty-timings line and `Live buses unavailable`.
+- **Action:** add `ui/status-icon.tsx` (`muted` / `warning` / `error` tones) and shared `.status-line` / `.status-icon` styles, add `ClockIcon` and `LocateOffIcon` wrappers, and replace the plain status text: updating renders a spinner, unavailable/empty states render a muted/warning glyph with the full phrase in a visually hidden live region or `aria-label`/`title`, and the location notice becomes a dismissible icon row with the short label **Using map centre**.
+- **Done when:** visible statuses are icon-led, meaning stays in the accessible name, and no live-status phrase depends on a text paragraph.
+- **Status:** Done 2026-12-21 — `ui/status-icon.tsx` + `styles/shared/controls/status-icon.css`; `stop-departure-list.tsx` exports `ArrivalStatusLine` and renders public timing states as `StatusIcon` glyphs; `stop-list.tsx` uses the icon status line and `Using map centre` notice; `app.tsx` live-bus warning is an icon pill. Tests updated (`status-icon.test.tsx`, `stop-departure-list.test.tsx`, `stops-content.test.tsx`, `stop-list.test.tsx`, icon wrapper test). Gates: lint passed; `git diff --check` clean; frontend build passed; frontend suite 1752 passed, 3 failed (pre-existing `community-waypoints.test.ts` dataset mismatch and 2 `summarize-sheet-evidence.test.mjs` duplicate-path assertions), 1 skipped; backend suite run separately: 316 passed, 1 failed, 14 cancelled (pre-existing, no backend changes). Browser (local-rehearsal build at 1280×800 and 390×844): stop list and stop details show icon statuses with no `Updating…` text or old `Live ETA` summary; no horizontal overflow (390/390); the location notice short label and accessible phrase are covered by `stop-list.test.tsx`/`stop-departure-list.test.tsx`.
+
+### B15. Desktop Stops selector surface — P1
+- **Problem:** the sticky desktop Stops selector wrapper used `--surface-raised` (`#16171d` on a `#1f2028` dark panel) and a matching shadow, painting a contrasting band around the Nearby/Favourites segmented control; Explore had none.
+- **Action:** paint the sticky wrapper and upward shadow with the panel token `--surface`.
+- **Done when:** the sticky wrapper's background equals the desktop panel surface in every theme and scroll occlusion still works.
+- **Status:** Done 2026-12-21 — `stops-content.css` wrapper uses `var(--surface)` for background and shadow; `stops-content.test.ts` asserts both. Browser at 1280×800: wrapper background `rgb(241, 245, 249)` equals the panel surface `rgb(241, 245, 249)`; sticky region remains at x=16, width 317, height 44.
+
+### B16. Back-button optical alignment — P1
+- **Problem:** back buttons floated 10px inside content because the 16px arrow is centred in the 36px `IconButton`; More panel headers added a 14px inset and personal waypoints carried a `-8px` hack.
+- **Action:** add one shared `.button.back-button` negative inline-start margin equal to the icon inset, align the More panel header padding to the content inset (0 on desktop, 13px on mobile submenu pages, 0 margin on the mobile menu header), remove the personal-waypoints hack, and opt out inside the bordered Plan search field.
+- **Done when:** every back arrow's glyph left edge matches its content's left edge at desktop and mobile with one shared rule.
+- **Status:** Done 2026-12-21 — `controls/button.css` rule + `button.test.ts`; `more-panel.css` header padding; `plan-content.css` field opt-out; `personal-waypoints.css` hack removed. Browser at 1280×800 and 390×844: Settings/header arrow `svg` left x=16 on desktop and x=13 on mobile against content x=16/13; stop details arrow left = stop name left (12/12 mobile); no overflow.
+
+### B17. Prefetch More submenu chunks with skeleton fallback — P1
+- **Problem:** after D6, the first open of any submenu under More showed the panel header and then an empty body until its lazy chunk resolved, then was instant for the rest of the session.
+- **Action:** split loaders and `prefetchMoreScreens()` into `app/composition/lazy-more-loaders.ts`, warm every More screen chunk 1.5s after paint and when More opens, and replace `Suspense fallback={null}` with a `SkeletonRows`-based fallback.
+- **Done when:** cold first visits to More submenus no longer flash an empty body and initial-load code splitting still holds.
+- **Status:** Done 2026-12-21 — `lazy-more-loaders.ts` + `lazy-more-screens.tsx` + `app.tsx`; lint passes. Browser on a fresh local-rehearsal load: resource entries after More opened contained `more-menu`, `settings-content`, `release-notes`, `personal` and `form` JS/CSS chunks, and opening Settings showed no `.lazy-screen-fallback` (prefetch already resolved).
+
+### B18. Settings search top spacing — P2
+- **Problem:** `.settings-navigation` added 8px of top padding inside the panel's existing 12px content scroll, so the Settings search field started 20px below the title while other More submenu pages started at 12px.
+- **Action:** keep only the bottom gap on `.settings-navigation` so the shared content scroll owns the top gap.
+- **Done when:** Settings' first control offset matches Release notes at both viewports.
+- **Status:** Done 2026-12-21 — `settings-content.css` padding-block `0 var(--space-2)` plus `settings-content.test.ts` guard. Browser: Settings search top - scroll top = 12px on desktop and mobile, matching Release notes content offset 12px.
+
+### B19. Simplify stop reminders; move lead time to Settings — P1
+- **Problem:** each stop details screen carried an icon tile, title/description block, Route select, lead-time segmented control and full-width submit button; route choices were text options rather than route chips, and lead time was re-chosen per stop.
+- **Action:** reduce `AlightReminderControl` to one bell toggle (with accessible promise description and cancel state), move multi-route choice into a small chevron-triggered Base UI popover of compact `RouteChip`s, remove the on-stop lead-time picker, and add a persistent `Remind before` segmented preference in Settings → Notifications (`navus:reminder-lead-time:v1`, default 2 minutes) read by the stop control.
+- **Done when:** stop details shows one reminder control, route selection uses route chips in a popover, lead time is set once in Settings and survives reload, and unavailable/blocked states stay compact.
+- **Status:** Done 2026-12-21 — `alight-reminder-control.tsx` + CSS; `stop-details-model.ts` carries `routeColor`; `ui/reminder-lead-time-preference.ts` + test; `settings-content.tsx` Notifications section; prop threading through `app.tsx` → `stops-workspace.tsx` → `stops-content.tsx` → `stop-details.tsx`; docs updated. Tests: alight-reminder-control/stop-details/settings-content/preference/model suites pass. Browser at 1280×800 and 390×844: stop details shows **Remind me** with `aria-describedby` "One alert, 2 minutes before arrival."; chevron popover lists A1/D2/K/P route chips (selected chip `aria-pressed=true`), picking D2 updates the label; enabling reports the stub error in the alert region; Settings → Notifications shows **Remind before** with 2m pressed, clicking 3m stores `navus:reminder-lead-time:v1 = 180` and reload shows "One alert, 3 minutes before arrival."; no overflow (390/390).
+
+### B20. Three-icon crowding rating in the live bus popup — P2
+- **Problem:** the live bus popup spent header space on "Medium crowding" text plus a dot, making route, crowding and next stop uneven.
+- **Action:** render three `BusIcon` glyphs in the popup header: 1/2/3 filled for low/medium/high in the existing `--load-level-*` tokens and 0 filled gray for unknown, with the full level kept in `role="img"` `aria-label` and `title`.
+- **Done when:** crowding reads at a glance without colour alone, the header fits one row, and unknown data is visibly 0/3.
+- **Status:** Done 2026-12-21 — `live-bus-markers.ts` popup DOM and `map.css`; tests assert 3 icons, filled counts (2 for medium, 3 for high, 1 for low, 0 for unknown) and aria labels. Browser at 1280×800 with stubbed vehicles on `?view=explore&route=A1`: clicking a bus marker opened a 240px popup whose header stayed 28px tall; `Estimated crowding: medium` showed 2 filled icons in `rgb(133, 77, 14)` and 1 unfilled in `rgb(85, 98, 116)`.
+
 ---
 
 ## C. Motion
@@ -365,7 +407,7 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 | Status | Items |
 | --- | --- |
-| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). |
+| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). B14–B20, added from the 2026-12-21 review before Phase 5, are done. |
 | **Deferred out of this pass** | F3 (optional privacy-first UX signals — local-only counters if revisited). |
 | **Deferred per DEC-5** | E2, F1, F2. |
 

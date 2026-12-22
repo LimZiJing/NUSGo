@@ -319,6 +319,23 @@ Recorded 2026-12-15 (triage).
 
 **Small-change gate record (2026-12-22, head `e49902e3`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); frontend suite 1763 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` scripts 31 passed/2 skipped and shared 106 passed before the same frontend failure; backend suite separately 316 passed, 1 failed, 14 cancelled (pre-existing `eateries` mismatch); browser checks on the rebuilt local-rehearsal preview at 1280×800, 1440×900 and 390×844 as recorded above.
 
+### B27. Detail icon tiles, left-aligned rows and Opp. Stop button — P1
+- **Problem:** the shared detail header still used a bare 16px icon in a column, an unbordered subname and a ghost `Opposite stop` text link; rows below the title started indented under the title column.
+- **Action:** give stops, rooms/foods and buildings a 28px accent-tinted (`--accent-soft`/`--accent`) icon tile with a light border in the title row; stack every following row flush left; style the subname as a bordered 14px chip; replace the opposite stop link with a secondary `ArrowDownUpIcon` **Opp. Stop** button. Keep the stop code chip, button and LIVE pill in one wrapping meta row.
+- **Status:** Done 2026-12-22 — commit `721d24ed`; recipe/stop/explore tests 60 passed; DESIGN and behaviour docs updated. Browser at 1280×800: tile 28×28 with `--accent-soft` fill and accent icon, title at x52, subname chip x16 (69×28), **Opp. Stop** 106×36, LIVE right-aligned, actions x16; at 390×844 long stop `Opp Kent Ridge MRT` stayed one row with subname x12, no overflow; venue `BIZ2-0111` had tile/subname chip/location line/actions flush left at x12 with no overflow.
+
+### B28. One-tap reminder route selection from Remind me — P1
+- **Problem:** a separate chevron trigger sat beside **Remind me** just to choose a route; the popup had fixed `min-width: 160px` and a visible `Route` caption.
+- **Action:** remove the chevron. A single-route stop enables directly; a multi-route stop opens the compact route-chip picker from **Remind me**, and choosing a route enables it immediately and closes the picker. Size the popup with `width: max-content` capped at `min(260px, calc(100vw - 32px))`, drop the caption, and keep `aria-expanded`/`aria-controls` in sync.
+- **Status:** Done 2026-12-22 — commits `1b626775`, `6a792661`, `e128e9b9`; stop/control tests 42 passed then 11 after the aria/unmount follow-ups. Browser: 4-route KR-MRT popup 186px, 3-route 144px, 2-route TCOMS 102px, no `Route` caption; trigger exposes `aria-haspopup="dialog"`, `aria-expanded` false→true, matching `aria-controls`; choosing a route removes the popup (no lingering closed dialog) and triggers the action.
+
+### B29. Full-width reminder warning banners — P1
+- **Problem:** action errors were plain red text without icon or timer; blocked/unsupported states were grey inline text; after a failed enable both the action error and blocked status could appear nested.
+- **Action:** style action errors as a full-width red (`--status-error-surface`) banner with a subtle red border and triangle alert icon below the action row; clear action errors after six seconds via a hook-owned timer; use the same banner styling persistently for blocked/unsupported/needs-Home-Screen states; never render the action alert inside a blocked banner.
+- **Status:** Done 2026-12-22 — commits `1b626775`, `57c9360a`; hook/control tests cover the timer and no nested alert. Browser at 1280×800: temporary `Notifications blocked — no reminder saved.` banner x16, 315px wide, 52px high with triangle icon, then cleared after ~6s and actions returned to 36px; blocked banner x16, 315px wide, one clean banner with no nested alert; mobile 390×844 showed no overflow.
+
+**Detail refinement gate record (2026-12-22, head `57c9360a`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules; JS 1,862.88 kB/gzip 529.36 kB); frontend suite 1765 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, then the same frontend failure; backend suite separately 316 passed, 1 failed, 14 cancelled (pre-existing); browser smoke on the rebuilt local-rehearsal preview at 1280×800 and 390×844 as recorded in B27–B29.
+
 ---
 
 ## C. Motion

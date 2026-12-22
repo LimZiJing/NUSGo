@@ -2,7 +2,7 @@ import { BackButton } from '../../../ui/back-button'
 import { NavigateButton } from '../../../ui/navigate-button'
 import { Button, IconButton } from '../../../ui/button'
 import { InfoPill } from '../../../ui/info-pill'
-import { ArrowDownUpIcon, BusIcon, FavoriteIcon } from '../../../ui/icons'
+import { ArrowLeftRightIcon, BusIcon, FavoriteIcon } from '../../../ui/icons'
 import type { ReminderState } from '../../../domain/push/push-notifications'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import type { StopDetailsModel } from '../data/stop-details-model'
@@ -81,7 +81,7 @@ export function StopDetails({
                   variant="secondary"
                   label="Opp"
                   title="Opposite bus stop"
-                  icon={<ArrowDownUpIcon />}
+                  icon={<ArrowLeftRightIcon />}
                   ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
                   onClick={() => onSelectOppositeStop(oppositeStop.id)}
                 />

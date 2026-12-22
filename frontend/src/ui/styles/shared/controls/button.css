@@ -96,12 +96,24 @@
 }
 
 /*
- * Optical alignment: the 16px arrow glyph is centred in the 36px button, so a leading back
- * control is pulled out by that 10px inset to line its arrow up with the content edge below.
- * Controls inside their own bordered field (Plan search) opt back out in feature CSS.
+ * Optical alignment: the 20px left arrow sits in the 36px button, and Lucide ArrowLeft's
+ * 4/24 glyph inset adds 3.333px more, so a leading back control is pulled out by 11.333px
+ * to line its visible arrow stroke up with the content edge below. Controls inside their
+ * own bordered field (Plan search) opt back out in feature CSS.
  */
 .button.back-button {
-  margin-inline-start: calc(-1 * (var(--control-height-sm) - 16px) / 2);
+  margin-inline-start: calc(-1 * ((var(--control-height-sm) - 20px) / 2 + 3.333px));
+}
+
+.button.back-button svg {
+  flex-basis: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Keep the focus ring inside the optically pulled box so scroll containers cannot clip it. */
+.button.back-button:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .button:focus-visible {

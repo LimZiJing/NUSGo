@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import {
   ArrowDownUpIcon,
+  ArrowLeftRightIcon,
   ArrowRightIcon,
   ArrowLeftIcon,
   ArmchairIcon,
@@ -44,6 +45,7 @@ import {
 
 const icons = [
   ArrowDownUpIcon,
+  ArrowLeftRightIcon,
   ArrowRightIcon,
   ArrowLeftIcon,
   ArmchairIcon,
@@ -100,5 +102,7 @@ describe('centralized UI icons', () => {
 
     expect(filled).toContain('fill="currentColor"')
     expect(unfilled).toContain('fill="none"')
+    expect(filled).toContain('stroke-width="2"')
+    expect(unfilled).toContain('stroke-width="2"')
   })
 })

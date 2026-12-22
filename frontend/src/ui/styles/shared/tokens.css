@@ -69,6 +69,8 @@
   --font-size-xl: 18px;
   --font-size-2xl: 20px;
   --font-size-3xl: 24px;
+  /* Semantic step between 2xl and 3xl used by stop/venue detail titles. */
+  --font-size-detail-title: 22px;
 
   --font-size-control: var(--font-size-md);
   --font-size-control-lg: var(--font-size-lg);

@@ -29,12 +29,15 @@ describe('Explore search styles', () => {
     expect(styles).not.toMatch(/\.venue-detail-name\s*{[^}]*font:/s)
     expect(styles).not.toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*(?:accent-soft|accent-hover|radius-control)/s)
     expect(styles).not.toMatch(/\.venue-detail-actions \.navigate-button\s*{/)
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border-radius:\s*var\(--radius-pill\);[^}]*color:\s*var\(--text-primary\);[^}]*background:\s*var\(--surface-control\);/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border:\s*1px solid var\(--detail-secondary-border\);[^}]*border-radius:\s*var\(--radius-pill\);[^}]*color:\s*var\(--detail-secondary-fg\);[^}]*background:\s*var\(--detail-secondary-bg\);/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action:not\(\[aria-disabled='true'\]\):hover\s*{[^}]*background-color:\s*var\(--detail-secondary-hover\);/s)
+    expect(styles).toMatch(/\.recipe-detail-card \.venue-detail-icon\s*{[^}]*stroke-width:\s*2;/s)
     expect(styles).toMatch(/\.venue-detail-actions \.venue-building-picker\s*{[^}]*grid-column:\s*1 \/ -1;[^}]*width:\s*100%;/s)
     expect(styles).toMatch(/\.venue-detail-actions \.navigate-button:has\(\+ \.venue-building-picker\)\s*{[^}]*grid-column:\s*1 \/ -1;/s)
     expect(styles).not.toMatch(/\.venue-building-picker \.select-trigger/)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*white-space:\s*nowrap;/s)
     expect(styles).toMatch(/\.explore-content-detail \.venue-detail-nusmods\s*{[^}]*gap:\s*var\(--space-1\);[^}]*padding-inline:\s*var\(--space-1\);/s)
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-nusmods img\s*{[^}]*width:\s*72px;/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-nusmods img\s*{[^}]*flex:\s*0 1 72px;[^}]*width:\s*72px;[^}]*min-width:\s*0;/s)
   })
 
   it('leaves the merged venue detail header and action row to the shared recipe at every viewport', () => {

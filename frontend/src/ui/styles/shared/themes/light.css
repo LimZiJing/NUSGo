@@ -64,6 +64,19 @@
   --border-info: #93c5fd;
   --border-focus: #64748b;
   --border-card: #e4e8ef;
+  --detail-card-border: #e9edf3;
+  --detail-live-bg: #047857;
+  --detail-live-fg: #ffffff;
+  --detail-opp-bg: #f1f5f9;
+  --detail-opp-border: #e2e8f0;
+  --detail-opp-fg: #475569;
+  --detail-primary-bg: #1d4ed8;
+  --detail-primary-fg: #ffffff;
+  --detail-primary-hover: #1e40af;
+  --detail-secondary-bg: #e2e8f0;
+  --detail-secondary-border: #d8e1ec;
+  --detail-secondary-fg: #1f2937;
+  --detail-secondary-hover: #d3dce8;
   /* Light palettes already read clearly, so the row divider keeps the details-panel step. */
   --border-divider: var(--border-default);
 

@@ -239,6 +239,46 @@ describe('control token contrast', () => {
     }
   })
 
+  it.each(catalogThemes)('keeps detail card pill and action text readable in the $id theme', ({ id: themeName, path }) => {
+    const styles = readStyleFile(path)
+    const tokens = readCustomPropertyNames(styles)
+
+    expect(tokens).toEqual(expect.arrayContaining([
+      '--detail-card-border',
+      '--detail-live-bg',
+      '--detail-live-fg',
+      '--detail-opp-bg',
+      '--detail-opp-border',
+      '--detail-opp-fg',
+      '--detail-primary-bg',
+      '--detail-primary-fg',
+      '--detail-primary-hover',
+      '--detail-secondary-bg',
+      '--detail-secondary-border',
+      '--detail-secondary-fg',
+      '--detail-secondary-hover',
+    ]))
+
+    const ratioOf = (foreground: string, background: string) => contrastRatio(
+      resolveColour(styles, foreground),
+      resolveColour(styles, background),
+    )
+
+    const checks = [
+      ['--detail-live-fg', '--detail-live-bg'],
+      ['--detail-opp-fg', '--detail-opp-bg'],
+      ['--detail-primary-fg', '--detail-primary-bg'],
+      ['--detail-primary-fg', '--detail-primary-hover'],
+      ['--detail-secondary-fg', '--detail-secondary-bg'],
+      ['--detail-secondary-fg', '--detail-secondary-hover'],
+    ] as const
+
+    for (const [foreground, background] of checks) {
+      expect(ratioOf(foreground, background), `${themeName}: ${foreground} on ${background}`)
+        .toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it.each(catalogThemes)('keeps success-strong text readable on card surfaces in the $id theme', ({ id: themeName, path }) => {
     const styles = readStyleFile(path)
     // --status-success-strong paints the recommended journey heading on a card;

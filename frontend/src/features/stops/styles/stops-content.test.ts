@@ -94,19 +94,45 @@ describe('stop row styles', () => {
     expect(error).toMatch(/border:\s*1px solid color-mix/)
   })
 
-  it('styles the Opp metadata pill neutral with a 36px hit area and keeps the pressed reminder state', () => {
+  it('styles the Opp metadata pill tonal with a 36px hit area and keeps the pressed reminder state', () => {
     const opp = rule(styles, '.stops-content .stop-opposite-button')
     const oppHitArea = rule(styles, '.stops-content .stop-opposite-button::after')
 
     expect(opp).toMatch(/min-height:\s*28px;/)
     expect(opp).toMatch(/height:\s*28px;/)
+    expect(opp).toMatch(/border:\s*1px solid var\(--detail-opp-border\);/)
     expect(opp).toMatch(/border-radius:\s*var\(--radius-pill\);/)
+    expect(opp).toMatch(/color:\s*var\(--detail-opp-fg\);/)
+    expect(opp).toMatch(/background:\s*var\(--detail-opp-bg\);/)
     expect(oppHitArea).toMatch(/width:\s*var\(--control-height-sm\);/)
     expect(oppHitArea).toMatch(/height:\s*var\(--control-height-sm\);/)
     expect(styles).not.toMatch(/(?:^|[;{\s])border-color:\s*color-mix\(in srgb, var\(--accent\)/s)
-    expect(styles).toMatch(/\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-pressed='true'\],\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-expanded='true'\]\s*{[^}]*background:\s*var\(--accent-selected\);/s)
+    expect(styles).toMatch(/\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-pressed='true'\],\s*\n\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-expanded='true'\]\s*{[^}]*background:\s*var\(--accent-selected\);/s)
     expect(rule(styles, '.stop-identity-status')).toMatch(/min-height:\s*28px;/)
     expect(rule(styles, '.stop-identity-status')).not.toMatch(/margin-left:\s*auto;/)
+  })
+
+  it('makes the stop code pill and LIVE badge compact solid metadata', () => {
+    const code = rule(styles, '.stops-content .stop-id')
+    const live = rule(styles, ".stops-content .stop-identity-status[data-tone='success']")
+    const star = rule(styles, '.stop-favorite')
+    const starIcon = rule(styles, '.stops-content .stop-detail-card .stop-favorite svg')
+
+    expect(code).toMatch(/display:\s*inline-flex;/)
+    expect(code).toMatch(/min-height:\s*28px;/)
+    expect(code).toMatch(/border-radius:\s*var\(--radius-pill\);/)
+    expect(code).toMatch(/color:\s*var\(--text-muted\);/)
+    expect(code).toMatch(/background:\s*var\(--surface-muted\);/)
+    expect(code).toMatch(/font:\s*500 var\(--font-size-sm\)\/1\.2 var\(--sans\);/)
+    expect(live).toMatch(/min-height:\s*28px;/)
+    expect(live).toMatch(/border:\s*0;/)
+    expect(live).toMatch(/color:\s*var\(--detail-live-fg\);/)
+    expect(live).toMatch(/background:\s*var\(--detail-live-bg\);/)
+    expect(star).toMatch(/margin-top:\s*calc\(\(28px - var\(--control-height-sm\)\) \/ 2\);/)
+    expect(star).toMatch(/margin-inline-end:\s*calc\(-1 \* \(\(var\(--control-height-sm\) - 22px\) \/ 2 \+ 0\.917px\)\);/)
+    expect(starIcon).toMatch(/width:\s*22px;/)
+    expect(starIcon).toMatch(/height:\s*22px;/)
+    expect(starIcon).toMatch(/stroke-width:\s*2;/)
   })
 
   it('leaves the merged detail header to the shared recipe at every viewport', () => {

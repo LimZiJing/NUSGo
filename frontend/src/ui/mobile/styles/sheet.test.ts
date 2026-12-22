@@ -64,9 +64,9 @@ describe('mobile sheet surfaces', () => {
     }
   })
 
-  it('aligns the mobile More header back button box with its content edge', () => {
-    expect(morePanelStyles).toMatch(
-      /\.navigation-panel \.more-panel-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s,
+  it('lets the shared back-button optical inset align the mobile More header arrow', () => {
+    expect(morePanelStyles).not.toMatch(
+      /\.navigation-panel \.more-panel-header \.back-button\s*{[^}]*margin-inline-start:/s,
     )
   })
 })

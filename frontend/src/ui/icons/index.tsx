@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react'
 import {
   ArrowDownUp,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
   ArrowLeft,
@@ -88,6 +89,10 @@ export function ArrowUpRightIcon(props: IconProps) {
 
 export function ArrowLeftIcon(props: IconProps) {
   return renderDecorativeIcon(ArrowLeft, props)
+}
+
+export function ArrowLeftRightIcon(props: IconProps) {
+  return renderDecorativeIcon(ArrowLeftRight, props)
 }
 
 export function ArmchairIcon(props: IconProps) {
@@ -319,7 +324,7 @@ export function FavoriteIcon({ filled, ...props }: FavoriteIconProps) {
   return renderDecorativeIcon(Star, {
     ...props,
     fill: filled ? 'currentColor' : 'none',
-    strokeWidth: 1.7,
+    strokeWidth: 2,
   })
 }
 

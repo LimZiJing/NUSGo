@@ -48,17 +48,18 @@
 /* Detail card: one bordered card holds the detail header, meta rows and actions. */
 .recipe-detail-card {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-color: var(--detail-card-border);
 }
 
-/* Detail header: back control and the bare icon + 20px title share one row on every
-   viewport; meta/subname rows span the full card width below it. */
+/* Detail header: back control and the bare icon + 22px title share one row on every
+   viewport; meta/subname rows start under the icon column and sit tight below it. */
 .recipe-detail-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-2);
-  row-gap: var(--space-2);
+  row-gap: var(--space-1);
   align-items: start;
   min-width: 0;
 }
@@ -70,7 +71,6 @@
 .recipe-detail-header .back-button {
   grid-column: 1;
   grid-row: 1;
-  margin-inline-start: 0;
 }
 
 .recipe-detail-identity {
@@ -99,7 +99,7 @@
   justify-content: center;
   width: 18px;
   height: 18px;
-  margin-top: 3px;
+  margin-top: 5px;
   color: var(--text-secondary);
 }
 
@@ -109,6 +109,7 @@
   height: 18px;
   flex: 0 0 18px;
   color: inherit;
+  stroke-width: 2;
 }
 
 .recipe-detail-title {
@@ -116,7 +117,7 @@
   min-width: 0;
   margin: 0;
   color: var(--text-primary);
-  font: 600 var(--font-size-2xl)/1.2 var(--sans);
+  font: 700 var(--font-size-detail-title)/1.15 var(--sans);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -125,14 +126,14 @@
   display: block;
   min-width: 0;
   margin: 0;
-  color: var(--text-secondary);
-  font: 400 var(--font-size-lg)/1.25 var(--sans);
+  color: var(--text-muted);
+  font: 400 var(--font-size-md)/1.25 var(--sans);
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .recipe-detail-header .recipe-detail-meta {
-  grid-column: 1 / -1;
+  grid-column: 2;
   min-width: 0;
 }
 
@@ -160,4 +161,51 @@
 .recipe-detail-actions .button,
 .recipe-detail-actions .recipe-detail-action {
   border-radius: var(--radius-pill);
+}
+
+/* Detail action tones stay scoped to the detail card; other secondary controls stay neutral. */
+.recipe-detail-actions .button[data-variant='primary'] {
+  border-color: var(--detail-primary-bg);
+  color: var(--detail-primary-fg);
+  background: var(--detail-primary-bg);
+}
+
+.recipe-detail-actions .button[data-variant='primary'] svg {
+  color: inherit;
+}
+
+.recipe-detail-actions .navigate-button svg {
+  fill: currentColor;
+}
+
+.recipe-detail-actions .button[data-variant='secondary'],
+.recipe-detail-actions .recipe-detail-action,
+.recipe-detail-actions .venue-building-picker .select-trigger {
+  border-color: var(--detail-secondary-border);
+  color: var(--detail-secondary-fg);
+  background: var(--detail-secondary-bg);
+}
+
+.recipe-detail-actions .button[data-variant='secondary'] svg {
+  color: inherit;
+}
+
+.recipe-detail-actions .button:disabled {
+  border-color: var(--detail-secondary-border);
+  color: var(--text-muted);
+  background: var(--detail-secondary-bg);
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .recipe-detail-actions .button[data-variant='primary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+    border-color: var(--detail-primary-hover);
+    background-color: var(--detail-primary-hover);
+  }
+
+  .recipe-detail-actions .button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+  .recipe-detail-actions .recipe-detail-action:not([aria-disabled='true']):hover,
+  .recipe-detail-actions .venue-building-picker .select-trigger:hover {
+    background-color: var(--detail-secondary-hover);
+  }
 }

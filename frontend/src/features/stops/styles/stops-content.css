@@ -276,11 +276,24 @@
     gap: var(--space-2);
   }
 
-  .stop-id {
+  .stops-content .stop-id {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
     min-width: 0;
+    min-height: 28px;
+    max-width: 100%;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    background: var(--surface-muted);
+    font: 500 var(--font-size-sm)/1.2 var(--sans);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  /* Compact metadata pill: 28px visual height with a centred 36px touch target. */
+  /* Compact tonal metadata pill; the visible 28px pill keeps a centred 36px touch target. */
   .stops-content .stop-opposite-button {
     position: relative;
     flex: 0 0 auto;
@@ -288,9 +301,18 @@
     min-height: 28px;
     height: 28px;
     gap: var(--space-1);
-    padding: 0 var(--space-2);
+    padding: 0 10px;
+    border: 1px solid var(--detail-opp-border);
     border-radius: var(--radius-pill);
+    color: var(--detail-opp-fg);
+    background: var(--detail-opp-bg);
     font: 500 var(--font-size-sm)/1.2 var(--sans);
+  }
+
+  .stops-content .stop-opposite-button svg {
+    width: 16px;
+    height: 16px;
+    color: inherit;
   }
 
   .stops-content .stop-opposite-button::after {
@@ -302,6 +324,12 @@
     border-radius: var(--radius-pill);
     content: '';
     transform: translate(-50%, -50%);
+  }
+
+  @media (hover: hover) {
+    .stops-content .stop-opposite-button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+      background-color: var(--detail-secondary-hover);
+    }
   }
 
   .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'],
@@ -321,15 +349,35 @@
     min-height: 28px;
   }
 
-  .stop-favorite {
-    flex: 0 0 auto;
-    margin-top: calc((var(--space-6) - var(--control-height-sm)) / 2);
+  .stops-content .stop-identity-status[data-tone='success'] {
+    box-sizing: border-box;
+    min-height: 28px;
+    padding: 0 var(--space-2);
+    border: 0;
+    color: var(--detail-live-fg);
+    background: var(--detail-live-bg);
+    font: 600 var(--font-size-xs)/1.2 var(--sans);
+    letter-spacing: 0.02em;
   }
 
-  .stop-favorite svg {
-    width: 21px;
-    height: 21px;
+  .stops-content .stop-identity-status[data-tone='success']::before {
+    width: 6px;
+    height: 6px;
+    background: var(--detail-live-fg);
+  }
+
+  .stop-favorite {
+    flex: 0 0 auto;
+    margin-top: calc((28px - var(--control-height-sm)) / 2);
+    margin-inline-end: calc(-1 * ((var(--control-height-sm) - 22px) / 2 + 0.917px));
+  }
+
+  .stops-content .stop-detail-card .stop-favorite svg {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
     color: var(--text-favorite);
+    stroke-width: 2;
   }
 
   .stop-actions {

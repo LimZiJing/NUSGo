@@ -17,7 +17,9 @@ describe('icon button styles', () => {
     expect(styles).toMatch(/@media\s*\(hover:\s*hover\)\s*{[\s\S]*?\.button\[data-variant='quiet'\][^{]*:hover\s*{[^}]*color:\s*var\(--text-primary\);[^}]*background-color:\s*var\(--surface-control-hover\);/s)
   })
 
-  it('pulls a leading back button out by its icon inset so the arrow lines up with content', () => {
-    expect(styles).toMatch(/\.button\.back-button\s*{[^}]*margin-inline-start:\s*calc\(-1 \* \(var\(--control-height-sm\) - 16px\) \/ 2\);/s)
+  it('pulls a leading back button out by its icon and glyph inset so the arrow stroke lines up with content', () => {
+    expect(styles).toMatch(/\.button\.back-button\s*{[^}]*margin-inline-start:\s*calc\(-1 \* \(\(var\(--control-height-sm\) - 20px\) \/ 2 \+ 3\.333px\)\);/s)
+    expect(styles).toMatch(/\.button\.back-button svg\s*{[^}]*flex-basis:\s*20px;[^}]*width:\s*20px;[^}]*height:\s*20px;/s)
+    expect(styles).toMatch(/\.button\.back-button:focus-visible\s*{[^}]*outline-offset:\s*calc\(-1 \* var\(--focus-ring-width\)\);/s)
   })
 })

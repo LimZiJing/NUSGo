@@ -99,11 +99,6 @@
     text-align: left;
   }
 
-  /* On mobile sheets the back control's box starts at the content edge, matching Stops. */
-  .navigation-panel .more-panel-header .back-button {
-    margin-inline-start: 0;
-  }
-
   .more-panel-body-menu .more-panel-content-scroll {
     padding: 0;
   }

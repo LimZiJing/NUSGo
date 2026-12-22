@@ -64,7 +64,7 @@ export interface MapSvgIconOptions {
 // MapLibre owns these elements; this focused Lucide subset avoids server-rendering React to DOM.
 export function createMapSvgIcon(
   name: MapSvgIconName,
-  { className, size = 24, strokeWidth = name === 'star' ? 1.7 : 2 }: MapSvgIconOptions = {},
+  { className, size = 24, strokeWidth = 2 }: MapSvgIconOptions = {},
 ): SVGSVGElement {
   const svg = document.createElementNS(SVG_NAMESPACE, 'svg')
   svg.setAttribute('width', String(size))

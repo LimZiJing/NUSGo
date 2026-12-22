@@ -21,6 +21,7 @@ Use `var(--sans)` for all text (`font: 600 14px/1.2 var(--sans)`). Do not write 
 - **12px is the minimum.** Nothing is set below 12px. This is a product decision for legibility on small screens; WCAG 2.2 has no minimum text size (it requires text to resize to 200%, SC 1.4.4).
 - Display sizes above 24px (30, 36 and 56px today) keep literal values until a use shows they need a token.
 - `--font-size-control`, `--font-size-control-lg` and `--font-size-label` are aliases for `md`, `lg` and `xs`, kept so the interface controls keep their names.
+- `--font-size-detail-title` (22px) is the semantic step between `2xl` and `3xl` used by stop/venue/building detail titles so long names stay on one line in the compact card.
 - Line height stays with the rule (`font: 600 14px/1.2 ...`); there is no line-height scale.
 
 ## Radius

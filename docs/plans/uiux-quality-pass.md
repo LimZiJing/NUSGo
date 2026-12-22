@@ -336,6 +336,14 @@ Recorded 2026-12-15 (triage).
 
 **Detail refinement gate record (2026-12-22, head `57c9360a`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules; JS 1,862.88 kB/gzip 529.36 kB); frontend suite 1765 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, then the same frontend failure; backend suite separately 316 passed, 1 failed, 14 cancelled (pre-existing); browser smoke on the rebuilt local-rehearsal preview at 1280×800 and 390×844 as recorded in B27–B29.
 
+### B30. Accent-tonal stop actions, Opp short label and 28px metadata — P2
+- **Problem:** **Opp. Stop** and **Remind me** used the neutral grey secondary fill instead of the accent palette; the meta row mixed 28px chip, 36px button and ~22px LIVE pill; the tile icon was 17px; **Opp. Stop** text was long.
+- **Action:** give the two stop-detail secondary buttons a scoped accent-tonal look (`--accent-soft` fill, accent-tinted border, `--accent-hover` label/icon, `--accent-selected` hover/expanded/active; other secondary buttons stay neutral); shorten **Opp. Stop** to **Opp** with swap icon, tooltip and full accessible name; move it into the action row beside **Remind me** so the meta row is only the 28px stop code chip and 28px LIVE/RETRYING pill; use 16px tile icons; mark **Remind me** pressed while active. Update DESIGN, behaviour and controls docs; venue **View in NUSMods** alignment remains a follow-up.
+- **Status:** Done 2026-12-22 — commit `ea976728`; targeted stop/recipe tests 37 passed. Browser at 1280×800: Navigate 99×36 solid accent, Opp 69×36 and Remind me 114×36 tonal (`--accent-soft` fill, accent-tinted border, `--accent-hover` text/icon), row fits with no overflow; meta row height 28, LIVE 51×28, tile icon 16px; open Remind me uses `--accent-selected` fill and accent border. At 390×844 Navigate/Opp/Remind me sit in one 36px row within 354px, meta 28px, no overflow.
+- **Contrast note:** `--accent` on `--accent-soft` measured 4.14:1 (NUS) and 4.23:1 (Sakura), below 4.5:1 for text; using `--accent-hover` gives 5.43:1 and 5.41:1 there (and ≥4.5:1 in Light, Dark, Matcha).
+
+**Follow-up gate record (2026-12-22, head `ea976728`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); frontend suite 1766 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, then the same frontend failure; browser smoke on the rebuilt local-rehearsal preview at 1280×800 and 390×844 as recorded in B30.
+
 ---
 
 ## C. Motion

@@ -76,9 +76,9 @@
 
 .recipe-detail-icon svg,
 .recipe-detail-icon .location-identity-icon {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
   color: inherit;
 }
 

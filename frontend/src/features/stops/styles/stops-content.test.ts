@@ -78,7 +78,7 @@ describe('stop row styles', () => {
   it('keeps detail actions compact in one wrapping row instead of stretching them', () => {
     expect(styles).not.toMatch(/\.stop-actions > \.button\s*{[^}]*(?:^|[;{\s])flex:\s*1/s)
     expect(rule(styles, '.stop-actions')).toMatch(/flex-wrap:\s*wrap;/)
-    expect(rule(styles, '.stop-reminder-row .stop-reminder-action')).toMatch(/flex:\s*0 0 auto;/)
+    expect(styles).toMatch(/\.stop-reminder-row \.stop-reminder-action \{\s*flex:\s*0 0 auto;/)
     expect(rule(styles, '.stop-selection-name')).not.toMatch(/font-size/)
   })
 
@@ -93,5 +93,12 @@ describe('stop row styles', () => {
     expect(error).toMatch(/flex:\s*1 1 100%;/)
     expect(error).toMatch(/background:\s*var\(--status-error-surface\);/)
     expect(error).toMatch(/border:\s*1px solid color-mix/)
+  })
+
+  it('gives Opp and Remind me the shared accent-tonal treatment and 28px metadata', () => {
+    expect(styles).toMatch(/\.stops-content \.stop-opposite-button,\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\s*{[^}]*border-color:\s*color-mix\(in srgb, var\(--accent\) 35%, var\(--control-border\)\);[^}]*color:\s*var\(--accent-hover\);[^}]*background:\s*var\(--accent-soft\);/s)
+    expect(styles).toMatch(/\.stops-content \.stop-opposite-button svg,\s*\.stops-content \.stop-reminder-row \.stop-reminder-action svg\s*{[^}]*color:\s*var\(--accent-hover\);/s)
+    expect(styles).toMatch(/\.stop-reminder-action\[aria-pressed='true'\][^}]*background:\s*var\(--accent-selected\);/s)
+    expect(rule(styles, '.stop-identity-status')).toMatch(/min-height:\s*28px;/)
   })
 })

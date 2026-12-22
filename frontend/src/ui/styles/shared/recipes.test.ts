@@ -31,6 +31,7 @@ describe('shared surface recipes', () => {
     expect(icon).toMatch(/border:\s*1px solid var\(--border-card\);/)
     expect(icon).toMatch(/background:\s*var\(--accent-soft\);/)
     expect(icon).toMatch(/color:\s*var\(--accent\);/)
+    expect(recipes).toMatch(/\.recipe-detail-icon svg,\s*\.recipe-detail-icon \.location-identity-icon\s*{[^}]*width:\s*16px;/s)
     expect(title).toMatch(/font:\s*600 var\(--font-size-2xl\)\/1\.2 var\(--sans\);/)
     expect(subname).toMatch(/border:\s*1px solid var\(--border-card\);/)
     expect(subname).toMatch(/font:\s*400 var\(--font-size-md\)\/1\.3 var\(--sans\);/)

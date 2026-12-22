@@ -64,16 +64,6 @@ export function StopDetails({
         </div>
         <div className="stop-identity-meta">
           <span className="stop-id recipe-detail-subname">{stop.id}</span>
-          {oppositeStop ? (
-            <Button
-              className="stop-opposite-button"
-              variant="secondary"
-              label="Opp. Stop"
-              icon={<ArrowDownUpIcon />}
-              ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
-              onClick={() => onSelectOppositeStop(oppositeStop.id)}
-            />
-          ) : null}
           {(stop.live || stop.pollState === 'failing') && (
             <InfoPill
               className="stop-identity-status"
@@ -90,6 +80,17 @@ export function StopDetails({
           ariaLabel="Navigate to this stop"
           onClick={() => onNavigateToStop(stop.id)}
         />
+        {oppositeStop ? (
+          <Button
+            className="stop-opposite-button"
+            variant="secondary"
+            label="Opp"
+            title="Opposite bus stop"
+            icon={<ArrowDownUpIcon />}
+            ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
+            onClick={() => onSelectOppositeStop(oppositeStop.id)}
+          />
+        ) : null}
         {reminder && (
           <AlightReminderControl
             stopId={stop.id}

@@ -24,7 +24,7 @@ Props are platform-neutral. `className` is for layout. Shared variants and token
 ### Variants
 
 - **Primary**: solid accent fill with inverse text. One per view for the main action.
-- **Secondary**: neutral `--surface-control` fill, primary text, and a 1px `--control-border`. The default, and the look of `IconButton`. It is deliberately not accent-tinted.
+- **Secondary**: neutral `--surface-control` fill, primary text, and a 1px `--control-border`. The default, and the look of `IconButton`. It is deliberately not accent-tinted. Exception: stop-details **Opp** and **Remind me** use a scoped accent-tonal secondary look (`--accent-soft` fill, accent-tinted border, `--accent-hover` icon and label, `--accent-selected` hover/expanded/active) so they match the detail icon tile without restyling other secondary controls.
 - **Ghost**: no border or fill; accent-coloured label, with an `--accent-soft` background tint on hover and focus.
 - **Quiet** (icon buttons): transparent with a `--text-secondary` icon; `--surface-control-hover` surface and `--text-primary` icon on hover and press, with the shared focus ring. Used for neutral navigation chrome such as `BackButton`.
 

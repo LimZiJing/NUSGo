@@ -288,7 +288,51 @@
     flex: 0 0 auto;
   }
 
+  /* Accent-tonal secondary treatment for the two stop-detail secondary actions; other
+     secondary buttons stay neutral. Label and icon use --accent-hover so the accent text
+     stays at least 4.5:1 on --accent-soft in every theme (--accent falls short in NUS/Sakura). */
+  .stops-content .stop-opposite-button,
+  .stops-content .stop-reminder-row .stop-reminder-action {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--control-border));
+    color: var(--accent-hover);
+    background: var(--accent-soft);
+  }
+
+  .stops-content .stop-opposite-button svg,
+  .stops-content .stop-reminder-row .stop-reminder-action svg {
+    color: var(--accent-hover);
+  }
+
+  .stops-content .stop-opposite-button:disabled,
+  .stops-content .stop-reminder-row .stop-reminder-action:disabled {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--control-border));
+    color: var(--text-muted);
+    background: var(--accent-soft);
+  }
+
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'],
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    background: var(--accent-selected);
+  }
+
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'] svg,
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-expanded='true'] svg {
+    color: var(--accent-hover);
+  }
+
+  @media (hover: hover) {
+    .stops-content .stop-opposite-button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+    .stops-content .stop-reminder-row .stop-reminder-action[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+      border-color: color-mix(in srgb, var(--accent) 60%, var(--control-border));
+      background-color: var(--accent-selected);
+    }
+  }
+
   .stop-identity-status {
+    box-sizing: border-box;
+    min-height: 28px;
     margin-left: auto;
   }
 

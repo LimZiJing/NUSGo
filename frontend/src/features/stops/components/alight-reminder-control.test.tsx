@@ -116,6 +116,7 @@ describe('AlightReminderControl', () => {
 
     const button = screen.getByRole('button', { name: 'Stop reminder for route D1' })
     expect(button.textContent).toBe('Reminding · D1')
+    expect(button.getAttribute('aria-pressed')).toBe('true')
     expect(document.getElementById('stop-reminder-description-COM3')?.textContent)
       .toBe('Reminding for route D1. One alert, 1 minute before arrival.')
     expect(screen.queryByRole('button', { name: 'Choose reminder route' })).toBeNull()

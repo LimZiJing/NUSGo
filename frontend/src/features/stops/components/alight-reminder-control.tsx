@@ -183,6 +183,7 @@ export function AlightReminderControl({
       icon={buttonIcon}
       disabled={reminder.busy || (!watchedRouteId && routeId === '')}
       busy={reminder.busy}
+      pressed={watchedRouteId !== null}
       ariaDescribedBy={detailId}
       onClick={watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
     />

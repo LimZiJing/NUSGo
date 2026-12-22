@@ -1,8 +1,9 @@
-import type { KeyboardEvent } from 'react'
+import { useEffect, type KeyboardEvent } from 'react'
 import {
   isOpenMobileSheetDetent,
   type MobileSheetDetent,
 } from './mobile-sheet-detent'
+import { retainInputModalityTracking } from './input-modality'
 
 interface MobileSheetHandleProps {
   readonly detent: MobileSheetDetent
@@ -43,6 +44,8 @@ export function MobileSheetHandle({
   onButtonRef,
   onDetentChange,
 }: MobileSheetHandleProps) {
+  useEffect(() => retainInputModalityTracking(), [])
+
   const changeDetent = (nextDetent: MobileSheetDetent): void => {
     if (nextDetent === detent) return
     provideSheetSnapFeedback()

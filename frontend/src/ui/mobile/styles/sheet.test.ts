@@ -63,15 +63,25 @@ describe('mobile sheet surfaces', () => {
       expect(usesSheetSurface, selector).toBe(true)
     }
   })
+
+  it('aligns the mobile More header back button box with its content edge', () => {
+    expect(morePanelStyles).toMatch(
+      /\.navigation-panel \.more-panel-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s,
+    )
+  })
 })
 
 describe('mobile sheet handle focus styles', () => {
   it('shows keyboard focus as a tint without an outline ring', () => {
-    expect(styles).toMatch(/\.mobile-sheet-handle:focus-visible\s*{[^}]*outline:\s*none;[^}]*background:\s*var\(--surface-control\);/s)
+    expect(styles).toMatch(
+      /html\[data-input-modality='keyboard'\]\s+\.mobile-sheet-handle:focus-visible\s*{[^}]*outline:\s*none;[^}]*background:\s*var\(--surface-control\);/s,
+    )
   })
 
   it('darkens the grabber on keyboard focus only', () => {
-    expect(styles).toMatch(/\.mobile-sheet-handle:focus-visible\s+\.mobile-sheet-grabber\s*{[^}]*background:\s*var\(--text-secondary\);/s)
+    expect(styles).toMatch(
+      /html\[data-input-modality='keyboard'\]\s+\.mobile-sheet-handle:focus-visible\s+\.mobile-sheet-grabber\s*{[^}]*background:\s*var\(--text-secondary\);/s,
+    )
     expect(styles).not.toMatch(/\.mobile-sheet-handle:(hover|active)[^{]*{[^}]*background/s)
   })
 

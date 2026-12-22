@@ -101,4 +101,11 @@ describe('stop row styles', () => {
     expect(styles).toMatch(/\.stop-reminder-action\[aria-pressed='true'\][^}]*background:\s*var\(--accent-selected\);/s)
     expect(rule(styles, '.stop-identity-status')).toMatch(/min-height:\s*28px;/)
   })
+
+  it('merges the mobile stop header row and aligns the back button box with content', () => {
+    expect(styles).toMatch(/\.stops-content \.stop-detail-header\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);/s)
+    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.stop-identity\s*{[^}]*display:\s*contents;/s)
+    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s)
+    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.stop-identity-meta\s*{[^}]*grid-column:\s*1 \/ -1;/s)
+  })
 })

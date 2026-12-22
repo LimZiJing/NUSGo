@@ -61,6 +61,8 @@ describe('StopsContent', () => {
     expect(order.map((label) => contentText.indexOf(label))).toEqual(
       [...order].map((label) => contentText.indexOf(label)).sort((a, b) => a - b),
     )
+    expect(content.querySelector('.stop-detail-header > .back-button')).toBeTruthy()
+    expect(content.querySelector('.stop-detail-header .stop-identity')).toBeTruthy()
     expect(stopHeading.closest('.stop-identity')).toBeTruthy()
     expect(content.querySelector('.stop-identity-meta')?.textContent).not.toContain('Opp')
     expect(content.querySelector('.stop-actions')?.textContent).toContain('Opp')

@@ -115,6 +115,21 @@ export function MobileSheet({
     }
   }, [portalContainer])
 
+  // Inactive sheets are keepMounted and hidden; do not let restored/programmatic focus stay
+  // on a control inside one of them (the handle was otherwise focusable after a refresh).
+  useEffect(() => {
+    if (active) return undefined
+    const sheet = popupRef.current
+    if (!sheet) return undefined
+    const blurIfInside = (target: EventTarget | null): void => {
+      if (target instanceof HTMLElement && sheet.contains(target)) target.blur()
+    }
+    blurIfInside(document.activeElement)
+    const onFocusIn = (event: FocusEvent): void => blurIfInside(event.target)
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [active, portalContainer])
+
   return (
     <Drawer.Root
       // Keep each tab's drawer open at its own saved detent so showing it does

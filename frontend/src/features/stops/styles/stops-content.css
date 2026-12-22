@@ -264,6 +264,12 @@
     min-width: 0;
   }
 
+  .stop-detail-header {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-3);
+  }
+
 .stops-content .back-button {
     justify-self: start;
   }
@@ -713,6 +719,41 @@
 
   .stops-content .navigation-panel-content[data-content-state='stop-list'] {
     overflow: hidden;
+  }
+
+  /* Mobile stop details merge the back control with the identity row, matching More's
+     header, so there is no separate empty back row. The button box starts at the content
+     edge instead of hanging into the sheet padding and clipping its hover/focus surface. */
+  .stops-content .stop-detail-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-2);
+    row-gap: var(--space-2);
+    align-items: start;
+  }
+
+  .stops-content .stop-detail-header .stop-identity {
+    display: contents;
+  }
+
+  .stops-content .stop-detail-header .back-button {
+    grid-column: 1;
+    grid-row: 1;
+    margin-inline-start: 0;
+  }
+
+  .stops-content .stop-detail-header .recipe-detail-heading {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: var(--space-1);
+  }
+
+  .stops-content .stop-detail-header .stop-favorite {
+    margin-top: 0;
+  }
+
+  .stops-content .stop-detail-header .stop-identity-meta {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
 }

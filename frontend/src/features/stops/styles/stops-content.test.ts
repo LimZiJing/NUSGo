@@ -75,10 +75,9 @@ describe('stop row styles', () => {
     expect(styles).toMatch(/\.stop-departures \.stop-departure-list\s*{[^}]*margin:\s*0 var\(--space-2\);/s)
   })
 
-  it('keeps detail actions compact in one wrapping row instead of stretching them', () => {
-    expect(styles).not.toMatch(/\.stop-actions > \.button\s*{[^}]*(?:^|[;{\s])flex:\s*1/s)
-    expect(rule(styles, '.stop-actions')).toMatch(/flex-wrap:\s*wrap;/)
-    expect(styles).toMatch(/\.stop-reminder-row \.stop-reminder-action \{\s*flex:\s*0 0 auto;/)
+  it('stretches detail actions into equal-width pill buttons', () => {
+    expect(rule(styles, '.stop-actions')).toMatch(/min-width:\s*0;/)
+    expect(styles).toMatch(/\.stop-reminder-row \.stop-reminder-action\s*{[^}]*flex:\s*1 1 0;[^}]*width:\s*100%;/s)
     expect(rule(styles, '.stop-selection-name')).not.toMatch(/font-size/)
   })
 
@@ -95,17 +94,24 @@ describe('stop row styles', () => {
     expect(error).toMatch(/border:\s*1px solid color-mix/)
   })
 
-  it('gives Opp and Remind me the shared accent-tonal treatment and 28px metadata', () => {
-    expect(styles).toMatch(/\.stops-content \.stop-opposite-button,\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\s*{[^}]*border-color:\s*color-mix\(in srgb, var\(--accent\) 35%, var\(--control-border\)\);[^}]*color:\s*var\(--accent-hover\);[^}]*background:\s*var\(--accent-soft\);/s)
-    expect(styles).toMatch(/\.stops-content \.stop-opposite-button svg,\s*\.stops-content \.stop-reminder-row \.stop-reminder-action svg\s*{[^}]*color:\s*var\(--accent-hover\);/s)
-    expect(styles).toMatch(/\.stop-reminder-action\[aria-pressed='true'\][^}]*background:\s*var\(--accent-selected\);/s)
+  it('styles the Opp metadata pill neutral with a 36px hit area and keeps the pressed reminder state', () => {
+    const opp = rule(styles, '.stops-content .stop-opposite-button')
+    const oppHitArea = rule(styles, '.stops-content .stop-opposite-button::after')
+
+    expect(opp).toMatch(/min-height:\s*28px;/)
+    expect(opp).toMatch(/height:\s*28px;/)
+    expect(opp).toMatch(/border-radius:\s*var\(--radius-pill\);/)
+    expect(oppHitArea).toMatch(/width:\s*var\(--control-height-sm\);/)
+    expect(oppHitArea).toMatch(/height:\s*var\(--control-height-sm\);/)
+    expect(styles).not.toMatch(/(?:^|[;{\s])border-color:\s*color-mix\(in srgb, var\(--accent\)/s)
+    expect(styles).toMatch(/\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-pressed='true'\],\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-expanded='true'\]\s*{[^}]*background:\s*var\(--accent-selected\);/s)
     expect(rule(styles, '.stop-identity-status')).toMatch(/min-height:\s*28px;/)
+    expect(rule(styles, '.stop-identity-status')).not.toMatch(/margin-left:\s*auto;/)
   })
 
-  it('merges the mobile stop header row and aligns the back button box with content', () => {
-    expect(styles).toMatch(/\.stops-content \.stop-detail-header\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);/s)
-    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.stop-identity\s*{[^}]*display:\s*contents;/s)
-    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s)
-    expect(styles).toMatch(/\.stops-content \.stop-detail-header \.stop-identity-meta\s*{[^}]*grid-column:\s*1 \/ -1;/s)
+  it('leaves the merged detail header to the shared recipe at every viewport', () => {
+    expect(styles).not.toContain('.stop-detail-header')
+    expect(styles).not.toMatch(/\.stops-content \.back-button/)
+    expect(mobileBlock).not.toMatch(/stop-detail-header|stop-favorite|stop-identity-meta/)
   })
 })

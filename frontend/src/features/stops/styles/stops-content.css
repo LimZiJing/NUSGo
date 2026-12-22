@@ -264,16 +264,6 @@
     min-width: 0;
   }
 
-  .stop-detail-header {
-    display: grid;
-    min-width: 0;
-    gap: var(--space-3);
-  }
-
-.stops-content .back-button {
-    justify-self: start;
-  }
-
   .stop-identity {
     min-width: 0;
   }
@@ -290,30 +280,28 @@
     min-width: 0;
   }
 
-  .stop-opposite-button {
+  /* Compact metadata pill: 28px visual height with a centred 36px touch target. */
+  .stops-content .stop-opposite-button {
+    position: relative;
     flex: 0 0 auto;
+    box-sizing: border-box;
+    min-height: 28px;
+    height: 28px;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    font: 500 var(--font-size-sm)/1.2 var(--sans);
   }
 
-  /* Accent-tonal secondary treatment for the two stop-detail secondary actions; other
-     secondary buttons stay neutral. Label and icon use --accent-hover so the accent text
-     stays at least 4.5:1 on --accent-soft in every theme (--accent falls short in NUS/Sakura). */
-  .stops-content .stop-opposite-button,
-  .stops-content .stop-reminder-row .stop-reminder-action {
-    border-color: color-mix(in srgb, var(--accent) 35%, var(--control-border));
-    color: var(--accent-hover);
-    background: var(--accent-soft);
-  }
-
-  .stops-content .stop-opposite-button svg,
-  .stops-content .stop-reminder-row .stop-reminder-action svg {
-    color: var(--accent-hover);
-  }
-
-  .stops-content .stop-opposite-button:disabled,
-  .stops-content .stop-reminder-row .stop-reminder-action:disabled {
-    border-color: color-mix(in srgb, var(--accent) 35%, var(--control-border));
-    color: var(--text-muted);
-    background: var(--accent-soft);
+  .stops-content .stop-opposite-button::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    border-radius: var(--radius-pill);
+    content: '';
+    transform: translate(-50%, -50%);
   }
 
   .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'],
@@ -328,18 +316,9 @@
     color: var(--accent-hover);
   }
 
-  @media (hover: hover) {
-    .stops-content .stop-opposite-button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
-    .stops-content .stop-reminder-row .stop-reminder-action[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
-      border-color: color-mix(in srgb, var(--accent) 60%, var(--control-border));
-      background-color: var(--accent-selected);
-    }
-  }
-
   .stop-identity-status {
     box-sizing: border-box;
     min-height: 28px;
-    margin-left: auto;
   }
 
   .stop-favorite {
@@ -354,11 +333,16 @@
   }
 
   .stop-actions {
-    display: flex;
     min-width: 0;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-2);
+  }
+
+  .stop-actions .stop-reminder-error,
+  .stop-actions .stop-reminder--status {
+    grid-column: 1 / -1;
+  }
+
+  .stop-actions:has(> .stop-reminder--status) > .navigate-button {
+    grid-column: 1 / -1;
   }
 
   .stop-departures {
@@ -375,12 +359,11 @@
   .stop-reminder-row {
     display: flex;
     min-width: 0;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   .stop-reminder-row .stop-reminder-action {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    width: 100%;
     min-width: 0;
   }
 
@@ -468,15 +451,18 @@
     gap: var(--space-2);
   }
 
-  /* The alert stays mounted as an empty live region; an empty one must not reserve a row. */
+  /* The alert stays mounted as an empty live region; take it out of the action grid so
+     its empty row cannot add a gap. */
   .stop-reminder-error:empty {
-    flex: 0 0 0;
-    width: 0;
-    height: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
     padding: 0;
     border: 0;
-    margin: 0;
+    margin: -1px;
     overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .stop-departures .stop-departure-list {
@@ -719,41 +705,6 @@
 
   .stops-content .navigation-panel-content[data-content-state='stop-list'] {
     overflow: hidden;
-  }
-
-  /* Mobile stop details merge the back control with the identity row, matching More's
-     header, so there is no separate empty back row. The button box starts at the content
-     edge instead of hanging into the sheet padding and clipping its hover/focus surface. */
-  .stops-content .stop-detail-header {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-    row-gap: var(--space-2);
-    align-items: start;
-  }
-
-  .stops-content .stop-detail-header .stop-identity {
-    display: contents;
-  }
-
-  .stops-content .stop-detail-header .back-button {
-    grid-column: 1;
-    grid-row: 1;
-    margin-inline-start: 0;
-  }
-
-  .stops-content .stop-detail-header .recipe-detail-heading {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: var(--space-1);
-  }
-
-  .stops-content .stop-detail-header .stop-favorite {
-    margin-top: 0;
-  }
-
-  .stops-content .stop-detail-header .stop-identity-meta {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 
 }

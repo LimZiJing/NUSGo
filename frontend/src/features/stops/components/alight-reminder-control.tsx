@@ -191,7 +191,7 @@ export function AlightReminderControl({
 
   return (
     <div className="stop-reminder">
-      <div className="stop-reminder-row">{reminderAction}</div>
+      <div className="stop-reminder-row recipe-detail-action-slot">{reminderAction}</div>
       <span id={detailId} className="visually-hidden">{description}</span>
       {/* The live region is always mounted and starts empty so a failed change is announced. */}
       <ReminderError message={reminder.errorMessage} />

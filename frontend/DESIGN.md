@@ -242,7 +242,7 @@ The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` a
 - **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.
 - **Chip row** (`.recipe-chip-row`): 8px `--space-2` gap between chips.
 - **Status row** (`.recipe-status-row`): 12px `--font-size-xs` status text that can sit beside a status dot.
-- **Detail identity** (`.recipe-detail-identity`): a 28px accent-tinted, bordered icon tile (16px icon) pinned to the first title line, a shared 20px/600 title and a bordered 16px `--text-secondary` subname chip; rows stack flush at the panel's left edge, with feature styles adding meta and action rows. Metadata chips and status pills share the 28px height; on mobile stop/venue/building details merge the back control into the title row.
+- **Detail card and identity** (`.recipe-detail-card`, `.recipe-detail-header`, `.recipe-detail-actions`): one bordered card with 12px padding holds the detail header, meta rows and actions. The header is one row at every viewport: back button at the content edge, bare 18px icon, 20px/600 title and the stop favourite star; stop code and venue subname/floor lines are plain 16px `--text-secondary` text flush at the card edge. Actions are a two-column grid of equal-width full-pill 36px buttons (`.recipe-detail-actions`), a lone action spans the row, metadata pills stay 28px, and the compact Opp pill keeps a 36px hit area.
 
 Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 

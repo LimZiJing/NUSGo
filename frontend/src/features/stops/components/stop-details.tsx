@@ -40,68 +40,70 @@ export function StopDetails({
 
   return (
     <div className="stop-selection" data-testid="stop-detail">
-      <div className="stop-detail-header">
-        <BackButton label={backLabel} onClick={onBackToStops} />
-        <div className="stop-identity recipe-detail-identity">
-          <div className="recipe-detail-heading">
-            <span className="recipe-detail-icon" aria-hidden="true">
-              <BusIcon className="location-identity-icon location-identity-icon--stop" />
-            </span>
-            <h2
-              id="stops-content-heading"
-              className="stop-selection-name recipe-detail-title"
-              aria-label={`${stop.longName}, bus stop`}
-            >
-              {stop.longName}
-            </h2>
-            <IconButton
-              className="stop-favorite"
-              variant="plain"
-              label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
-              icon={<FavoriteIcon filled={favorite} />}
-              pressed={favorite}
-              onClick={() => onToggleFavorite(stop.id)}
-            />
-          </div>
-          <div className="stop-identity-meta">
-            <span className="stop-id recipe-detail-subname">{stop.id}</span>
-            {(stop.live || stop.pollState === 'failing') && (
-              <InfoPill
-                className="stop-identity-status"
-                text={stop.pollState === 'failing' ? 'RETRYING' : 'LIVE'}
-                colorScheme={stop.pollState === 'failing' ? 'error' : 'success'}
-                leadingDot
-                pulse={stop.pollState !== 'idle'}
+      <div className="recipe-card recipe-detail-card stop-detail-card">
+        <div className="recipe-detail-header stop-detail-header">
+          <BackButton label={backLabel} onClick={onBackToStops} />
+          <div className="stop-identity recipe-detail-identity">
+            <div className="recipe-detail-heading">
+              <span className="recipe-detail-icon" aria-hidden="true">
+                <BusIcon className="location-identity-icon location-identity-icon--stop" />
+              </span>
+              <h2
+                id="stops-content-heading"
+                className="stop-selection-name recipe-detail-title"
+                aria-label={`${stop.longName}, bus stop`}
+              >
+                {stop.longName}
+              </h2>
+              <IconButton
+                className="stop-favorite"
+                variant="plain"
+                label={`${favorite ? 'Remove' : 'Add'} ${stop.longName}, bus stop ${favorite ? 'from' : 'to'} favourites`}
+                icon={<FavoriteIcon filled={favorite} />}
+                pressed={favorite}
+                onClick={() => onToggleFavorite(stop.id)}
               />
-            )}
+            </div>
+            <div className="stop-identity-meta recipe-detail-meta">
+              <span className="stop-id recipe-detail-subname">{stop.id}</span>
+              {(stop.live || stop.pollState === 'failing') && (
+                <InfoPill
+                  className="stop-identity-status"
+                  text={stop.pollState === 'failing' ? 'RETRYING' : 'LIVE'}
+                  colorScheme={stop.pollState === 'failing' ? 'error' : 'success'}
+                  leadingDot
+                  pulse={stop.pollState !== 'idle'}
+                />
+              )}
+              {oppositeStop ? (
+                <Button
+                  className="stop-opposite-button"
+                  variant="secondary"
+                  label="Opp"
+                  title="Opposite bus stop"
+                  icon={<ArrowDownUpIcon />}
+                  ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
+                  onClick={() => onSelectOppositeStop(oppositeStop.id)}
+                />
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
-      <div className="stop-actions">
-        <NavigateButton
-          ariaLabel="Navigate to this stop"
-          onClick={() => onNavigateToStop(stop.id)}
-        />
-        {oppositeStop ? (
-          <Button
-            className="stop-opposite-button"
-            variant="secondary"
-            label="Opp"
-            title="Opposite bus stop"
-            icon={<ArrowDownUpIcon />}
-            ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}
-            onClick={() => onSelectOppositeStop(oppositeStop.id)}
+        <div className="stop-actions recipe-detail-actions">
+          <NavigateButton
+            ariaLabel="Navigate to this stop"
+            onClick={() => onNavigateToStop(stop.id)}
           />
-        ) : null}
-        {reminder && (
-          <AlightReminderControl
-            stopId={stop.id}
-            // Canonical routes remain available while arrivals or service hours are unavailable.
-            routes={stop.reminderRoutes}
-            reminder={reminder}
-            leadTimeSeconds={reminderLeadTime}
-          />
-        )}
+          {reminder && (
+            <AlightReminderControl
+              stopId={stop.id}
+              // Canonical routes remain available while arrivals or service hours are unavailable.
+              routes={stop.reminderRoutes}
+              reminder={reminder}
+              leadTimeSeconds={reminderLeadTime}
+            />
+          )}
+        </div>
       </div>
       {liveArrivalMessage && (
         <p className="recipe-status-row stop-live-arrival-message" role="status">

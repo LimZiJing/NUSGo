@@ -24,19 +24,21 @@ describe('Explore search styles', () => {
     expect(styles).toMatch(/\.explore-content \.explore-content-results\s*{[^}]*max-height:\s*28dvh;/s)
   })
 
-  it('keeps venue detail actions compact, accent-tonal and on the shared heading scale', () => {
-    expect(styles).not.toMatch(/\.venue-detail-actions \.navigate-button/)
-    expect(styles).not.toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*flex:\s*1 1 0;/s)
-    expect(styles).toMatch(/\.venue-detail-actions\s*{[^}]*flex-wrap:\s*wrap;/s)
-    expect(styles).not.toMatch(/\.explore-content-detail h3\s*{[^}]*font-size/s)
+  it('styles the detail card, neutral pill actions and the full-width building picker', () => {
+    expect(styles).not.toMatch(/\.venue-detail-header\s*{/)
     expect(styles).not.toMatch(/\.venue-detail-name\s*{[^}]*font:/s)
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border-radius:\s*var\(--radius-control\);[^}]*color:\s*var\(--accent-hover\);[^}]*background:\s*var\(--accent-soft\);/s)
-    expect(styles).toMatch(/\.venue-building-picker \.select-trigger\s*{[^}]*background:\s*var\(--accent-soft\);/s)
+    expect(styles).not.toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*(?:accent-soft|accent-hover|radius-control)/s)
+    expect(styles).not.toMatch(/\.venue-detail-actions \.navigate-button\s*{/)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border-radius:\s*var\(--radius-pill\);[^}]*color:\s*var\(--text-primary\);[^}]*background:\s*var\(--surface-control\);/s)
+    expect(styles).toMatch(/\.venue-detail-actions \.venue-building-picker\s*{[^}]*grid-column:\s*1 \/ -1;[^}]*width:\s*100%;/s)
+    expect(styles).toMatch(/\.venue-detail-actions \.navigate-button:has\(\+ \.venue-building-picker\)\s*{[^}]*grid-column:\s*1 \/ -1;/s)
+    expect(styles).not.toMatch(/\.venue-building-picker \.select-trigger/)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-nusmods\s*{[^}]*gap:\s*var\(--space-1\);[^}]*padding-inline:\s*var\(--space-1\);/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-nusmods img\s*{[^}]*width:\s*72px;/s)
   })
 
-  it('merges the mobile venue detail header row and aligns the back box with content', () => {
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);/s)
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header \.venue-detail-identity\s*{[^}]*display:\s*contents;/s)
-    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s)
+  it('leaves the merged venue detail header and action row to the shared recipe at every viewport', () => {
+    expect(styles).not.toMatch(/\.explore-content-detail \.venue-detail-header/)
+    expect(styles).not.toMatch(/\.venue-detail-actions\s*{[^}]*flex-wrap/s)
   })
 })

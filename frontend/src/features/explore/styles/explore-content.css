@@ -192,12 +192,6 @@
   outline: none;
 }
 
-.venue-detail-header {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-2);
-}
-
 .venue-detail-location {
   display: flex;
   align-items: center;
@@ -218,39 +212,35 @@
   stroke-width: 1.75;
 }
 
-.venue-detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
+.venue-detail-actions .venue-building-picker {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
 }
 
-.venue-detail-actions .venue-building-picker {
-  flex: 0 1 11rem;
+.venue-detail-actions .navigate-button:has(+ .venue-building-picker) {
+  grid-column: 1 / -1;
 }
 
 .explore-content-detail .venue-detail-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
   gap: var(--space-2);
-  width: auto;
   min-height: var(--control-height-sm);
   box-sizing: border-box;
   padding: var(--space-1) var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--control-border));
-  border-radius: var(--radius-control);
-  color: var(--accent-hover);
-  background: var(--accent-soft);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  background: var(--surface-control);
   font: 500 var(--font-size-control)/1.2 var(--sans);
   text-decoration: none;
   cursor: pointer;
 }
 
 .explore-content-detail .venue-detail-action:not([aria-disabled='true']):hover {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--control-border));
-  background-color: var(--accent-selected);
+  background-color: var(--surface-control-hover);
 }
 
 .explore-content-detail .venue-detail-action:focus-visible {
@@ -258,21 +248,9 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.explore-content-detail .venue-detail-actions .venue-building-picker .select-trigger {
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--control-border));
-  color: var(--accent-hover);
-  background: var(--accent-soft);
-}
-
-.explore-content-detail .venue-detail-actions .venue-building-picker .select-trigger-chevron {
-  color: var(--accent-hover);
-}
-
-@media (hover: hover) {
-  .explore-content-detail .venue-detail-actions .venue-building-picker .select-trigger:hover {
-    border-color: color-mix(in srgb, var(--accent) 60%, var(--control-border));
-    background: var(--accent-selected);
-  }
+.explore-content-detail .venue-detail-nusmods {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
 }
 
 .explore-content-detail .venue-detail-nusmods img {
@@ -537,41 +515,6 @@
 
   .explore-content-panel {
     gap: 12px;
-  }
-
-  /* Mobile venue/building details merge the back control with the identity row like Stops;
-     below the title the subname and location rows span the full content width. */
-  .explore-content-detail .venue-detail-header {
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-2);
-    row-gap: var(--space-2);
-    align-items: start;
-  }
-
-  .explore-content-detail .venue-detail-header .venue-detail-identity {
-    display: contents;
-  }
-
-  .explore-content-detail .venue-detail-header .back-button {
-    grid-column: 1;
-    grid-row: 1;
-    margin-inline-start: 0;
-  }
-
-  .explore-content-detail .venue-detail-header .recipe-detail-heading {
-    grid-column: 2;
-    grid-row: 1;
-    margin-top: var(--space-1);
-  }
-
-  .explore-content-detail .venue-detail-header .venue-detail-name {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .explore-content-detail .venue-detail-header .venue-detail-location {
-    grid-column: 1 / -1;
-    grid-row: 3;
   }
 
   .explore-content-panel > p {

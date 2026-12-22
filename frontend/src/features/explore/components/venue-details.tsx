@@ -10,6 +10,7 @@ import { Select } from '../../../ui/select'
 import type { BuildingEntry, BuildingIndex } from '../../../domain/venue/building-index'
 import type { Venue } from '@nusgo/shared/venue/types'
 import { BuildingIcon, BusIcon, ChevronRightIcon } from '../../../ui/icons'
+import { BackButton } from '../../../ui/back-button'
 import { Button } from '../../../ui/button'
 import { VenueIcon } from '../../../ui/venue-icon'
 
@@ -18,6 +19,8 @@ interface VenueDetailsProps {
   readonly transitIndex: TransitIndex | null
   readonly buildings: BuildingIndex | null
   readonly headingRef: RefObject<HTMLHeadingElement | null>
+  readonly backLabel?: string
+  readonly onBack?: () => void
   readonly onNavigateToVenue?: (venueCode: string) => void
   readonly onFocusStop: (stopId: string, focusTarget?: HTMLElement) => void
 }
@@ -103,6 +106,8 @@ export function VenueDetails({
   transitIndex,
   buildings,
   headingRef,
+  backLabel,
+  onBack,
   onNavigateToVenue,
   onFocusStop,
 }: VenueDetailsProps) {
@@ -122,28 +127,31 @@ export function VenueDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      <div className="venue-detail-identity recipe-detail-identity">
-        <div className="recipe-detail-heading">
-          <span className="recipe-detail-icon" aria-hidden="true">
-            <VenueIcon venue={venue.venue} />
-          </span>
-          <h3
-            id="explore-venue-detail-heading"
-            className="venue-detail-title recipe-detail-title"
-            ref={headingRef}
-            tabIndex={-1}
-            aria-label={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
-          >
-            {presentation.title}
-          </h3>
+      <div className="venue-detail-header">
+        {backLabel && onBack && <BackButton label={backLabel} onClick={onBack} />}
+        <div className="venue-detail-identity recipe-detail-identity">
+          <div className="recipe-detail-heading">
+            <span className="recipe-detail-icon" aria-hidden="true">
+              <VenueIcon venue={venue.venue} />
+            </span>
+            <h3
+              id="explore-venue-detail-heading"
+              className="venue-detail-title recipe-detail-title"
+              ref={headingRef}
+              tabIndex={-1}
+              aria-label={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
+            >
+              {presentation.title}
+            </h3>
+          </div>
+          <p className="venue-detail-name recipe-detail-subname">{presentation.detail}</p>
+          {floorAndBuilding && (
+            <p className="venue-detail-location">
+              <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
+              <span>{floorAndBuilding}</span>
+            </p>
+          )}
         </div>
-        <p className="venue-detail-name recipe-detail-subname">{presentation.detail}</p>
-        {floorAndBuilding && (
-          <p className="venue-detail-location">
-            <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
-            <span>{floorAndBuilding}</span>
-          </p>
-        )}
       </div>
       <div className="venue-detail-actions">
         <NavigateButton
@@ -166,6 +174,8 @@ interface BuildingDetailsProps {
   readonly nusmodsVenueCode?: string
   readonly transitIndex: TransitIndex | null
   readonly headingRef: RefObject<HTMLHeadingElement | null>
+  readonly backLabel?: string
+  readonly onBack?: () => void
   readonly onNavigateToBuilding?: (buildingId: string, partId?: string) => void
   /** Called when the Building select changes; null means "All buildings". */
   readonly onSelectPart?: (partId: string | null) => void
@@ -178,6 +188,8 @@ export function BuildingDetails({
   nusmodsVenueCode,
   transitIndex,
   headingRef,
+  backLabel,
+  onBack,
   onNavigateToBuilding,
   onSelectPart,
   onFocusStop,
@@ -197,22 +209,25 @@ export function BuildingDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      <div className="venue-detail-identity recipe-detail-identity">
-        <div className="recipe-detail-heading">
-          <span className="recipe-detail-icon" aria-hidden="true">
-            <BuildingIcon className="location-identity-icon location-identity-icon--building" />
-          </span>
-          <h3
-            id="explore-venue-detail-heading"
-            className="venue-detail-title recipe-detail-title"
-            ref={headingRef}
-            tabIndex={-1}
-            aria-label={`${building.name}, building`}
-          >
-            {building.name}
-          </h3>
+      <div className="venue-detail-header">
+        {backLabel && onBack && <BackButton label={backLabel} onClick={onBack} />}
+        <div className="venue-detail-identity recipe-detail-identity">
+          <div className="recipe-detail-heading">
+            <span className="recipe-detail-icon" aria-hidden="true">
+              <BuildingIcon className="location-identity-icon location-identity-icon--building" />
+            </span>
+            <h3
+              id="explore-venue-detail-heading"
+              className="venue-detail-title recipe-detail-title"
+              ref={headingRef}
+              tabIndex={-1}
+              aria-label={`${building.name}, building`}
+            >
+              {building.name}
+            </h3>
+          </div>
+          {sharedAddress && <p className="venue-detail-name recipe-detail-subname">{sharedAddress}</p>}
         </div>
-        {sharedAddress && <p className="venue-detail-name recipe-detail-subname">{sharedAddress}</p>}
       </div>
       {!hasChips && buildings.length > 1 && sharedAddress && (
         <p className="recipe-status-row venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>

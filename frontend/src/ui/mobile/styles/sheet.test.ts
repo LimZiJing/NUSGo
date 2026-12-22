@@ -72,9 +72,12 @@ describe('mobile sheet surfaces', () => {
 })
 
 describe('mobile sheet handle focus styles', () => {
-  it('shows keyboard focus as a tint without an outline ring', () => {
+  it('removes the UA focus outline and shows a keyboard-only tint without a ring', () => {
     expect(styles).toMatch(
-      /html\[data-input-modality='keyboard'\]\s+\.mobile-sheet-handle:focus-visible\s*{[^}]*outline:\s*none;[^}]*background:\s*var\(--surface-control\);/s,
+      /\.mobile-sheet-handle:focus,\s*\.mobile-sheet-handle:focus-visible\s*{\s*outline:\s*none;/s,
+    )
+    expect(styles).toMatch(
+      /html\[data-input-modality='keyboard'\]\s+\.mobile-sheet-handle:focus-visible\s*{\s*background:\s*var\(--surface-control\);/s,
     )
   })
 

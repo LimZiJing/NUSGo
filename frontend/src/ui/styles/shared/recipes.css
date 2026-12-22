@@ -46,7 +46,7 @@
 }
 
 /* Detail identity: a 28px accent-tinted icon tile pinned to the first title line,
-   a 20px title, and a bordered 14px secondary subname chip. Rows stack flush at the
+   a 20px title, and a bordered 16px secondary subname chip. Rows stack flush at the
    panel's left edge; feature styles own meta and action rows. */
 .recipe-detail-identity {
   display: grid;
@@ -93,17 +93,19 @@
 }
 
 .recipe-detail-subname {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   justify-self: start;
   width: fit-content;
   max-width: 100%;
+  min-height: 28px;
   box-sizing: border-box;
   margin: 0;
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-control);
   color: var(--text-secondary);
-  font: 400 var(--font-size-md)/1.3 var(--sans);
+  font: 400 var(--font-size-lg)/1.25 var(--sans);
   text-align: left;
   overflow-wrap: anywhere;
 }

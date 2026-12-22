@@ -24,11 +24,19 @@ describe('Explore search styles', () => {
     expect(styles).toMatch(/\.explore-content \.explore-content-results\s*{[^}]*max-height:\s*28dvh;/s)
   })
 
-  it('keeps venue detail actions compact and uses the shared heading scale', () => {
+  it('keeps venue detail actions compact, accent-tonal and on the shared heading scale', () => {
     expect(styles).not.toMatch(/\.venue-detail-actions \.navigate-button/)
     expect(styles).not.toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*flex:\s*1 1 0;/s)
     expect(styles).toMatch(/\.venue-detail-actions\s*{[^}]*flex-wrap:\s*wrap;/s)
     expect(styles).not.toMatch(/\.explore-content-detail h3\s*{[^}]*font-size/s)
-    expect(styles).not.toMatch(/\.venue-detail-name\s*{/)
+    expect(styles).not.toMatch(/\.venue-detail-name\s*{[^}]*font:/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border-radius:\s*var\(--radius-control\);[^}]*color:\s*var\(--accent-hover\);[^}]*background:\s*var\(--accent-soft\);/s)
+    expect(styles).toMatch(/\.venue-building-picker \.select-trigger\s*{[^}]*background:\s*var\(--accent-soft\);/s)
+  })
+
+  it('merges the mobile venue detail header row and aligns the back box with content', () => {
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header\s*{[^}]*grid-template-columns:\s*auto minmax\(0, 1fr\);/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header \.venue-detail-identity\s*{[^}]*display:\s*contents;/s)
+    expect(styles).toMatch(/\.explore-content-detail \.venue-detail-header \.back-button\s*{[^}]*margin-inline-start:\s*0;/s)
   })
 })

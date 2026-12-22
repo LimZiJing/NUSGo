@@ -3,7 +3,6 @@ import type { VenueMap } from '@nusgo/shared/venue/types'
 import { EMPTY_BUILDING_INDEX, type BuildingIndex } from '../../domain/venue/building-index'
 import { linkVenuesToBuildings } from '../../domain/venue/building-links'
 import type { TransitIndex } from '../../domain/transit'
-import { BackButton } from '../../ui/back-button.tsx'
 import { SegmentedControl } from '../../ui/segmented-control.tsx'
 import type { MobileSheetDetent } from '../../ui/mobile/mobile-sheet/mobile-sheet-detent.ts'
 import type { ExplorePanelFocusBindings } from './hooks/use-explore-panel-focus.ts'
@@ -137,42 +136,50 @@ export function ExploreContent({
         className="explore-content-focus-scope"
         onFocusCapture={onFocusCapture}
       >
-        <div className="explore-content-header">
-          {showExploreSegments && (
-            <SegmentedControl
-              className="explore-mode-selector"
-              label="Explore mode"
-              options={[
-                // Bus routes leads, matching the view Explore opens on.
-                { value: 'bus-routes', label: EXPLORE_LABELS.busRoutes, focusId: 'explore-bus-routes-segment' },
-                { value: 'venue', label: EXPLORE_LABELS.venue, focusId: 'explore-venue-segment' },
-                ...(community ? [{ value: 'community', label: 'Community', focusId: 'explore-community-segment' }] : []),
-              ]}
-              value={communityMode ? 'community' : showVenueSearch ? 'venue' : 'bus-routes'}
-              onValueChange={(mode, event) => {
-                if (mode === 'community') {
-                  community?.onModeChange(true)
-                  community?.onOpen()
-                } else {
-                  community?.onModeChange(false)
-                  if (mode === 'venue') onSelectVenueSearch()
-                  else onSelectBusRoutes(event)
-                }
-              }}
-            />
-          )}
-          {!communityMode && state.mode === 'venue-detail' && !minimized && (
-            <BackButton label={getVenueDetailReturnLabel(state)} onClick={onBack} />
-          )}
+        {!communityMode && state.mode === 'venue-detail' ? (
           <h2
             id="explore-content-heading"
             ref={panelHeadingRef}
             tabIndex={-1}
-            className={showExploreSegments || state.mode === 'venue-detail' ? 'visually-hidden' : undefined}
+            className="visually-hidden"
           >
             {explorePanelHeading}
           </h2>
-        </div>
+        ) : (
+          <div className="explore-content-header">
+            {showExploreSegments && (
+              <SegmentedControl
+                className="explore-mode-selector"
+                label="Explore mode"
+                options={[
+                  // Bus routes leads, matching the view Explore opens on.
+                  { value: 'bus-routes', label: EXPLORE_LABELS.busRoutes, focusId: 'explore-bus-routes-segment' },
+                  { value: 'venue', label: EXPLORE_LABELS.venue, focusId: 'explore-venue-segment' },
+                  ...(community ? [{ value: 'community', label: 'Community', focusId: 'explore-community-segment' }] : []),
+                ]}
+                value={communityMode ? 'community' : showVenueSearch ? 'venue' : 'bus-routes'}
+                onValueChange={(mode, event) => {
+                  if (mode === 'community') {
+                    community?.onModeChange(true)
+                    community?.onOpen()
+                  } else {
+                    community?.onModeChange(false)
+                    if (mode === 'venue') onSelectVenueSearch()
+                    else onSelectBusRoutes(event)
+                  }
+                }}
+              />
+            )}
+            <h2
+              id="explore-content-heading"
+              ref={panelHeadingRef}
+              tabIndex={-1}
+              className={showExploreSegments ? 'visually-hidden' : undefined}
+            >
+              {explorePanelHeading}
+            </h2>
+          </div>
+        )}
 
         {!communityMode && (state.mode === 'venue-search' || state.mode === 'neutral') && (
           <VenueSearch
@@ -199,6 +206,8 @@ export function ExploreContent({
             transitIndex={transitIndex}
             buildings={buildingIndex}
             headingRef={detailHeadingRef}
+            backLabel={minimized ? undefined : getVenueDetailReturnLabel(state)}
+            onBack={onBack}
             onNavigateToVenue={onNavigateToVenue}
             onFocusStop={onFocusStop}
           />
@@ -212,6 +221,8 @@ export function ExploreContent({
             nusmodsVenueCode={buildingLinks.nusmodsVenueCodeByBuildingId.get(selectedBuilding.id)}
             transitIndex={transitIndex}
             headingRef={detailHeadingRef}
+            backLabel={minimized ? undefined : getVenueDetailReturnLabel(state)}
+            onBack={onBack}
             onNavigateToBuilding={onNavigateToBuilding}
             onSelectPart={(partId) => onSelectBuildingPart?.(selectedBuilding.id, partId)}
             onFocusStop={onFocusStop}

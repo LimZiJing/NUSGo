@@ -68,10 +68,15 @@
   }
 
   /* Keyboard focus uses a tint plus a darker grabber instead of a ring (#301).
-     The focused grabber meets WCAG 1.4.11 3:1 against the sheet surface. Gated on the
-     root keyboard modality so touch/refresh focus restoration never looks held. */
-  html[data-input-modality='keyboard'] .mobile-sheet-handle:focus-visible {
+     The focused grabber meets WCAG 1.4.11 3:1 against the sheet surface. The tint is gated on
+     the root keyboard modality so touch/refresh focus restoration never looks held; the UA
+     focus outline is disabled so a restored focus ring cannot frame the sheet either. */
+  .mobile-sheet-handle:focus,
+  .mobile-sheet-handle:focus-visible {
     outline: none;
+  }
+
+  html[data-input-modality='keyboard'] .mobile-sheet-handle:focus-visible {
     background: var(--surface-control);
   }
 

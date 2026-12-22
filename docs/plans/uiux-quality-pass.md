@@ -344,6 +344,13 @@ Recorded 2026-12-15 (triage).
 
 **Follow-up gate record (2026-12-22, head `ea976728`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); frontend suite 1766 passed, 1 failed (pre-existing `community-waypoints.test.ts` checked-in dataset mismatch), 1 skipped; root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, then the same frontend failure; browser smoke on the rebuilt local-rehearsal preview at 1280×800 and 390×844 as recorded in B30.
 
+### B31. Mobile stop header merge and grabber focus modality — P1
+- **Problem:** the Stops detail back button had a `-10px` margin that put its box at x=2 (clipped surface) and sat alone in an empty row above the stop header; the More header back button shared the same offset. The sheet grabber's `:focus-visible` tint could appear after mobile refresh focus restoration even without a held drag.
+- **Action:** wrap stop back + identity in `.stop-detail-header`; on mobile use a More-style grid row with back button box at the content edge, icon tile + title + favourite star in row 1, meta row spanning row 2; split the identity wrapper with `display: contents`; reset the mobile More header back margin too. Add shared input-modality tracking (`data-input-modality`) so sheet grabber focus tint only applies after keyboard input; blur controls focused inside inactive keep-mounted sheets via a layout-effect guard (detached before active-sheet focus restoration).
+- **Status:** Done 2026-12-22 — commits `d706f390`, `29a5167d`; targeted tests 48 passed then mobile/desktop focus tests 111 passed. Browser at 390×844: back box x12, tile x56, title x92, star right at x330, meta row x12 y80 (28px), actions x12 y120; long `Opp Kent Ridge MRT` fits one line, no overflow. More header back box x12 aligns with rows at x12. Refresh on Stops leaves visible handle background transparent and grabber `rgb(148,163,184)` with modality unset/body active; keyboard Tab sets modality `keyboard` and focuses controls with focus-visible; pointer input clears it. Desktop 1280×800 unchanged (back x6 y16, identity y64, actions y142).
+
+**Mobile header gate record (2026-12-22, head `29a5167d`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, frontend 1771 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped; browser smoke on the rebuilt local-rehearsal preview at 390×844 and 1280×800 as recorded in B31.
+
 ---
 
 ## C. Motion

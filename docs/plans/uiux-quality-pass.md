@@ -45,7 +45,7 @@ Recorded 2026-12-15 (triage).
 | DEC-3 | URL and history state | **Resolved: approved — minimal scope.** View + selected stop/venue/route in the query string with `pushState`/`popstate`. Never personal waypoint data or coordinates. See B8. |
 | DEC-4 | 3D live-bus marker layer default | **Resolved: no.** The opt-in 3D live-bus layer stays off by default. Live bus arrival timings are a separate, always-on feature and are not part of this decision. |
 | DEC-5 | Tooling additions (CI bundle budget, committed visual smoke, formatter) | **Resolved: no for now.** Items F1, F2 and E2 are deferred, not rejected permanently. Manual verification remains the guardrail until revisited. |
-| DEC-6 | Detail section mockup (2026-12-22) vs earlier B23/B27/B30/B31/B32 detail rules | **Awaiting triage.** The mockup replaces the current detail treatment with one card: single header row (back, bare icon, title, star), plain stop code/subname, LIVE left-aligned with an inline Opp pill, and a two-up equal-width pill action row (solid accent Navigate, neutral outlined Remind me). Confirm the literal scope in B33: card container, desktop header merge, bare icon and plain-text subname (drop tile/chip), neutral secondary actions (drop accent-tonal exception), pill radius, lowercase vs sentence-case labels, and lone/three-action layouts for venues. |
+| DEC-6 | Detail section mockup (2026-12-22) vs earlier B23/B27/B30/B31/B32 detail rules | **Resolved 2026-12-22: follow all B33 recommendations.** One shared detail card; single header row on desktop and mobile; bare 18px icon with plain secondary code/subname; Opp as a compact neutral 28px pill (36px hit area) after LIVE, only when an opposite stop exists; equal-width full-pill two-up actions with neutral secondaries; sentence-case labels; building picker on its own full-width row below the actions. Implemented in B33. |
 
 ---
 
@@ -376,7 +376,7 @@ Recorded 2026-12-15 (triage).
   - **Labels:** keep sentence case **Navigate**, **Remind me**, **Opp** (recommended) vs use the mockup's lowercase **navigate**, **remind me**.
   - **Venue extra action:** building picker on its own full-width row below the two-up actions (recommended) vs keep it inline in the action row.
 - **Done when:** at 1280×800 and 390×844, stop details with and without an opposite stop and venue/building details render the mockup structure (one header row, plain meta/subname text, inline LIVE + optional Opp pill, two-up pill actions, one detail card), all three detail screens share one recipe, no horizontal overflow, keyboard focus and 36px touch targets pass (including the compact Opp hit area), and tests/docs match.
-- **Status:** Planned 2026-12-22 — not started; awaiting triage of DEC-6.
+- **Status:** Done 2026-12-22 — commit `2f132bd5` adds the shared `.recipe-detail-card`/`.recipe-detail-header`/`.recipe-detail-actions` recipes (bare 18px icon, one header row at every viewport, plain secondary subname, two-column equal-width full-pill 36px actions), moves Opp into the stop meta row as a neutral 28px pill with a centred 36px hit area (omitted without an opposite stop), removes the accent-tonal/tile/chip overrides, and moves the building picker to its own full-width row below Navigate + View in NUSMods. DESIGN, controls, behaviour and manual-smoke docs updated. Gates: `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed; frontend suite 1770 passed, 3 failed (pre-existing `community-waypoints.test.ts` dataset mismatch and 2 `summarize-sheet-evidence.test.mjs` duplicate-path assertions), 1 skipped; root build still fails at pre-existing backend `eateries` typecheck; backend suite separately 316 passed, 1 failed, 14 cancelled (pre-existing). Browser on rebuilt local-rehearsal preview at 1280×800 and 390×844: KR-MRT detail card 315/354px wide with 141/160px equal pill actions and 28px LIVE/Opp pills (Opp `::after` 36px hit area), OTH omits Opp and keeps two equal actions, blocked reminder shows full-width Navigate plus full-width banner, venue BIZ2-0111 shows 136/160px Navigate + View in NUSMods pills inside the card with nearby stops below, Helix House puts a full-width Navigate above its full-width building picker; no horizontal overflow. Screenshots captured during the check.
 
 ---
 
@@ -498,8 +498,7 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 | Status | Items |
 | --- | --- |
-| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). B14–B32, added from the 2026-12-18 to 2026-12-22 reviews, are done. |
-| **Awaiting triage** | B33 compact stop/venue detail card layout — DEC-6 open questions (card container, desktop header merge, bare icon/plain subname, neutral pill actions, labels, building-picker row). |
+| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). B14–B33, added from the 2026-12-18 to 2026-12-22 reviews, are done; DEC-6 resolved 2026-12-22. |
 | **Deferred out of this pass** | F3 (optional privacy-first UX signals — local-only counters if revisited). |
 | **Deferred per DEC-5** | E2, F1, F2. |
 
@@ -507,7 +506,7 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 ## Suggested sequencing
 
-All decisions (DEC-1 to DEC-5) and all item-specific triage questions are resolved except DEC-6/B33 (compact stop/venue detail card layout), which is awaiting triage before execution.
+All decisions (DEC-1 to DEC-6) and all item-specific triage questions are resolved; every non-deferred item is ready to execute. B33 (stop/venue detail cards) is implemented on this branch.
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
 2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.

@@ -7,7 +7,7 @@
 .release-notes-entry {
   overflow: hidden;
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 
@@ -17,7 +17,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px var(--space-2);
-  padding: 10px var(--space-3);
+  padding: var(--space-3);
   color: var(--text-primary);
   cursor: pointer;
   list-style: none;
@@ -47,7 +47,7 @@
   grid-column: 1 / -1;
   padding: 3px 7px;
   border: 1px solid var(--border-control);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   line-height: 1.3;
@@ -90,7 +90,7 @@
   margin: 0;
   padding: var(--space-3);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--text-secondary);
   background: var(--surface-card);
   font-size: var(--font-size-sm);

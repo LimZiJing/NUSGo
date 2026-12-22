@@ -24,7 +24,7 @@
   height: calc(100svh - 140px);
   min-height: 480px;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 
 .gallery h1,

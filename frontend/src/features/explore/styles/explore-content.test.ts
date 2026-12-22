@@ -9,11 +9,11 @@ const styles = readFileSync(resolve(stylesDirectory, 'explore-content.css'), 'ut
 describe('Explore search styles', () => {
   it('keeps placeholder text clear of the search icon at every viewport size', () => {
     expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*8px 46px 8px 40px;/s)
-    expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*10px 54px 10px 40px;/s)
+    expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*var\(--space-3\) 54px var\(--space-3\) 40px;/s)
   })
 
   it('keeps venue results and venue detail cards at their previous compact padding', () => {
-    expect(styles).toMatch(/\.explore-content \.explore-content-result\s*{[^}]*min-height:\s*3\.5rem;[^}]*padding:\s*10px 12px;/s)
+    expect(styles).toMatch(/\.explore-content \.explore-content-result\s*{[^}]*min-height:\s*3\.5rem;[^}]*padding:\s*var\(--space-3\);/s)
     expect(styles).not.toMatch(/\.explore-content \.explore-content-result\s*{[^}]*(?:border-radius|background):/s)
     expect(styles).toMatch(/\.venue-building-parts\.recipe-card\s*{[^}]*padding:\s*var\(--space-2\);/s)
     expect(styles).toMatch(/\.explore-content-detail \.nearby-stop-row\s*{[^}]*padding:\s*var\(--space-2\);/s)

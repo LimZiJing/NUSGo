@@ -77,7 +77,7 @@
 }
 
 .explore-content .explore-bus-route-list-stop[data-route-stop-targeted='true'] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   border-left: 3px solid var(--status-success-strong);
   padding-left: 17px;
   color: var(--text-primary);

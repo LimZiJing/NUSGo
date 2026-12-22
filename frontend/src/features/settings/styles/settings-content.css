@@ -83,7 +83,7 @@
   justify-content: flex-start;
   padding: 0 var(--space-4);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--text-primary);
   background: var(--surface-card);
   text-align: left;
@@ -151,7 +151,7 @@
   justify-content: flex-start;
   padding-inline: var(--space-3);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-card);
   text-align: left;
@@ -216,7 +216,7 @@
 .settings-panel--detail:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
 }
 
 .settings-panel-content {
@@ -228,7 +228,7 @@
 .settings-appearance-card {
   overflow: hidden;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 
@@ -322,7 +322,7 @@
 .settings-favourites-actions {
   display: flex;
   justify-content: flex-end;
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -336,7 +336,7 @@
   height: 30px;
   flex: 0 0 30px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--text-favorite);
   background: var(--accent-soft);
 }
@@ -391,7 +391,7 @@
 .settings-favourite-card {
   overflow: hidden;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 
@@ -470,7 +470,7 @@
 .settings-about-link-line a:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
 }
 
 .settings-about-link-line a svg {
@@ -520,7 +520,7 @@
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 

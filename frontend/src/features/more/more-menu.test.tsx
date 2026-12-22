@@ -14,8 +14,8 @@ const styles = readFileSync(resolve(stylesDirectory, 'more-menu.css'), 'utf8')
 afterEach(cleanup)
 
 describe('MoreMenu', () => {
-  it('keeps destination rows at their previous compact height and padding', () => {
-    expect(styles).toMatch(/\.more-menu-row\s*{[^}]*min-height:\s*54px;[^}]*padding:\s*8px 10px;/s)
+  it('keeps destination rows compact with token spacing', () => {
+    expect(styles).toMatch(/\.more-menu-row\s*{[^}]*min-height:\s*54px;[^}]*padding:\s*var\(--space-2\) var\(--space-3\);/s)
   })
 
   it('shows the current waypoint count and routes each destination', async () => {

@@ -24,7 +24,7 @@
   margin: 0;
   padding: 8px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-status);
+  border-radius: var(--radius-panel);
   color: var(--text-strong);
   background: var(--surface-muted);
 }
@@ -68,7 +68,7 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-status);
+  border-radius: var(--radius-panel);
   background: transparent;
   cursor: pointer;
 }
@@ -235,7 +235,7 @@
 @media (max-width: 480px) {
   .journey-option-summary {
     gap: var(--space-1);
-    padding: 10px;
+    padding: var(--space-3);
   }
 
 }
@@ -265,8 +265,8 @@
 /* One shared rail keeps the journey continuous while markers vary by entry type. */
 .journey-timeline::before {
   position: absolute;
-  top: 10px;
-  bottom: 10px;
+  top: var(--space-2);
+  bottom: var(--space-2);
   left: 8px;
   width: 2px;
   background: var(--border-control);
@@ -455,7 +455,7 @@
   gap: var(--space-1);
   padding: 2px var(--space-2);
   border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   color: var(--journey-route-color, var(--status-info)) !important;
   font-size: var(--font-size-xs) !important;
   font-weight: 750 !important;
@@ -734,7 +734,7 @@
   min-height: 44px;
   padding: 4px 0 4px var(--space-3);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: transparent;
   font: inherit;
@@ -836,7 +836,7 @@
   min-height: 48px;
   padding: 0 var(--space-1);
   border: 1.5px solid var(--accent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
 }
 
@@ -892,7 +892,7 @@
   min-height: 28px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   background: var(--surface-muted);
   font: inherit;
@@ -986,7 +986,7 @@
   height: 32px;
   flex: 0 0 32px;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 

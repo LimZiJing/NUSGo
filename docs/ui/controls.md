@@ -37,7 +37,7 @@ A `leading` icon is decorative: it renders inside an `aria-hidden` span and neve
 | Size | Height | Font | Use |
 | --- | --- | --- | --- |
 | `sm` (default) | `--control-height-sm`, 36px | 14px, weight 500 | Everyday controls, radius 10px. 36px is the app-wide touch-target minimum. |
-| `lg` | `--control-height-lg`, 44px | 16px, weight 600 | Prominent or thumb-first actions, radius 12px. |
+| `lg` | `--control-height-lg`, 44px | 16px, weight 600 | Prominent or thumb-first actions, radius 10px (`--radius-control`). |
 
 `--control-height-md` (40px) stays in `tokens.css` for existing styles but is not a primitive size.
 
@@ -60,7 +60,7 @@ Defined in `frontend/src/ui/styles/shared/tokens.css`; theme-dependent colours c
 | Token | Value | Purpose |
 | --- | --- | --- |
 | `--control-height-sm` / `--control-height-lg` | 36px / 44px | Control heights |
-| `--radius-control` / `--radius-control-lg` | 10px / 12px (`--radius-lg`) | Button and menu item corners; the large size uses the second |
+| `--radius-control` | 10px | Button, field and menu item corners, including `lg` controls |
 | `--control-border` | Per theme: `color-mix` of `--text-primary` into `--surface` (Light 55%, Dark 45%, NUS 58%, Matcha 65%, Sakura 65%) | Neutral border of secondary controls and selected buttons |
 | `--accent-selected` | 26% theme accent mixed into `--surface-control` | Fill for selected buttons and open Selects |
 | `--surface-control-hover` | 11% theme primary text mixed into `--surface-control` | Neutral hover surface for secondary controls and chips |

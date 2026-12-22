@@ -10,16 +10,6 @@ colors:
   matcha-accent: "#3b6347"
   sakura-accent: "#963b56"
 typography:
-  display:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "56px"
-    fontWeight: 500
-    letterSpacing: "-1.68px"
-  display-compact:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "36px"
-    fontWeight: 500
-    letterSpacing: "-1.68px"
   headline:
     fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
     fontSize: "24px"
@@ -75,14 +65,9 @@ typography:
     fontWeight: 600
     lineHeight: "1.2"
 rounded:
-  sm: "4px"
-  status: "5px"
   panel: "6px"
-  md: "8px"
   control: "10px"
   card: "10px"
-  lg: "12px"
-  timeline: "14px"
   pill: "999px"
 spacing:
   space-1: "4px"
@@ -104,7 +89,7 @@ components:
     backgroundColor: "var(--accent)"
     textColor: "var(--text-inverse)"
     typography: "{typography.control-large}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.control}"
     padding: "4px 12px"
     height: "44px"
   button-secondary:
@@ -125,7 +110,7 @@ components:
     backgroundColor: "var(--surface-raised)"
     textColor: "var(--text-primary)"
     typography: "{typography.control}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.control}"
     padding: "8px 46px 8px 40px"
     height: "36px"
   chip-selected:
@@ -195,7 +180,6 @@ Surfaces, text, control borders, and dividers shift with the selected theme. Kee
 **Character:** A familiar system sans keeps place names and arrival information direct and easy to scan. The same family serves headings and controls, with weight and scale creating hierarchy.
 
 ### Hierarchy
-- **Display:** Main application headings; the compact variant applies at narrower widths.
 - **Headline:** Section headings and view titles, with a compact variant for smaller screens.
 - **Body:** Explanatory and supporting copy.
 - **Control:** Button, input, and menu labels.
@@ -236,7 +220,7 @@ The form language uses small rounded corners for search fields, rounded rectangl
 ### Cards and Containers
 The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only:
 
-- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, and no extra shadow. It does not add outer padding; each feature keeps its established compact padding (for example Explore results 10px/12px, nearby-stop rows and venue groups 8px, More rows 8px/10px, and Stops, departures, trip, journey and route-timeline cards flush with row-owned padding).
+- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, and no extra shadow. It does not add outer padding; each feature keeps its established compact padding (for example Explore results 12px, nearby-stop rows and venue groups 8px, More rows 8px/12px, and Stops, departures, trip, journey and route-timeline cards flush with row-owned padding).
 - **List row** (`.recipe-list-row`): 12px `--space-3` vertical and 8px `--space-2` horizontal padding, with a 36px `--control-height-sm` minimum height. Cards with special row rhythm, such as More rows, journey summaries and route timeline rows, override this padding to preserve their existing density.
 - **Grouped list row** (`.recipe-list-row--grouped`): rows inside a card, such as Plan journey summaries and route timeline stops, stay borderless with square corners and no own fill.
 - **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.

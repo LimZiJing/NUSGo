@@ -136,7 +136,7 @@
 .map-legend {
   display: grid;
   gap: var(--space-1);
-  padding: 10px 12px;
+  padding: var(--space-3);
   border-radius: var(--radius-panel);
   color: var(--text-primary);
   background: var(--surface-overlay-soft);
@@ -159,7 +159,7 @@
 }
 
 .community-waypoint-legend-marker {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   background: var(--accent);
   transform: rotate(45deg);
 }
@@ -680,7 +680,7 @@ span.live-bus-popup-next {
   display: grid;
   grid-column: 1;
   gap: var(--space-1);
-  padding: 10px 12px;
+  padding: var(--space-3);
   border-radius: var(--radius-panel);
   color: var(--text-primary);
   background: var(--surface-overlay-soft);
@@ -746,7 +746,7 @@ span.live-bus-popup-next {
   max-width: calc(100vw - 20px);
   padding: 8px;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-overlay-strong);
   -webkit-backdrop-filter: var(--blur-overlay);
@@ -789,7 +789,7 @@ span.live-bus-popup-next {
   height: 28px;
   padding: 0;
   place-items: center;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   color: var(--text-secondary);
   background: transparent;
   font: var(--font-size-2xl)/1 var(--sans);
@@ -858,7 +858,7 @@ span.live-bus-popup-next {
   margin: 0 0 0 auto;
   padding: var(--space-1);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   align-items: center;
   justify-content: center;
   color: var(--text-primary);

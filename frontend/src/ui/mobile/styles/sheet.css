@@ -15,7 +15,7 @@
     overflow: hidden;
     padding: 0 max(12px, env(safe-area-inset-right))
       12px max(12px, env(safe-area-inset-left));
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     background: var(--surface);
     box-shadow: var(--shadow-sheet);
   }
@@ -183,7 +183,7 @@
         var(--drawer-snap-point-offset, 0px)
       ))
       max(12px, env(safe-area-inset-left));
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     transform: translateY(calc(
       var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)
     ));

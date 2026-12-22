@@ -29,7 +29,7 @@ describe('mobile Plan panel scrolling styles', () => {
     expect(styles).toMatch(/\.plan-trip-line-main\s*{[^}]*padding:\s*4px 0 4px var\(--space-3\);/s)
     expect(styles).toMatch(/\.journey-option-summary\s*{[^}]*padding:\s*var\(--space-3\) 12px;/s)
     expect(styles).toMatch(/\.journey-result-details\s*{[^}]*padding:\s*0 12px var\(--space-3\);/s)
-    expect(styles).toMatch(/@media \(max-width:\s*480px\)\s*{\s*\.journey-option-summary\s*{[^}]*padding:\s*10px;/s)
+    expect(styles).toMatch(/@media \(max-width:\s*480px\)\s*{\s*\.journey-option-summary\s*{[^}]*padding:\s*var\(--space-3\);/s)
     expect(styles).not.toMatch(/\.plan-trip-card\s*{[^}]*padding:/s)
   })
 })

@@ -24,7 +24,7 @@
 .button[data-size='lg'] {
   min-height: var(--control-height-lg);
   padding-inline: var(--space-3);
-  border-radius: var(--radius-control-lg);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-control-lg);
   font-weight: 600;
 }

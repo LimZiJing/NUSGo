@@ -11,7 +11,7 @@
   min-height: 54px;
   align-items: center;
   gap: 11px;
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-3);
   color: var(--text-primary);
   font: inherit;
   cursor: pointer;

@@ -19,7 +19,7 @@
   margin: 0;
   padding: 0 5px 0 8px;
   border: 1px solid var(--border-card);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-overlay-strong);
   box-shadow: var(--shadow-sm);
   color: var(--text-primary);
@@ -36,7 +36,7 @@
   flex: 0 0 24px;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-panel);
   object-fit: contain;
 }
 

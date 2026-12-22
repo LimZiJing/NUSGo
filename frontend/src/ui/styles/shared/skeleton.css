@@ -25,7 +25,7 @@
 
 .ui-skeleton-row--result {
   min-height: 3.5rem;
-  padding: 10px 12px;
+  padding: var(--space-3);
 }
 
 .ui-skeleton-row--category {
@@ -33,7 +33,7 @@
   grid-template-columns: 36px minmax(0, 1fr) 44px;
   min-height: 56px;
   padding: 7px var(--space-2);
-  border-radius: var(--radius-control-lg);
+  border-radius: var(--radius-control);
 }
 
 .ui-skeleton-route-card {
@@ -60,7 +60,7 @@
 .ui-skeleton-bone {
   display: block;
   flex: 0 0 auto;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   background: var(--surface-subtle);
   animation: ui-skeleton-pulse var(--motion-duration-skeleton) var(--motion-ease-standard) infinite alternate;
 }

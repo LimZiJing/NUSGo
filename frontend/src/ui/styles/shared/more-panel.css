@@ -43,7 +43,7 @@
   min-height: 55px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   /* No inline padding: the desktop panel already insets content by its own padding, and the
      back button's optical offset lands its arrow on the same left edge as the body content. */
   padding: 8px 0;

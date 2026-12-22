@@ -45,6 +45,7 @@ Recorded 2026-12-15 (triage).
 | DEC-3 | URL and history state | **Resolved: approved — minimal scope.** View + selected stop/venue/route in the query string with `pushState`/`popstate`. Never personal waypoint data or coordinates. See B8. |
 | DEC-4 | 3D live-bus marker layer default | **Resolved: no.** The opt-in 3D live-bus layer stays off by default. Live bus arrival timings are a separate, always-on feature and are not part of this decision. |
 | DEC-5 | Tooling additions (CI bundle budget, committed visual smoke, formatter) | **Resolved: no for now.** Items F1, F2 and E2 are deferred, not rejected permanently. Manual verification remains the guardrail until revisited. |
+| DEC-6 | Detail section mockup (2026-12-22) vs earlier B23/B27/B30/B31/B32 detail rules | **Awaiting triage.** The mockup replaces the current detail treatment with one card: single header row (back, bare icon, title, star), plain stop code/subname, LIVE left-aligned with an inline Opp pill, and a two-up equal-width pill action row (solid accent Navigate, neutral outlined Remind me). Confirm the literal scope in B33: card container, desktop header merge, bare icon and plain-text subname (drop tile/chip), neutral secondary actions (drop accent-tonal exception), pill radius, lowercase vs sentence-case labels, and lone/three-action layouts for venues. |
 
 ---
 
@@ -358,6 +359,25 @@ Recorded 2026-12-15 (triage).
 
 **Venue/subname/handle gate record (2026-12-22, head `b23248e4`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, frontend 1772 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped; browser checks on the rebuilt local-rehearsal preview at 390×844 as recorded in B32.
 
+### B33. Compact stop and venue detail card layout (mockup) — P1
+- **Problem:** the detail section for stops and venues (built across B23, B27, B30, B31 and B32) is a stacked header with a 28px accent-tinted icon tile, a bordered 16px subname chip, a meta row with the LIVE pill pushed right, Opp as a third action button, and intrinsic-width 10px-radius actions. The maintainer's 2026-12-22 mockup shows a simpler single card: one header row with back arrow, bare icon, title and favourite star; a meta row with plain stop code, LIVE pill and an inline Opp pill (omitted when no opposite stop exists); and a two-up row of equal-width pill actions — solid accent **navigate** and neutral outlined **remind me**.
+- **Evidence:** mockup image compares **WITH OPP** (code + LIVE + Opp on the meta row) and **WITHOUT OPP** (code + LIVE only). Current code: `frontend/src/features/stops/components/stop-details.tsx:43-105`, `frontend/src/features/explore/components/venue-details.tsx:130-162`, `frontend/src/ui/styles/shared/recipes.css:48-111`, `frontend/src/features/stops/styles/stops-content.css:267-385`, `frontend/src/features/explore/styles/explore-content.css:195-282`. Live preview measurements (2026-12-22, head `05fd38e5`): desktop back button is a separate row above the identity; stop tile 28×28, code chip 76×28 at 16px, LIVE right-aligned at x315, three intrinsic 36px actions; venue header 134px tall with back row, tile, 20px title and bordered subname chip.
+- **Action:**
+  - **Shared detail card (stops, rooms/foods, buildings):** put the header, meta/subname rows and actions inside one `recipe-card` with 12px padding, sitting above the departures/nearby-stops section; one row holds back arrow + bare 16px icon + 20px/600 title (plus the stop favourite star at the right edge) at desktop and mobile; title wraps in its column while icon, back and star stay aligned to the first line. Keep metadata pills at 28px height and interactive controls at the 36px `--control-height-sm` touch height.
+  - **Stop meta row:** stop code becomes plain `--text-secondary` 16px text (no border/fill chip); LIVE/RETRYING pill sits immediately after it, left-aligned (remove the right-align rule). When `stop.oppositeStop` exists, render a compact neutral outlined **Opp** pill (swap icon + `Opp`, 28px visual height, 36px hit area via pseudo-element, existing tooltip and full opposite-stop accessible label) immediately after LIVE; omit it entirely when absent. Remove the Opp button from `.stop-actions`.
+  - **Stop actions:** replace the intrinsic-width 10px-radius row with a two-column equal-width (`1fr 1fr`) row of full-pill (`--radius-pill`) 36px buttons with centered icon + label: primary solid accent **Navigate** (navigation arrow) and neutral outlined secondary **Remind me** (bell). Keep active-reminder `aria-pressed`, pressed/expanded accent-selected state, the caption-free route-chip popover, the always-mounted live alert and the full-width reminder status/error banners below the row. A lone action (reminder unavailable) spans full width.
+  - **Venue/building details:** apply the same single-row header and plain secondary subname/floor-building text (no bordered chip, no accent-tinted tile); actions use the same two-up pill layout with primary **Navigate** and neutral outlined **View in NUSMods** link. When a building group also shows the Building picker, keep Navigate + View in NUSMods two-up (or Navigate alone if no NUSMods link) and place the picker on its own full-width row below; the building parts note and nearby-stops section keep their current structure.
+  - **Supersedes:** B23 (intrinsic action widths, right-aligned LIVE), B27 (tinted tile, bordered subname, flush-left chip stack), B30 (accent-tonal Opp/Remind me, Opp in the action row, chip + right-aligned LIVE), B31/B32 (mobile-only header merge, 16px bordered subname, tonal venue actions). Update CSS contract and component tests: `recipes.test.ts`, `stops-content.test.ts`, `stops-content.test.tsx:68` (`.stop-actions` no longer contains Opp), `explore-content.test.ts`, `explore-content-buildings.test.tsx:154`, `venue-details.test.tsx`, `stop-details.test.tsx`, and app tests that slice header markup. Update `frontend/DESIGN.md` detail identity recipe, `docs/ui/controls.md` secondary-button exception, `docs/ui/behaviour.md` detail identity paragraph and `docs/qa/manual-smoke-check.md`.
+- **Triage questions for DEC-6 (with recommendations):**
+  - **Card container:** wrap header/meta/actions in one bordered card at both viewports (recommended) vs treat the mockup's card only as framing and keep details directly on the panel/sheet.
+  - **Icon and subname:** bare 16–18px icon + plain secondary code/subname text on stop, venue and building details at desktop and mobile (recommended) vs keep the 28px tinted tile or bordered chips.
+  - **Header merge on desktop:** apply the single-row back+icon+title header on desktop too (recommended, matching the mock) vs keep desktop's separate back row and mobile-only merge.
+  - **Actions:** equal-width full-pill two-up row with neutral outlined secondaries (recommended, overriding B23/B30/B32 for detail panels) vs keep intrinsic 10px-radius buttons and/or accent-tonal secondary styling.
+  - **Labels:** keep sentence case **Navigate**, **Remind me**, **Opp** (recommended) vs use the mockup's lowercase **navigate**, **remind me**.
+  - **Venue extra action:** building picker on its own full-width row below the two-up actions (recommended) vs keep it inline in the action row.
+- **Done when:** at 1280×800 and 390×844, stop details with and without an opposite stop and venue/building details render the mockup structure (one header row, plain meta/subname text, inline LIVE + optional Opp pill, two-up pill actions, one detail card), all three detail screens share one recipe, no horizontal overflow, keyboard focus and 36px touch targets pass (including the compact Opp hit area), and tests/docs match.
+- **Status:** Planned 2026-12-22 — not started; awaiting triage of DEC-6.
+
 ---
 
 ## C. Motion
@@ -478,7 +498,8 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 | Status | Items |
 | --- | --- |
-| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). B14–B20, added from the 2026-12-21 review before Phase 5, are done. |
+| **Ready for execution** | All work items: A1–A7, B1–B13, C1, C3, D1–D6, E1, E3, E4. All open specifics were confirmed in triage (Phase 1/2 batch plus the remaining items: B2, B11, B8, D3, A5, B10, C3, E3, A1's inventory-doc choice, and B13 from the 2026-12-18 review). B14–B32, added from the 2026-12-18 to 2026-12-22 reviews, are done. |
+| **Awaiting triage** | B33 compact stop/venue detail card layout — DEC-6 open questions (card container, desktop header merge, bare icon/plain subname, neutral pill actions, labels, building-picker row). |
 | **Deferred out of this pass** | F3 (optional privacy-first UX signals — local-only counters if revisited). |
 | **Deferred per DEC-5** | E2, F1, F2. |
 
@@ -486,7 +507,7 @@ Recorded 2026-12-15. "Ready" means all specifics are confirmed and only executio
 
 ## Suggested sequencing
 
-All decisions (DEC-1 to DEC-5) and all item-specific triage questions are resolved; every non-deferred item is ready to execute.
+All decisions (DEC-1 to DEC-5) and all item-specific triage questions are resolved except DEC-6/B33 (compact stop/venue detail card layout), which is awaiting triage before execution.
 
 1. **Phase 1 — quick wins (low risk, high visible return):** A4 debris + lint removal, D1 unused timing fetch, D2 precache/backend-only data, B3 themed map control, B4 copy alignment, B7 error boundary.
 2. **Phase 2 — remove half-migrations and dead weight:** A1 Astryx removal slice list (includes A3 form unification on Base UI), A2 dead dependencies, A6 Rainroom removal, A7 single icon source, C1 motion spec and doc.

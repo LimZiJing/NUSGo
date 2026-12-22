@@ -351,6 +351,13 @@ Recorded 2026-12-15 (triage).
 
 **Mobile header gate record (2026-12-22, head `29a5167d`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, frontend 1771 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped; browser smoke on the rebuilt local-rehearsal preview at 390×844 and 1280×800 as recorded in B31.
 
+### B32. Venue header merge, tonal venue actions, 16px subname and handle outline — P1
+- **Problem:** the mobile sheet handle could still show a UA focus outline framing the top of the sheet after refresh/programmatic focus; venue/building details kept a separate back row and non-tonal 6px-radius NUSMods action; the shared subname chip looked undersized at 14px.
+- **Action:** disable the UA focus outline on `.mobile-sheet-handle:focus/:focus-visible` while keeping the keyboard-modality tint; move Explore's venue/building back control into a shared `.venue-detail-header` with the same mobile back+title+icon row and content-edge back box as Stops; style venue/building **View in NUSMods** and the building picker trigger with the accent-tonal secondary look and shared 36px/10px control metrics; raise `.recipe-detail-subname` to 16px/1.25 with a 28px min-height so chip height stays aligned with the tile and LIVE pill. Update tests and DESIGN/controls/behaviour/manual-smoke docs.
+- **Status:** Done 2026-12-22 — commit `b23248e4`; targeted style/component/app tests 70 + 102 passed; lint passed. Browser at 390×844: venue header back x12, tile x56, title x92, subname x12 y76 h28 at 16px/20px, location y112, actions y142; Navigate 99×36 primary, View in NUSMods 146×36 tonal (radius 10px); stop subname 76×28 at 16px/20px, meta/LIVE 28px. Handle focused without keyboard: outline `none`, background transparent, grabber `rgb(148,163,184)`; Shift+Tab keyboard focus: modality keyboard, focus-visible, background `rgb(226,232,240)`, grabber `rgb(71,85,105)`, outline `none`; pointerdown clears.
+
+**Venue/subname/handle gate record (2026-12-22, head `b23248e4`):** `npm run lint` passed; `git diff --check` clean; frontend build with `VITE_API_ORIGIN=https://api.nusgo.invalid` passed (2526 modules); root `npm test` root scripts 31 passed/2 skipped, shared 106 passed, frontend 1772 passed, 1 failed (pre-existing `community-waypoints.test.ts` dataset mismatch), 1 skipped; browser checks on the rebuilt local-rehearsal preview at 390×844 as recorded in B32.
+
 ---
 
 ## C. Motion

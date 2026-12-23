@@ -132,6 +132,7 @@
 
   .stop-card-live {
     grid-column: 2;
+    justify-self: center;
   }
 
   .stop-card-favorite-space {
@@ -141,14 +142,14 @@
   .stop-card-header .stop-card-favorite {
     position: absolute;
     top: calc((var(--control-height-lg) - var(--control-height-sm)) / 2);
-    right: 49px;
+    right: 50px;
     z-index: 1;
   }
 
   /* Preserve the native stop-row surface while using the shared Button behavior. */
   .stop-card-toggle {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 30px 30px;
+    grid-template-columns: minmax(0, 1fr) 22px 36px 30px;
     align-items: center;
     gap: var(--space-2);
     width: 100%;
@@ -182,7 +183,8 @@
     }
   }
 
-  .stop-card-favorite svg {
+  .stops-content .stop-card-favorite svg {
+    flex: 0 0 18px;
     width: 18px;
     height: 18px;
     color: var(--text-favorite);

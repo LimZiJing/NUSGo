@@ -81,6 +81,19 @@ describe('stop row styles', () => {
     expect(rule(styles, '.stop-selection-name')).not.toMatch(/font-size/)
   })
 
+  it('spaces the status indicator, favourite star and chevron in equal fixed slots', () => {
+    const toggle = rule(styles, '.stop-card-toggle')
+
+    expect(toggle).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) 22px 36px 30px;/)
+    expect(toggle).toMatch(/gap:\s*var\(--space-2\);/)
+    expect(rule(styles, '.stop-card-live')).toMatch(/justify-self:\s*center;/)
+    expect(rule(styles, '.stop-card-header .stop-card-favorite')).toMatch(/right:\s*50px;/)
+    const favoriteIcon = rule(styles, '.stops-content .stop-card-favorite svg')
+    expect(favoriteIcon).toMatch(/flex:\s*0 0 18px;/)
+    expect(favoriteIcon).toMatch(/width:\s*18px;/)
+    expect(favoriteIcon).toMatch(/height:\s*18px;/)
+  })
+
   it('sizes the reminder route picker to its content and styles the alert as a full-width banner', () => {
     const popup = rule(styles, '.stop-reminder-options-popup')
     const error = rule(styles, '.stop-reminder-error')

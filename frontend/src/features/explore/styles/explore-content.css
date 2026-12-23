@@ -82,6 +82,7 @@
 
 .chip.explore-content-shortcut {
   padding-inline: var(--space-1);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-xs);
 }
 

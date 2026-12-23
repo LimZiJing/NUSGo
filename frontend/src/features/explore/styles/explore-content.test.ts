@@ -5,8 +5,16 @@ import { describe, expect, it } from 'vitest'
 
 const stylesDirectory = dirname(fileURLToPath(import.meta.url))
 const styles = readFileSync(resolve(stylesDirectory, 'explore-content.css'), 'utf8')
+const chipStyles = readFileSync(resolve(stylesDirectory, '../../../ui/styles/shared/controls/chip.css'), 'utf8')
 
 describe('Explore search styles', () => {
+  it('uses rounded-rectangle corners for venue-kind shortcuts and keeps other chips capsule-shaped', () => {
+    const shortcut = styles.match(/\.chip\.explore-content-shortcut\s*{([^}]*)}/s)?.[1] ?? ''
+
+    expect(shortcut).toMatch(/border-radius:\s*var\(--radius-control\);/)
+    expect(chipStyles).toMatch(/\.chip\s*{[^}]*border-radius:\s*var\(--radius-pill\);/s)
+  })
+
   it('keeps placeholder text clear of the search icon at every viewport size', () => {
     expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*8px 46px 8px 40px;/s)
     expect(styles).toMatch(/\.explore-content-search-row input\s*{[^}]*padding:\s*var\(--space-3\) 54px var\(--space-3\) 40px;/s)

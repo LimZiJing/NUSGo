@@ -253,6 +253,12 @@
   font: 600 var(--font-size-md)/1.3 var(--sans);
 }
 
+/* The Theme select label shares the group-heading treatment used by Minute format. */
+.settings-appearance-card .settings-theme-select .select-label {
+  color: var(--text-heading);
+  font: 600 var(--font-size-md)/1.3 var(--sans);
+}
+
 .settings-choice-options {
   width: 100%;
   min-width: 0;

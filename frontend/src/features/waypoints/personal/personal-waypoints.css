@@ -212,11 +212,6 @@
   scrollbar-width: thin;
 }
 
-.personal-waypoint-list-rows:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-ring-offset);
-}
-
 .personal-waypoint-pin {
   display: grid;
   width: 30px;
@@ -233,17 +228,10 @@
   height: 15px;
 }
 
-.personal-waypoint-order-up svg { transform: rotate(180deg); }
-
-.personal-waypoint-list-edit-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .personal-waypoint-row-actions {
   display: flex;
   flex: 0 0 auto;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .personal-waypoint-list-actions {
@@ -284,19 +272,11 @@
   line-height: normal;
 }
 
-.personal-waypoint-row-actions .button.icon-button {
-  width: 36px;
-  min-width: 36px;
-  min-height: 36px;
-}
-
 .personal-waypoint-directions {
   min-height: 36px;
   padding: 4px 8px;
   white-space: nowrap;
 }
-
-.personal-waypoint-remove { color: var(--text-error-strong); }
 
 .personal-waypoint-list-empty {
   display: flex;

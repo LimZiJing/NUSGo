@@ -15,18 +15,18 @@ function StatefulFavouritesSection() {
   return (
     <FavouritesSection
       stops={stops}
-      onMoveFavorite={(stopId, neighborId) => setStops((currentStops) => {
-        const from = currentStops.findIndex((stop) => stop.id === stopId)
-        const to = currentStops.findIndex((stop) => stop.id === neighborId)
-        if (from < 0 || to < 0) return currentStops
-        const nextStops = [...currentStops]
-        const movedStop = nextStops[from]
-        const neighborStop = nextStops[to]
-        if (!movedStop || !neighborStop) return currentStops
-        nextStops[from] = neighborStop
-        nextStops[to] = movedStop
-        return nextStops
-      })}
+      onReorderFavorite={(stopId, targetIndex) => {
+        setStops((currentStops) => {
+          const from = currentStops.findIndex((stop) => stop.id === stopId)
+          if (from < 0 || targetIndex < 0 || targetIndex >= currentStops.length) return currentStops
+          const nextStops = [...currentStops]
+          const [movedStop] = nextStops.splice(from, 1)
+          if (!movedStop) return currentStops
+          nextStops.splice(targetIndex, 0, movedStop)
+          return nextStops
+        })
+        return true
+      }}
       onRemoveFavorite={(stopId) => setStops((currentStops) => (
         currentStops.filter((stop) => stop.id !== stopId)
       ))}
@@ -41,9 +41,9 @@ afterEach(() => {
 })
 
 describe('Favourites settings', () => {
-  it('shows inline row controls in edit mode and confirms clearing all', async () => {
+  it('shows grip and remove controls in edit mode and confirms clearing all', async () => {
     const user = userEvent.setup()
-    const onMoveFavorite = vi.fn()
+    const onReorderFavorite = vi.fn(() => true)
     const onRemoveFavorite = vi.fn()
     const onClearFavorites = vi.fn()
     const confirm = vi.fn().mockReturnValue(false)
@@ -54,7 +54,7 @@ describe('Favourites settings', () => {
           { id: 'COM3', name: 'COM3 (Opp COM2)' },
           { id: 'COM2', name: 'COM2 (Opp COM3)' },
         ]}
-        onMoveFavorite={onMoveFavorite}
+        onReorderFavorite={onReorderFavorite}
         onRemoveFavorite={onRemoveFavorite}
         onClearFavorites={onClearFavorites}
       />,
@@ -71,10 +71,14 @@ describe('Favourites settings', () => {
 
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
     expect(screen.getByRole('button', { name: 'Done' }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Move COM3 (Opp COM2) up' }).hasAttribute('disabled'))
-      .toBe(true)
-    await user.click(screen.getByRole('button', { name: 'Move COM2 (Opp COM3) up' }))
-    expect(onMoveFavorite).toHaveBeenCalledWith('COM2', 'COM3')
+    expect(screen.queryByRole('button', { name: /Move .* (up|down)/ })).toBeNull()
+    expect(screen.queryByText(/Edit list mode/)).toBeNull()
+
+    const reorder = screen.getByRole('button', { name: 'Reorder COM2 (Opp COM3)' })
+    reorder.focus()
+    await user.keyboard('{Space}{ArrowUp}{Enter}')
+    expect(onReorderFavorite).toHaveBeenCalledWith('COM2', 0)
+    expect(screen.getByText('COM2 (Opp COM3) moved to position 1 of 2.')).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Remove COM3 (Opp COM2) from favourites' }))
     expect(onRemoveFavorite).toHaveBeenCalledWith('COM3')
@@ -93,7 +97,7 @@ describe('Favourites settings', () => {
     render(
       <FavouritesSection
         stops={[]}
-        onMoveFavorite={vi.fn()}
+        onReorderFavorite={vi.fn(() => true)}
         onRemoveFavorite={vi.fn()}
         onClearFavorites={vi.fn()}
       />,
@@ -110,12 +114,13 @@ describe('Favourites settings', () => {
     render(<StatefulFavouritesSection />)
 
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
-    await user.click(screen.getByRole('button', { name: 'Move COM2 (Opp COM3) up' }))
+    const reorder = screen.getByRole('button', { name: 'Reorder COM2 (Opp COM3)' })
+    reorder.focus()
+    await user.keyboard('{Space}{ArrowUp}{Enter}')
 
-    const moveDown = screen.getByRole('button', { name: 'Move COM2 (Opp COM3) down' })
-    expect(screen.getByRole('button', { name: 'Move COM2 (Opp COM3) up' }).hasAttribute('disabled'))
-      .toBe(true)
-    expect(document.activeElement).toBe(moveDown)
+    expect(screen.getByRole('list', { name: 'Favourite bus stops' }).textContent)
+      .toContain('COM2 (Opp COM3)COM3 (Opp COM2)')
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reorder COM2 (Opp COM3)' }))
 
     await user.click(screen.getByRole('button', { name: 'Remove COM2 (Opp COM3) from favourites' }))
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Favourite stops 1' }))

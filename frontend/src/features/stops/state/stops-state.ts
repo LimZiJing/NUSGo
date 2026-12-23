@@ -17,7 +17,7 @@ export type StopsAction =
   | { readonly type: 'toggle-favorite'; readonly stopId: string }
   | { readonly type: 'remove-favorite'; readonly stopId: string }
   | { readonly type: 'clear-favorites' }
-  | { readonly type: 'reorder-favourites'; readonly stopId: string; readonly neighborId: string }
+  | { readonly type: 'reorder-favourites'; readonly stopId: string; readonly targetIndex: number }
   | { readonly type: 'reconcile-stops'; readonly stopIds: ReadonlySet<string> }
   | { readonly type: 'dismiss-location-notice' }
 
@@ -89,12 +89,12 @@ export function stopsReducer(
         : { ...state, favoriteStopIds: [] }
     case 'reorder-favourites': {
       const from = state.favoriteStopIds.indexOf(action.stopId)
-      const to = state.favoriteStopIds.indexOf(action.neighborId)
-      if (from < 0 || to < 0 || from === to) return state
+      const to = action.targetIndex
+      if (from < 0 || to < 0 || to >= state.favoriteStopIds.length || from === to) return state
       const favoriteStopIds = [...state.favoriteStopIds]
-      const movedStopId = favoriteStopIds[from]
-      favoriteStopIds[from] = favoriteStopIds[to]
-      favoriteStopIds[to] = movedStopId
+      const [movedStopId] = favoriteStopIds.splice(from, 1)
+      if (movedStopId === undefined) return state
+      favoriteStopIds.splice(to, 0, movedStopId)
       return { ...state, favoriteStopIds }
     }
     case 'reconcile-stops': {

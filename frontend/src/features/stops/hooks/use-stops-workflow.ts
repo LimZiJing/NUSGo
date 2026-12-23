@@ -51,7 +51,7 @@ export interface StopsWorkflow {
   readonly toggleFavorite: (stopId: string) => void
   readonly removeFavorite: (stopId: string) => void
   readonly clearFavoriteStops: () => void
-  readonly reorderFavorite: (stopId: string, neighborId: string) => void
+  readonly reorderFavorite: (stopId: string, targetIndex: number) => boolean
   readonly toggleExpanded: (stopId: string) => void
   readonly dismissLocationNotice: () => void
   readonly backToStops: () => void
@@ -224,9 +224,11 @@ export function useStopsWorkflow({
   const clearFavoriteStops = useCallback((): void => {
     dispatch({ type: 'clear-favorites' })
   }, [dispatch])
-  const reorderFavorite = useCallback((stopId: string, neighborId: string): void => {
-    dispatch({ type: 'reorder-favourites', stopId, neighborId })
-  }, [dispatch])
+  const reorderFavorite = useCallback((stopId: string, targetIndex: number): boolean => {
+    if (targetIndex < 0 || targetIndex >= state.favoriteStopIds.length) return false
+    dispatch({ type: 'reorder-favourites', stopId, targetIndex })
+    return true
+  }, [dispatch, state.favoriteStopIds.length])
   const toggleExpanded = useCallback((stopId: string): void => {
     dispatch({ type: 'toggle-expanded', stopId })
   }, [dispatch])

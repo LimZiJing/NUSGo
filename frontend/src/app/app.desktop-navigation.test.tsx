@@ -1490,14 +1490,16 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
     const waypointsList = screen.getByRole('list', { name: 'Saved Personal Waypoints' })
-    await user.click(within(waypointsList).getByRole('button', { name: 'Move Quiet bench, Rest spot down' }))
+    const handle = within(waypointsList).getByRole('button', { name: 'Reorder Quiet bench, Rest spot' })
+    handle.focus()
+    await user.keyboard('{Space}{ArrowDown}{Enter}')
 
     expect(within(waypointsList).getAllByRole('listitem').map((row) => row.textContent?.trim()))
       .toEqual(['Library seatRest spot', 'Quiet benchRest spot'])
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints.map(({ id }: { id: string }) => id))
       .toEqual([secondWaypoint.id, firstWaypoint.id])
     expect(document.activeElement).toBe(
-      within(waypointsList).getByRole('button', { name: 'Move Quiet bench, Rest spot up' }),
+      within(waypointsList).getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }),
     )
   })
 
@@ -2111,7 +2113,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Edit list' }))
     expect(waypointsList.getAttribute('data-editing')).toBe('true')
-    expect(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot up' }).hasAttribute('disabled'))
+    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }).hasAttribute('disabled'))
       .toBe(true)
     await user.click(screen.getByRole('button', { name: 'Waypoint list options' }))
     await user.click(screen.getByRole('button', { name: 'Done' }))
@@ -2173,7 +2175,9 @@ describe('More surface', () => {
     await user.click(within(settingsPanel).getByRole('button', { name: 'Favourites' }))
     expect(within(settingsPanel).queryByRole('button', { name: /More actions for/ })).toBeNull()
     await user.click(within(settingsPanel).getByRole('button', { name: 'Edit list' }))
-    await user.click(within(settingsPanel).getByRole('button', { name: 'Move Stop B up' }))
+    const reorder = within(settingsPanel).getByRole('button', { name: 'Reorder Stop B' })
+    reorder.focus()
+    await user.keyboard('{Space}{ArrowUp}{Enter}')
     await waitFor(() => expect(JSON.parse(localStorage.getItem('navus:favorite-stops:v1') ?? '[]'))
       .toEqual(['STOP-B', 'STOP-A']))
 

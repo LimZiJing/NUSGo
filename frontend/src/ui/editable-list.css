@@ -1,0 +1,59 @@
+.editable-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.editable-list:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.editable-list-grip {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  color: var(--text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.editable-list-grip:active {
+  cursor: grabbing;
+}
+
+.editable-list-grip:disabled {
+  cursor: default;
+}
+
+.editable-list-grip svg {
+  width: 15px;
+  height: 15px;
+}
+
+.editable-list-grip-active {
+  color: var(--accent);
+  background: var(--accent-selected);
+}
+
+.editable-list-row-dragging {
+  opacity: 0.55;
+}
+
+.editable-list-row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+}
+
+.editable-list-row-actions .button.icon-button {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.editable-list-remove {
+  color: var(--text-error-strong);
+}

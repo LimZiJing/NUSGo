@@ -39,7 +39,7 @@ function SettingsHarness(props: Partial<SettingsContentBaseProps>) {
         reminderLeadTime={120}
         onReminderLeadTimeChange={() => undefined}
         favoriteStops={[]}
-        onMoveFavorite={() => undefined}
+        onReorderFavorite={() => true}
         onRemoveFavorite={() => undefined}
         onClearFavorites={() => undefined}
         transitMetadata={null}

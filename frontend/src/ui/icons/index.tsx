@@ -34,6 +34,7 @@ import {
   FileText,
   Flame,
   Footprints,
+  GripVertical,
   Info,
   ListFilter,
   Map,
@@ -202,6 +203,10 @@ export function ExternalLinkIcon(props: IconProps) {
 
 export function FootprintsIcon(props: IconProps) {
   return renderDecorativeIcon(Footprints, props)
+}
+
+export function GripVerticalIcon(props: IconProps) {
+  return renderDecorativeIcon(GripVertical, props)
 }
 
 export function LocateIcon(props: IconProps) {

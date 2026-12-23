@@ -29,7 +29,7 @@ interface SettingsContentProps {
   readonly reminderLeadTime: PushReminderLeadTimeSeconds
   readonly onReminderLeadTimeChange: (seconds: PushReminderLeadTimeSeconds) => void
   readonly favoriteStops: readonly FavoriteStopSummary[]
-  readonly onMoveFavorite: (stopId: string, neighborId: string) => void
+  readonly onReorderFavorite: (stopId: string, targetIndex: number) => boolean
   readonly onRemoveFavorite: (stopId: string) => void
   readonly onClearFavorites: () => void
   readonly transitMetadata: TransitNetworkMetadata | null
@@ -155,7 +155,7 @@ export function SettingsContent({
   reminderLeadTime,
   onReminderLeadTimeChange,
   favoriteStops,
-  onMoveFavorite,
+  onReorderFavorite,
   onRemoveFavorite,
   onClearFavorites,
   transitMetadata,
@@ -284,7 +284,7 @@ export function SettingsContent({
       {section.id === 'favourites' && (
         <FavouritesSection
           stops={favoriteStops}
-          onMoveFavorite={onMoveFavorite}
+          onReorderFavorite={onReorderFavorite}
           onRemoveFavorite={onRemoveFavorite}
           onClearFavorites={onClearFavorites}
         />

@@ -119,7 +119,7 @@ describe('useStopsWorkflow', () => {
     localStorage.setItem('navus:favorite-stops:v1', JSON.stringify(['STOP-A', 'STOP-B']))
     const { result } = renderHook(() => useStopsWorkflow(createOptions({ active: false })))
 
-    act(() => result.current.reorderFavorite('STOP-B', 'STOP-A'))
+    act(() => result.current.reorderFavorite('STOP-B', 0))
 
     await waitFor(() => expect(JSON.parse(localStorage.getItem('navus:favorite-stops:v1') ?? '[]'))
       .toEqual(['STOP-B', 'STOP-A']))

@@ -278,8 +278,8 @@ function App() {
   const focusStop = useCallback((stopId: string): void => {
     stopsWorkspaceRef.current?.focusStop(stopId)
   }, [])
-  const reorderFavorite = useCallback((stopId: string, neighborId: string): void => {
-    stopsWorkspaceRef.current?.reorderFavorite(stopId, neighborId)
+  const reorderFavorite = useCallback((stopId: string, targetIndex: number): boolean => {
+    return stopsWorkspaceRef.current?.reorderFavorite(stopId, targetIndex) ?? false
   }, [])
   const removeFavorite = useCallback((stopId: string): void => {
     stopsWorkspaceRef.current?.removeFavorite(stopId)
@@ -1641,7 +1641,7 @@ function App() {
                 reminderLeadTime={reminderLeadTime}
                 onReminderLeadTimeChange={changeReminderLeadTime}
                 favoriteStops={stopsPanelState.favoriteStops}
-                onMoveFavorite={reorderFavorite}
+                onReorderFavorite={reorderFavorite}
                 onRemoveFavorite={removeFavorite}
                 onClearFavorites={clearFavoriteStops}
                 transitMetadata={state.transitIndex?.network.metadata ?? null}

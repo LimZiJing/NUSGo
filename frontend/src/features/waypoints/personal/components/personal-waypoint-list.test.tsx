@@ -44,6 +44,7 @@ function StatefulPersonalWaypointList() {
           if (from < 0 || targetIndex < 0 || targetIndex >= current.length) return current
           const next = [...current]
           const [movedWaypoint] = next.splice(from, 1)
+          if (!movedWaypoint) return current
           next.splice(targetIndex, 0, movedWaypoint)
           return next
         })
@@ -110,7 +111,7 @@ describe('PersonalWaypointList', () => {
     ])
   })
 
-  it('shows only places from a fixed category and disables reordering', async () => {
+  it('shows only places from a fixed category and disables reordering with a short note', async () => {
     const user = userEvent.setup()
     const onMove = vi.fn()
     render(
@@ -131,16 +132,15 @@ describe('PersonalWaypointList', () => {
       'Tea roomRest spot',
     ])
 
-    const moveUp = screen.getByRole('button', { name: 'Move Quiet bench, Rest spot up' })
-    const moveDown = screen.getByRole('button', { name: 'Move Tea room, Rest spot down' })
-    expect(moveUp.hasAttribute('disabled')).toBe(true)
-    expect(moveDown.hasAttribute('disabled')).toBe(true)
-    expect(screen.getByText('Return to All places to reorder saved places.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }).hasAttribute('disabled'))
+      .toBe(true)
+    expect(screen.queryByRole('button', { name: /Move .* (up|down)/ })).toBeNull()
+    expect(screen.getByText('Return to All places to reorder.')).toBeTruthy()
 
     await user.type(screen.getByRole('searchbox', { name: 'Search Rest spot places' }), 'quiet')
     expect(screen.getByText('Quiet bench')).toBeTruthy()
     expect(screen.queryByText('Tea room')).toBeNull()
-    expect(screen.getByText('Return to All places to reorder saved places.')).toBeTruthy()
+    expect(screen.getByText('Return to All places to reorder.')).toBeTruthy()
     expect(onMove).not.toHaveBeenCalled()
   })
 
@@ -172,40 +172,16 @@ describe('PersonalWaypointList', () => {
     )
 
     expect(onEditAnnouncement).toHaveBeenCalledWith('Edit mode.')
-    const moveUp = screen.getByRole('button', { name: 'Move Quiet bench, Rest spot up' })
-    const moveDown = screen.getByRole('button', { name: 'Move Quiet bench, Rest spot down' })
-    expect(moveUp.hasAttribute('disabled')).toBe(true)
-    expect(moveDown.hasAttribute('disabled')).toBe(false)
-
-    await user.click(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot down' }))
-    expect(onMove).toHaveBeenCalledWith(waypoints[0]?.id, 1)
+    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Move .* (up|down)/ })).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Remove Design studio, Study place' }))
     expect(onRemove).toHaveBeenCalledWith(waypoints[1].id)
   })
 
-  it('moves a waypoint with the keyboard and keeps focus on the moved row', async () => {
+  it('supports keyboard start, movement, drop, and focus restoration', async () => {
     const user = userEvent.setup()
-    render(<StatefulPersonalWaypointList />)
-
-    const moveUp = screen.getByRole('button', { name: 'Move Design studio, Study place up' })
-    moveUp.focus()
-    await user.keyboard('{Enter}')
-
-    expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([
-      'Design studioStudy place',
-      'Quiet benchRest spot',
-      'Tea roomRest spot',
-    ])
-    const movedUp = screen.getByRole('button', { name: 'Move Design studio, Study place up' })
-    const movedDown = screen.getByRole('button', { name: 'Move Design studio, Study place down' })
-    expect(movedUp.hasAttribute('disabled')).toBe(true)
-    expect(document.activeElement).toBe(movedDown)
-  })
-
-  it('announces a failed reorder without changing the row', async () => {
-    const user = userEvent.setup()
-    const onMove = vi.fn(() => false)
+    const onMove = vi.fn(() => true)
     const onEditAnnouncement = vi.fn()
     render(
       <PersonalWaypointList
@@ -218,37 +194,59 @@ describe('PersonalWaypointList', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Move Design studio, Study place up' }))
-    expect(onMove).toHaveBeenCalledWith(waypoints[1]?.id, 0)
+    const handle = screen.getByRole('button', { name: 'Reorder Design studio, Study place' })
+    expect(handle.getAttribute('aria-describedby')).toBeTruthy()
+    expect(screen.getByText(/Press Space or Enter to start reordering/)).toBeTruthy()
+
+    handle.focus()
+    await user.keyboard('{Space}')
     expect(onEditAnnouncement).toHaveBeenLastCalledWith(
-      'Could not save the new position for Design studio.',
+      'Picked up Design studio, position 2 of 3. Use the arrow keys to move it. Press Enter or Space to save, or Escape to cancel.',
     )
+
+    await user.keyboard('{ArrowUp}')
     expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([
-      'Quiet benchRest spot',
       'Design studioStudy place',
+      'Quiet benchRest spot',
       'Tea roomRest spot',
     ])
+    expect(onMove).not.toHaveBeenCalled()
+
+    await user.keyboard('{Enter}')
+    expect(onMove).toHaveBeenCalledOnce()
+    expect(onMove).toHaveBeenCalledWith(waypoints[1]?.id, 0)
+    expect(onEditAnnouncement).toHaveBeenLastCalledWith('Design studio moved to position 1 of 3.')
+    expect(document.activeElement).toBe(handle)
   })
 
-  it('disables move controls at the first and last positions', () => {
+  it('cancels keyboard reordering and skips writes for a no-op', async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn(() => true)
+    const onEditAnnouncement = vi.fn()
     render(
       <PersonalWaypointList
         waypoints={waypoints}
         canEdit
         editing
         onRemove={() => undefined}
-        onMove={() => true}
+        onMove={onMove}
+        onEditAnnouncement={onEditAnnouncement}
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot up' })
-      .hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot down' })
-      .hasAttribute('disabled')).toBe(false)
-    expect(screen.getByRole('button', { name: 'Move Tea room, Rest spot down' })
-      .hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: 'Move Tea room, Rest spot up' })
-      .hasAttribute('disabled')).toBe(false)
+    const handle = screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' })
+    handle.focus()
+    await user.keyboard('{Space}')
+    await user.keyboard('{Escape}')
+    expect(onMove).not.toHaveBeenCalled()
+    expect(onEditAnnouncement).toHaveBeenLastCalledWith('Reordering Quiet bench canceled.')
+
+    await user.keyboard('{Space}')
+    await user.keyboard('{ArrowDown}')
+    await user.keyboard('{ArrowUp}')
+    await user.keyboard('{Enter}')
+    expect(onMove).not.toHaveBeenCalled()
+    expect(onEditAnnouncement).toHaveBeenLastCalledWith('Quiet bench remains at position 1 of 3.')
   })
 
   it('keeps row management controls hidden outside edit mode', () => {
@@ -264,13 +262,13 @@ describe('PersonalWaypointList', () => {
       />,
     )
 
-    expect(screen.queryByRole('button', { name: /Move .* (up|down)/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit Quiet bench, Rest spot' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Remove Quiet bench, Rest spot' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reorder Quiet bench, Rest spot' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Directions to Quiet bench, Rest spot' })).toBeTruthy()
   })
 
-  it('disables reordering while search is active', async () => {
+  it('disables reordering while search is active with a short note', async () => {
     const user = userEvent.setup()
     const onMove = vi.fn()
     render(
@@ -284,16 +282,13 @@ describe('PersonalWaypointList', () => {
     )
 
     await user.type(screen.getByRole('searchbox', { name: 'Search saved places' }), 'design')
-    expect(screen.getByRole('button', { name: 'Move Design studio, Study place up' }).hasAttribute('disabled'))
+    expect(screen.getByRole('button', { name: 'Reorder Design studio, Study place' }).hasAttribute('disabled'))
       .toBe(true)
-    expect(screen.getByRole('button', { name: 'Move Design studio, Study place down' }).hasAttribute('disabled'))
-      .toBe(true)
-    expect(screen.getByText('Clear search to reorder or clear all saved places.'))
-      .toBeTruthy()
+    expect(screen.getByText('Clear search to reorder.')).toBeTruthy()
     expect(onMove).not.toHaveBeenCalled()
 
     await user.clear(screen.getByRole('searchbox', { name: 'Search saved places' }))
-    expect(screen.getByRole('button', { name: 'Move Quiet bench, Rest spot down' }).hasAttribute('disabled'))
+    expect(screen.getByRole('button', { name: 'Reorder Quiet bench, Rest spot' }).hasAttribute('disabled'))
       .toBe(false)
   })
 

@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
+import { Button } from '../../../../ui/button'
+import { EditableList, type EditableListItem } from '../../../../ui/editable-list'
+import { MapPinIcon, NavigationIcon } from '../../../../ui/icons'
 import { SearchField } from '../../../../ui/search-field'
 import { filterPersonalWaypoints } from '../data/filter-personal-waypoints'
-import { PersonalWaypointListRow } from './personal-waypoint-list-row'
 
 interface PersonalWaypointListProps {
   readonly waypoints: readonly PersonalWaypoint[]
@@ -35,11 +37,7 @@ export function PersonalWaypointList({
   const [searchQuery, setSearchQuery] = useState('')
   const previousEditing = useRef(editing)
   const searchInputRef = useRef<HTMLInputElement>(null)
-  const actionRowsRef = useRef(new Map<string, HTMLDivElement>())
-  const pendingFocusRef = useRef<{
-    readonly waypointId: string
-    readonly action: 'move-up' | 'move-down' | 'remove'
-  } | null>(null)
+  const pendingRemoveFocusRef = useRef(false)
   const categoryView = category !== undefined
   const activeCategory = categoryView ? category : ''
   const hasSearchFilter = searchQuery.trim().length > 0
@@ -65,50 +63,47 @@ export function PersonalWaypointList({
   useEffect(() => () => onSearchFilterChange?.(false), [onSearchFilterChange])
 
   useLayoutEffect(() => {
-    const pendingFocus = pendingFocusRef.current
-    if (!pendingFocus) return
-    pendingFocusRef.current = null
-
-    if (pendingFocus.action === 'remove') {
-      searchInputRef.current?.focus()
-      return
-    }
-
-    const actionRow = actionRowsRef.current.get(pendingFocus.waypointId)
-    const selector = pendingFocus.action === 'move-up'
-      ? '.personal-waypoint-order-up'
-      : '.personal-waypoint-order-down'
-    const preferredTarget = actionRow?.querySelector<HTMLButtonElement>(selector)
-    const focusTarget = preferredTarget && !preferredTarget.disabled
-      ? preferredTarget
-      : actionRow?.querySelector<HTMLButtonElement>('button:not(:disabled)')
-    focusTarget?.focus()
+    if (!pendingRemoveFocusRef.current) return
+    pendingRemoveFocusRef.current = false
+    searchInputRef.current?.focus()
   })
 
-  const registerActionRowRef = useCallback((waypointId: string, element: HTMLDivElement | null) => {
-    if (element) actionRowsRef.current.set(waypointId, element)
-    else actionRowsRef.current.delete(waypointId)
-  }, [])
-
-  const moveWaypoint = (waypointId: string, index: number, direction: -1 | 1): void => {
-    if (!canReorder) return
-    const waypoint = visibleWaypoints[index]
-    const neighbor = visibleWaypoints[index + direction]
-    if (!waypoint || !neighbor) return
-    const targetIndex = waypoints.findIndex(({ id }) => id === neighbor.id)
-    if (targetIndex < 0) return
-
-    pendingFocusRef.current = {
-      waypointId,
-      action: direction === -1 ? 'move-up' : 'move-down',
-    }
-    if (!onMove(waypointId, targetIndex)) {
-      pendingFocusRef.current = null
-      onEditAnnouncement?.(`Could not save the new position for ${waypoint.name}.`)
-      return
-    }
-    onEditAnnouncement?.(`${waypoint.name} moved to position ${targetIndex + 1} of ${waypoints.length}.`)
+  const reorderWaypoint = (waypointId: string, targetIndex: number): boolean => {
+    if (!canReorder) return false
+    return onMove(waypointId, targetIndex)
   }
+
+  const removeWaypoint = (waypointId: string): void => {
+    pendingRemoveFocusRef.current = true
+    onRemove(waypointId)
+  }
+
+  const items: EditableListItem[] = visibleWaypoints.map((waypoint) => {
+    const label = `${waypoint.name}, ${waypoint.category}`
+    return {
+      id: waypoint.id,
+      title: waypoint.name,
+      subtitle: waypoint.category,
+      leading: <span className="personal-waypoint-pin"><MapPinIcon /></span>,
+      className: 'personal-waypoint-row',
+      onSelect: onFocusWaypoint ? () => onFocusWaypoint(waypoint) : undefined,
+      selectLabel: `Show ${label} on map`,
+      trailing: onDirections ? (
+        <div className="personal-waypoint-row-actions">
+          <Button
+            className="personal-waypoint-directions"
+            label="Directions"
+            ariaLabel={`Directions to ${label}`}
+            icon={<NavigationIcon />}
+            variant="ghost"
+            onClick={() => onDirections(waypoint)}
+          />
+        </div>
+      ) : undefined,
+      reorderLabel: `Reorder ${label}`,
+      removeLabel: `Remove ${label}`,
+    }
+  })
 
   return <section className="personal-waypoint-list" aria-label={categoryView ? `Saved places in ${category}` : 'Saved places'}>
     <div className="personal-waypoint-list-controls">
@@ -128,37 +123,23 @@ export function PersonalWaypointList({
     {editMode && (hasSearchFilter || categoryView) && (
       <p className="personal-waypoint-list-filter-note">
         {categoryView
-          ? 'Return to All places to reorder saved places.'
-          : 'Clear search to reorder or clear all saved places.'}
+          ? 'Return to All places to reorder.'
+          : 'Clear search to reorder.'}
       </p>
     )}
 
     {visibleWaypoints.length > 0 ? (
-      <ul
+      <EditableList
         className="personal-waypoint-list-rows"
-        data-editing={editMode ? 'true' : 'false'}
-        tabIndex={0}
-        aria-label={categoryView ? `Saved Personal Waypoints in ${category}` : 'Saved Personal Waypoints'}
-      >
-        {visibleWaypoints.map((waypoint, index) => (
-          <PersonalWaypointListRow
-            key={waypoint.id}
-            waypoint={waypoint}
-            editing={editMode}
-            moveUpDisabled={!canReorder || index === 0}
-            moveDownDisabled={!canReorder || index === visibleWaypoints.length - 1}
-            onMoveUp={() => moveWaypoint(waypoint.id, index, -1)}
-            onMoveDown={() => moveWaypoint(waypoint.id, index, 1)}
-            onRemove={(id: string) => {
-              pendingFocusRef.current = { waypointId: id, action: 'remove' }
-              onRemove(id)
-            }}
-            onFocusWaypoint={onFocusWaypoint}
-            onDirections={onDirections}
-            onActionRowRef={registerActionRowRef}
-          />
-        ))}
-      </ul>
+        ariaLabel={categoryView ? `Saved Personal Waypoints in ${category}` : 'Saved Personal Waypoints'}
+        listTabIndex={0}
+        editing={editMode}
+        canReorder={canReorder}
+        items={items}
+        onReorder={reorderWaypoint}
+        onRemove={removeWaypoint}
+        onAnnounce={onEditAnnouncement}
+      />
     ) : (
       <div className="personal-waypoint-list-empty">
         <p>No waypoints match this search.</p>

@@ -352,32 +352,6 @@
   height: 16px;
 }
 
-.settings-favourite-row-actions {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 0;
-}
-
-.settings-favourite-row-actions .button.icon-button {
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
-}
-
-.settings-favourite-order-up svg {
-  transform: rotate(180deg);
-}
-
-.settings-favourite-remove {
-  color: var(--text-error-strong);
-}
-
-.settings-status-message {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
 .settings-about {
   display: grid;
   gap: var(--space-6);

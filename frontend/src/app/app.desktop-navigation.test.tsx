@@ -2039,11 +2039,41 @@ describe('More surface', () => {
 
     expect(sheet?.getAttribute('data-detent')).toBe('full')
     expect(screen.getByRole('button', { name: 'Reduce More panel' })).toBeTruthy()
+    expect(document.querySelector('.main-navigation')?.getAttribute('aria-hidden')).toBe('true')
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     await user.click(moreButton)
 
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-detent')).toBe('partial')
+    expect(document.querySelector('.main-navigation')?.getAttribute('aria-hidden')).toBeNull()
+  })
+
+  it('hides the mobile tab bar at the full detent and restores tab switching after collapsing', async () => {
+    mockMobileViewport()
+    const user = userEvent.setup()
+    render(<App />)
+    const shell = document.querySelector<HTMLElement>('.map-shell')
+    const navigation = document.querySelector<HTMLElement>('.main-navigation')
+
+    expect(shell?.getAttribute('data-mobile-sheet-detent')).toBe('partial')
+    expect(navigation?.getAttribute('aria-hidden')).toBeNull()
+    expect(navigation?.hasAttribute('inert')).toBe(false)
+
+    await user.click(screen.getByRole('button', { name: 'Expand Stops panel' }))
+
+    expect(shell?.getAttribute('data-mobile-sheet-detent')).toBe('full')
+    expect(navigation?.getAttribute('aria-hidden')).toBe('true')
+    expect(navigation?.hasAttribute('inert')).toBe(true)
+
+    const reduce = screen.getByRole('button', { name: 'Reduce Stops panel' })
+    reduce.focus()
+    await user.keyboard('{ArrowDown}')
+
+    expect(shell?.getAttribute('data-mobile-sheet-detent')).toBe('partial')
+    expect(navigation?.getAttribute('aria-hidden')).toBeNull()
+    expect(navigation?.hasAttribute('inert')).toBe(false)
+    await user.click(screen.getByRole('button', { name: 'Explore' }))
+    expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
   })
 
   it('opens More destinations as full-height mobile screens', async () => {
@@ -2170,7 +2200,7 @@ describe('More surface', () => {
     expect(screen.queryByRole('button', { name: 'Manage in Stops' })).toBeNull()
   })
 
-  it('leaves the mobile navigation pill usable and closes when a workflow is selected', async () => {
+  it('keeps the mobile navigation pill usable after collapsing a full workflow sheet', async () => {
     mockMobileViewport()
     const user = userEvent.setup()
     render(<App />)
@@ -2178,6 +2208,11 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Plan' }))
     await user.click(screen.getByRole('button', { name: 'Expand Plan trip panel' }))
     expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('full')
+    expect(screen.queryByRole('navigation', { name: 'Map navigation tabs' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Reduce Plan trip panel' }))
+    expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('partial')
+    expect(screen.getByRole('navigation', { name: 'Map navigation tabs' })).toBeTruthy()
 
     appHarness.session.locateUser.mockClear()
     await user.click(screen.getByRole('button', { name: 'More' }))
@@ -2185,13 +2220,13 @@ describe('More surface', () => {
     expect(appHarness.session.locateUser).not.toHaveBeenCalled()
     expect(screen.getByRole('navigation', { name: 'Map navigation tabs' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Plan' }).getAttribute('aria-current')).toBe('page')
-    expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('full')
+    expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('partial')
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
 
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('false')
     expect(screen.getByRole('button', { name: 'Plan' }).getAttribute('aria-current')).toBe('page')
-    expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('full')
+    expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('partial')
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Explore' }))

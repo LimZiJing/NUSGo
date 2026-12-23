@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { ShuttleLoadLevel } from '@nusgo/shared'
 import { StatusIcon, type StatusIconTone } from '../../../ui/status-icon'
 import { ClockIcon, CloudOffIcon, MoonIcon, RefreshIcon } from '../../../ui/icons'
@@ -57,6 +57,71 @@ function formatTimingVisual(timing: string): ReactNode {
   )
 }
 
+const ARRIVAL_TIMING_TICK_MS = 200
+
+function canTickTiming(previous: string, next: string): boolean {
+  // '-' is an empty/unavailable slot; stale and expired rows are not rendered as timings at all.
+  return previous !== next && previous !== '-' && next !== '-'
+}
+
+function DepartureTiming({
+  timing,
+  arrivalLoad,
+}: {
+  readonly timing: string
+  readonly arrivalLoad?: ShuttleLoadLevel
+}) {
+  const previousTimingRef = useRef(timing)
+  const tokenRef = useRef(0)
+  const [animationToken, setAnimationToken] = useState(0)
+  const [outgoing, setOutgoing] = useState<string | null>(null)
+
+  useLayoutEffect(() => {
+    const previous = previousTimingRef.current
+    previousTimingRef.current = timing
+    if (!canTickTiming(previous, timing)) {
+      setOutgoing(null)
+      return
+    }
+    tokenRef.current += 1
+    setAnimationToken(tokenRef.current)
+    setOutgoing(previous)
+    const timer = window.setTimeout(() => setOutgoing(null), ARRIVAL_TIMING_TICK_MS)
+    return () => window.clearTimeout(timer)
+  }, [timing])
+
+  const spoken = arrivalLoad
+    ? arrivalAccessibleLabel(timing, arrivalLoad)
+    : timingAccessibleLabel(timing)
+  const visual = formatTimingVisual(timing)
+
+  if (typeof visual === 'string' && visual === spoken && outgoing === null) return visual
+
+  return (
+    <>
+      <span className="stop-departure-time-value">
+        {outgoing !== null && (
+          <span
+            key={`out-${animationToken}`}
+            className="stop-departure-time-tick stop-departure-time-tick-out"
+            aria-hidden="true"
+          >
+            {formatTimingVisual(outgoing)}
+          </span>
+        )}
+        <span
+          key={`in-${animationToken}`}
+          className={animationToken > 0 ? 'stop-departure-time-tick stop-departure-time-tick-in' : undefined}
+          aria-hidden="true"
+        >
+          {visual}
+        </span>
+      </span>
+      <span className="visually-hidden">{spoken}</span>
+    </>
+  )
+}
+
 function DepartureTimes({
   timings,
   load,
@@ -80,12 +145,7 @@ function DepartureTimes({
             data-timing-state={timing === 'Arr' || timing === 'Left' ? timing : undefined}
             data-load-level={arrivalLoad}
           >
-            <AccessibleTiming
-              visual={formatTimingVisual(timing)}
-              spoken={arrivalLoad
-                ? arrivalAccessibleLabel(timing, arrivalLoad)
-                : timingAccessibleLabel(timing)}
-            />
+            <DepartureTiming timing={timing} arrivalLoad={arrivalLoad} />
           </span>
         )
       })}

@@ -505,6 +505,9 @@ function App() {
   })
   const navigation = appNavigation.state
   const activeView = appNavigation.activeView
+  const activeMobileSheetDetent = isMoreOpen
+    ? moreSheetDetent
+    : navigation.sheets[navigation.activeView].detent
   const openStopInStopsFromNotification = appNavigation.openStopDetailsFromMap
   const openNotificationTarget = useCallback((target: PushClickTarget): void => {
     // Notification navigation owns focus after closing More; restoring its entry button would
@@ -1374,6 +1377,7 @@ function App() {
       ref={assignMapShellRef}
       data-more-open={isMoreOpen ? 'true' : 'false'}
       data-waypoint-placing={waypointPlacementActive ? 'true' : 'false'}
+      data-mobile-sheet-detent={waypointPlacementActive ? undefined : activeMobileSheetDetent}
       style={{ '--desktop-navigation-width': `${navigationColumnWidth}px` } as CSSProperties}
     >
       <p className="visually-hidden" role="alert" aria-label="Personal waypoint status" aria-atomic="true">

@@ -189,7 +189,7 @@ Surfaces, text, control borders, and dividers shift with the selected theme. Kee
 
 The desktop map fills the page beside a persistent left navigation column. The column is 360px wide from 769px upward and holds the Explore, Stops, and Plan navigation above the active workflow panel.
 
-At 768px and below, the shared map remains behind a bottom navigation pill and movable workflow sheets. Sheets use collapsed, partial, and full positions; the full position remains above the tab bar so navigation stays available. The map’s visible area and controls account for the active sheet, safe areas, and attribution. Content scrolls within the active panel.
+At 768px and below, the shared map remains behind a bottom navigation pill and movable workflow sheets. Sheets use collapsed, partial, and full positions; the tab bar stays visible with collapsed and partial sheets and fades out while a sheet is full, so the full sheet owns the viewport. Collapsing the sheet brings the tab bar back for tab switching. The map’s visible area and controls account for the active sheet, safe areas, and attribution. Content scrolls within the active panel.
 
 Use the 4px spacing rhythm from the frontmatter. Keep related controls grouped, and allow long stop, venue, and route content to scroll without covering the map controls.
 
@@ -240,7 +240,7 @@ Search fields use a leading search icon, a themed surface, and a visible focus t
 Explore, Stops, and Plan use a three-item icon-and-label navigation. The selected tab receives a soft accent surface and stronger text. Desktop navigation sits above the persistent workflow panel; mobile navigation is a centered pill along the lower edge.
 
 ### Mobile Sheet
-Mobile sheets overlay the shared map and move between collapsed, partial, and full positions. Preserve independent state per tab, keep the bottom tab bar reachable, and allow the sheet content to scroll independently.
+Mobile sheets overlay the shared map and move between collapsed, partial, and full positions. Preserve independent state per tab, keep the bottom tab bar visible at collapsed and partial detents and hidden while a sheet is full (collapse the sheet to switch tabs), and allow the sheet content to scroll independently.
 
 ### Settings Panels
 Settings uses focused sections and the same bordered card language as About. The Waypoints section presents a Community waypoints heading and a download row: a compact square secondary icon button sits beside the visible label. Keep the accessible name aligned with the visible action label.

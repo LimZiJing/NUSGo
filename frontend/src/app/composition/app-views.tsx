@@ -73,6 +73,10 @@ export function AppViews({
 }: AppViewsProps) {
   const selectedRoute = views.explore.transitIndex?.routes
     .find((route) => route.id === views.explore.selectedRouteId) ?? null
+  const activeSheetDetent = morePanel.open
+    ? morePanel.detent
+    : navigation.sheets[navigation.activeView].detent
+  const tabBarConcealed = isMobileViewport && activeSheetDetent === 'full'
 
   return (
     <aside
@@ -176,6 +180,7 @@ export function AppViews({
         activeView={navigation.activeView}
         onSelectView={onSelectView}
         containerRef={mainNavigationRef}
+        concealed={tabBarConcealed}
       />}
     </aside>
   )

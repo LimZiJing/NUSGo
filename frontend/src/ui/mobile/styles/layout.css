@@ -102,6 +102,16 @@
     background: var(--surface-raised);
     box-shadow: var(--shadow-lg);
     box-sizing: border-box;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .map-shell[data-mobile-sheet-detent='full'] .main-navigation {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      visibility 0s linear var(--motion-duration-fast);
   }
 
   .main-navigation .navigation-tab {

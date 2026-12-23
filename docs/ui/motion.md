@@ -58,4 +58,4 @@ Durations follow Material's mobile timing guidance rather than its raw `short3`/
 
 ## Application
 
-The tokens and this specification are in place. Applying the primitives to panel switches, detail open/back, search results, route stops and journey results is a follow-up slice, with the arrival number-change tick folded into its final step. Each applied transition must use the tokens above, keep keyboard and focus behaviour unchanged, avoid layout shift, and pass a reduced-motion browser check showing no movement.
+The tokens and this specification are in place. The number-change tick is applied to live arrival timings on Stops with tabular numerals, fixed timing slots and a reduced-motion swap. Applying the remaining primitives to panel switches, detail open/back, search results, route stops and journey results is a follow-up slice. Each applied transition must use the tokens above, keep keyboard and focus behaviour unchanged, avoid layout shift, and pass a reduced-motion browser check showing no movement.

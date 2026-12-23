@@ -88,6 +88,16 @@ describe('mobile sheet handle focus styles', () => {
     expect(styles).not.toMatch(/\.mobile-sheet-handle:(hover|active)[^{]*{[^}]*background/s)
   })
 
+  it('extends the 24px visual handle to a 36px hit area without moving the grabber', () => {
+    expect(layoutStyles).toMatch(/--mobile-sheet-handle-row-height:\s*24px;/)
+    expect(styles).toMatch(
+      /\.mobile-sheet-handle::before\s*{\s*position:\s*absolute;\s*inset:\s*-6px 0;\s*content:\s*'';/s,
+    )
+    expect(styles).toMatch(
+      /\.navigation-panel\.mobile-sheet-popup\[data-detent='partial'\],\s*\.navigation-panel\.mobile-sheet-popup\[data-detent='collapsed'\]\s*{\s*overflow:\s*visible;\s*}/s,
+    )
+  })
+
   it('uses theme tokens that exist in both light and dark themes', () => {
     for (const token of ['--surface-control', '--text-secondary']) {
       expect(lightTheme).toMatch(new RegExp(`^\\s*${token}\\s*:`, 'm'))
@@ -119,15 +129,26 @@ describe('mobile sheet edges', () => {
 })
 
 describe('mobile sheet at the full detent', () => {
-  it('stays clipped above the tab bar so the tab bar remains visible and tappable (#307)', () => {
+  it('lets the full sheet cover the viewport while lower detents stay clipped above the tab bar', () => {
     expect(styles).toMatch(/\.mobile-sheet-viewport\s*{[^}]*clip-path:\s*inset\(0 0 var\(--mobile-tab-bar-height\) 0\);/s)
-    expect(styles).not.toMatch(/\.mobile-sheet-viewport\[data-detent='full'\]/)
+    expect(styles).toMatch(
+      /\.map-shell\[data-mobile-sheet-detent='full'\]\s+\.mobile-sheet-viewport\[data-active='true'\]\s*{[^}]*clip-path:\s*inset\(0\);/s,
+    )
   })
 
-  it('keeps full-detent content above the tab bar like the other detents', () => {
+  it('fades the tab bar out while a sheet is full and keeps it visible at partial', () => {
+    expect(layoutStyles).toMatch(
+      /\.main-navigation\s*{[^}]*transition:\s*opacity var\(--motion-duration-fast\) var\(--motion-ease-standard\),\s*visibility 0s linear 0s;/s,
+    )
+    expect(layoutStyles).toMatch(
+      /\.map-shell\[data-mobile-sheet-detent='full'\]\s+\.main-navigation\s*{[^}]*opacity:\s*0;[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s,
+    )
+  })
+
+  it('gives the full detent its own bottom padding instead of the tab bar inset', () => {
     const fullPopup = styles.match(/\.navigation-panel\.mobile-sheet-popup\[data-detent='full'\]\s*{([^}]*)}/s)
 
-    expect(fullPopup?.[1]).not.toMatch(/padding-bottom/)
+    expect(fullPopup?.[1]).toMatch(/padding-bottom:\s*max\(12px,\s*calc\(12px \+ env\(safe-area-inset-bottom,\s*0px\)\)\);/)
     expect(fullPopup?.[1]).toMatch(/padding-top:\s*max\(8px,\s*env\(safe-area-inset-top,\s*0px\)\);/)
   })
 })

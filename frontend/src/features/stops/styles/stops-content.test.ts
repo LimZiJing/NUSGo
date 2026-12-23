@@ -140,4 +140,20 @@ describe('stop row styles', () => {
     expect(styles).not.toMatch(/\.stops-content \.back-button/)
     expect(mobileBlock).not.toMatch(/stop-detail-header|stop-favorite|stop-identity-meta/)
   })
+
+  it('ticks changed arrival values with fixed timing slots and a reduced-motion swap', () => {
+    expect(styles).toMatch(/\.stop-departure-time\s*{[^}]*font-variant-numeric:\s*tabular-nums;/s)
+    expect(rule(styles, '.stop-departure-times')).toMatch(/grid-template-columns:\s*52px repeat\(2, 38px\);/)
+    expect(rule(styles, '.stop-departure-time-value')).toMatch(/position:\s*relative;/)
+    expect(rule(styles, '.stop-departure-time-value')).toMatch(/min-height:\s*var\(--font-size-sm\);/)
+    expect(rule(styles, '.stop-departure-time-tick-in'))
+      .toMatch(/animation:\s*stop-arrival-tick-in var\(--motion-duration-tick\) var\(--motion-ease-standard\);/)
+    expect(rule(styles, '.stop-departure-time-tick-out'))
+      .toMatch(/animation:\s*stop-arrival-tick-out var\(--motion-duration-tick\) var\(--motion-ease-standard\) forwards;/)
+    expect(styles).toMatch(/@keyframes stop-arrival-tick-in\s*{[\s\S]*translateY\(0\.25em\)[\s\S]*}/)
+    expect(styles).toMatch(/@keyframes stop-arrival-tick-out\s*{[\s\S]*translateY\(-0\.25em\)[\s\S]*}/)
+    expect(styles).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.stop-departure-time-tick-in\s*{\s*animation:\s*none;\s*}\s*\.stop-departure-time-tick-out\s*{\s*display:\s*none;\s*animation:\s*none;/s,
+    )
+  })
 })

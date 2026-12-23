@@ -36,7 +36,8 @@ Run it against a local production build (`npm run build` followed by `npm run pr
 ## Mobile — 390 × 844
 
 - [ ] Explore, Stops, Plan, and More open at the shared partial detent, with the sheet occupying 50% of the visual viewport above the bottom navigation. Verify More at 360 × 740, 375 × 812, and 414 × 896; its content remains usable and scrollable, the map and bottom navigation remain usable, and Settings and My waypoints open full-height. Desktop presentation applies above 768px and when width exceeds 640px while height is 420px or less, regardless of pointer type.
-- [ ] Explore, Stops, and Plan tabs remain visible while the sheet is partial or collapsed. Full reaches the top and bottom of the viewport and covers the tab bar; collapsed leaves the 44px handle above it.
+- [ ] Explore, Stops, and Plan tabs remain visible while the sheet is partial or collapsed. Full reaches the top and bottom of the viewport and fades the tab bar out; collapsing the sheet fades the tab bar back in for tab switching, and collapsed leaves the 32px handle strip above it.
+- [ ] The mobile sheet handle keeps its 24px visual row with the grabber 10px from each edge while taps 6px above or below the row still activate it (at least 36px hit area at every detent).
 - [ ] Switching tabs reaches each sheet's remembered detent immediately, without briefly opening full, and preserves the map camera and trip endpoints.
 - [ ] The handle works by tap, Enter, and Space (partial and full toggle; collapsed opens partial), and Up and Down Arrow move one detent, including full to partial. Swiping the handle or blank sheet whitespace tracks the touch smoothly and settles at a snap point; cancelling a swipe does not cause a second tap action. Refresh the page with touch input and confirm the grabber is not left highlighted like a held handle; keyboard focus still shows the tint after Tab/arrow input.
 - [ ] Scrollable sheet content scrolls natively, text and controls remain usable, uncovered map areas remain interactive, and sheet surfaces block taps beneath them.
@@ -76,6 +77,7 @@ Run it against a local production build (`npm run build` followed by `npm run pr
 - [ ] In Stops, Nearby opens timing rows only for stops within 250 m of the map centre, and the centre marker is the glowing dot.
 - [ ] On mobile, minimise Chrome while Stops timings are visible, then return to the page. Confirm any timings retained under the current freshness rules stay visible while arrivals refresh, without switching between Nearby and Favourites.
 - [ ] In Stops, with live data unavailable, one list-wide icon-led status notice shows and scheduled internal rows remain. Public-bus no-estimate, out-of-operation and provider-error rows show compact glyphs, the location notice is dismissible with **Using map centre**, and updating shows a spinner.
+- [ ] With live Stops arrivals visible, let a snapshot refresh or change minute format and confirm changed timings crossfade/slide over 200ms without shifting row layout; empty (`-`), stale and expired states swap without a tick, and reduced motion changes the value immediately.
 - [ ] On desktop and mobile, selecting an internal route pill from a stop card or detail view opens its route in Explore, scrolls to the originating stop, and focuses/highlights the row without activating it.
 - [ ] In Plan, a collapsed journey card expands on tap, and tapping an expanded card recentres the map on the route.
 

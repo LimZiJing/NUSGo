@@ -131,9 +131,8 @@ Universal actions use an icon on their own or an icon with a short visible label
 
 ## Documented exceptions
 
-Every new interactive control is at least 36px tall and wide (`--control-height-sm`). The mobile sheet grab bar is the only approved compact target:
+Every new interactive control is at least 36px tall and wide (`--control-height-sm`); there are no approved compact touch-target exceptions. The mobile sheet handle keeps a 24px visual row with the grab bar 10px from each edge, while a full-width `::before` pseudo-element extends its hit area 6px above and below so it stays at least 36px at every detent. The handle is full width, a swipe anywhere on the sheet also moves it, and its keyboard focus uses a background tint instead of a ring (see above).
 
-- **Mobile sheet handle**: the handle row is 24px tall at the partial and full detents, which meets the WCAG 2.2 AA target-size minimum (2.5.8) but not the 36px standard. This keeps the space between the grab bar and the sheet content tight (10px above and below the bar). The handle is full width, and a swipe anywhere on the sheet also moves it. Its keyboard focus uses a background tint instead of a ring (see above). Do not extend this exception to other controls.
 - **Locally styled control surfaces**: Plan origin and destination rows, Plan search results and filter chips, Stops disclosure rows, Personal Waypoint appearance, visibility and category triggers, and selectable copy in the shared `SavedListRow` use named local classes for their established layout and appearance while composing `Button` or `Chip` for shared interaction and state behavior. Explore result cards, nearby-stop rows, bus-route timeline stops, Plan journey summaries and More destination rows compose the shared card, list-row, section-heading, chip-row and status-row recipes in `ui/styles/shared/recipes.css`. Their colors use theme tokens. Keep these styles in the owning feature or shared-row stylesheet; remove stale overrides that are shadowed by shared state rules; make intended local hover colors explicit; do not add shared variants for a one-off surface.
 
 ## Gallery

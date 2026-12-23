@@ -693,13 +693,68 @@
     gap: 2px;
     color: var(--text-strong);
     font: 600 var(--font-size-sm)/1 var(--sans);
+    font-variant-numeric: tabular-nums;
     text-align: right;
+  }
+
+  .stop-departure-time-value {
+    position: relative;
+    display: grid;
+    justify-items: end;
+    min-height: var(--font-size-sm);
   }
 
   .stop-departure-time-min {
     display: grid;
     grid-template-rows: repeat(2, auto);
     justify-items: end;
+  }
+
+  .stop-departure-time-tick-in {
+    animation: stop-arrival-tick-in var(--motion-duration-tick) var(--motion-ease-standard);
+  }
+
+  .stop-departure-time-tick-out {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    pointer-events: none;
+    animation: stop-arrival-tick-out var(--motion-duration-tick) var(--motion-ease-standard) forwards;
+  }
+
+  @keyframes stop-arrival-tick-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes stop-arrival-tick-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-0.25em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stop-departure-time-tick-in {
+      animation: none;
+    }
+
+    .stop-departure-time-tick-out {
+      display: none;
+      animation: none;
+    }
   }
 
   .stop-departure-time[data-timing-state='Arr'] {

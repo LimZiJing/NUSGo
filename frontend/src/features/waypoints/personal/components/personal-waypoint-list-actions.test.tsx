@@ -15,7 +15,7 @@ describe('PersonalWaypointListActions', () => {
     render(
       <PersonalWaypointListActions
         editing={false}
-        hasSearchFilter={false}
+        hasListFilter={false}
         onToggleEditing={onToggleEditing}
         onClearAll={onClearAll}
       />,
@@ -28,7 +28,7 @@ describe('PersonalWaypointListActions', () => {
     expect(screen.queryByRole('button', { name: 'Clear all' })).toBeNull()
   })
 
-  it('confirms Clear all and disables it while search is active', async () => {
+  it('confirms Clear all and disables it while a list filter is active', async () => {
     const user = userEvent.setup()
     const onClearAll = vi.fn()
     const confirm = vi.fn().mockReturnValue(false)
@@ -36,7 +36,7 @@ describe('PersonalWaypointListActions', () => {
     const view = render(
       <PersonalWaypointListActions
         editing={false}
-        hasSearchFilter
+        hasListFilter
         onToggleEditing={() => undefined}
         onClearAll={onClearAll}
       />,
@@ -48,7 +48,7 @@ describe('PersonalWaypointListActions', () => {
     view.rerender(
       <PersonalWaypointListActions
         editing={false}
-        hasSearchFilter={false}
+        hasListFilter={false}
         onToggleEditing={() => undefined}
         onClearAll={onClearAll}
       />,

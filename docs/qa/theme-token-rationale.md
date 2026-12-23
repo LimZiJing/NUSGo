@@ -4,7 +4,7 @@ Historical tuning notes for the colour tokens that `theme-tokens.test.ts` checks
 
 ## Why `--control-border` exists
 
-A neutral control sits on a similar neutral surface, so its border is what marks the control's boundary. WCAG 1.4.11 asks for 3:1 against the adjacent colour, and the older `--border-control` falls short of that. `--control-border` mixes the primary text colour into the surface, which scales with each theme, and the percentages are chosen so it reaches at least 3:1 against both `--surface` and `--surface-card` in every theme. Both matter: a control can sit on the page (a button on the navigation column) or on a card (the theme select in Settings → Appearance), and the card is lighter than the page in every theme, so it is the stricter background. `theme-tokens.test.ts` checks both, plus `--text-primary` on `--surface-control` (4.5:1), `--text-inverse` on `--accent` (4.5:1), and `--accent` on `--surface` (3:1 for the primary fill boundary, 4.5:1 for the ghost label). It also checks primary text on `--accent-selected` and `--surface-control-hover` (4.5:1), and accent icons on the selected fill (3:1).
+A neutral control sits on a similar neutral surface, so its border is what marks the control's boundary. WCAG 1.4.11 asks for 3:1 against the adjacent colour, and the older `--border-control` falls short of that. `--control-border` mixes the primary text colour into the surface, which scales with each theme, and the percentages are chosen so it reaches at least 3:1 against both `--surface` and `--surface-card` in every theme. Both matter: a control can sit on the page (a button on the navigation column) or on a card (the theme select in Settings → Appearance), and the card is lighter than the page in every theme, so it is the stricter background. `theme-tokens.test.ts` checks both, plus `--text-primary` on `--surface-control` (4.5:1), `--text-inverse` on `--accent` (4.5:1), `--primary-action-fg` on `--primary-action-bg` (4.5:1), `--primary-action-bg` on `--surface` (3:1), and `--accent` on `--surface` (3:1 for the accent fill boundary, 4.5:1 for the ghost label). It also checks primary text on `--accent-selected` and `--surface-control-hover` (4.5:1), and accent icons on the selected fill (3:1).
 
 The test enumerates themes from `THEME_CATALOG` in `frontend/src/ui/themes/catalog.ts`, not by listing the `themes/` directory, and maps each id to `themes/<id>.css`. A theme in the catalog with no stylesheet fails the file outright. Add new themes to the catalog and they are covered; there is nothing else to wire up.
 
@@ -15,6 +15,10 @@ Dark sits at 45% rather than 35% for the same reason on the card. #629 lightened
 ## Favourite and success-strong tokens
 
 `--text-favorite` paints star icons only, never text, so WCAG 1.4.11's 3:1 for non-text graphics applies rather than the 4.5:1 text threshold. The test holds it at 3:1 on `--surface`, `--surface-raised`, `--surface-card` (stop cards) and `--accent-soft` (the settings favourite tile) in every theme, and each theme keeps the star a recognisable gold or amber; dark mode uses a warmer amber. `--text-success-strong` and `--status-success-strong` do carry text, so both are held at 4.5:1 on `--surface`, `--surface-raised` and `--surface-card`.
+
+## Primary action tokens
+
+`--primary-action-bg`/`--primary-action-fg`/`--primary-action-hover` drive shared primary `Button`s in every theme. They mirror the detail-card primary values: dark mode uses deep blue `#2563eb` with white text and icons instead of the pastel `--accent` fill with dark text, while light, NUS, Matcha and Sakura keep their existing solid fills. `--accent` stays the lighter accent for links, focus rings, ghost labels and selected chips.
 
 ## Detail card tokens
 

@@ -18,27 +18,23 @@ export type PersonalWaypointPlacementReturnPage = 'creating' | 'editing-waypoint
 /** Screen state owned by the Personal Waypoints feature and wired by app composition. */
 export function usePersonalWaypointPanelState<TPage extends string, TDetent extends string>() {
   const [isEditingPersonalWaypoints, setIsEditingPersonalWaypoints] = useState(false)
-  const [hasPersonalWaypointSearchFilter, setHasPersonalWaypointSearchFilter] = useState(false)
+  const [hasPersonalWaypointListFilter, setHasPersonalWaypointListFilter] = useState(false)
   const [personalWaypointEditReturnPage, setPersonalWaypointEditReturnPage] =
     useState<PersonalWaypointEditReturnPage>('waypoint-details')
   const [personalWaypointDetails, setPersonalWaypointDetails] =
     useState<PersonalWaypointDetailsSelection<TPage, TDetent> | null>(null)
-  const [selectedPersonalWaypointCategory, setSelectedPersonalWaypointCategory] =
-    useState<string | null>(null)
   const [placementReturnPage, setPlacementReturnPage] =
     useState<PersonalWaypointPlacementReturnPage>(null)
 
   return {
     isEditingPersonalWaypoints,
     setIsEditingPersonalWaypoints,
-    hasPersonalWaypointSearchFilter,
-    setHasPersonalWaypointSearchFilter,
+    hasPersonalWaypointListFilter,
+    setHasPersonalWaypointListFilter,
     personalWaypointEditReturnPage,
     setPersonalWaypointEditReturnPage,
     personalWaypointDetails,
     setPersonalWaypointDetails,
-    selectedPersonalWaypointCategory,
-    setSelectedPersonalWaypointCategory,
     placementReturnPage,
     setPlacementReturnPage,
   }

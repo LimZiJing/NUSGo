@@ -23,7 +23,7 @@ Props are platform-neutral. `className` is for layout. Shared variants and token
 
 ### Variants
 
-- **Primary**: solid accent fill with inverse text. One per view for the main action.
+- **Primary**: solid deep fill (`--primary-action-bg`) with `--primary-action-fg` text and icons, styled like the detail-primary tokens in dark mode. One per view for the main action.
 - **Secondary**: neutral `--surface-control` fill, primary text, and a 1px `--control-border`. The default, and the look of `IconButton`. It is deliberately not accent-tinted; stop and venue detail action rows use the shared two-column equal-width full-pill 36px layout (`.recipe-detail-actions`), where the primary action takes the detail tokens (`--detail-primary-bg` deep blue with white text and filled navigation icon in dark mode) and secondary detail actions (**Remind me**, **View in NUSMods** and the building picker) take the subtle tonal `--detail-secondary-*` tokens with a faint border; the compact **Opp** pill uses its own tonal `--detail-opp-*` tokens. A lone action spans the row and an active reminder stays pressed with the selected accent surface.
 - **Ghost**: no border or fill; accent-coloured label, with an `--accent-soft` background tint on hover and focus.
 - **Quiet** (icon buttons): transparent with a `--text-secondary` icon; `--surface-control-hover` surface and `--text-primary` icon on hover and press, with the shared focus ring. Used for neutral navigation chrome such as `BackButton`.
@@ -45,7 +45,7 @@ A `leading` icon is decorative: it renders inside an `aria-hidden` span and neve
 
 Every primitive supports: default, hover, active, focus-visible, disabled, and selected.
 
-- **Hover** appears only inside `@media (hover: hover)`. Secondary buttons, chips and controls that use the native fallback use `--surface-control-hover`; primary buttons use `--accent-hover`; ghost buttons and menu items use `--accent-soft`; quiet icon buttons use `--surface-control-hover` with a `--text-primary` icon; plain icon buttons dim their icon.
+- **Hover** appears only inside `@media (hover: hover)`. Secondary buttons, chips and controls that use the native fallback use `--surface-control-hover`; primary buttons use `--primary-action-hover`; ghost buttons and menu items use `--accent-soft`; quiet icon buttons use `--surface-control-hover` with a `--text-primary` icon; plain icon buttons dim their icon.
 - **Active** scales down slightly (not with reduced motion).
 - **Focus-visible** draws the shared 2px accent outline offset by 2px (`--focus-outline`, `--focus-ring-offset`). Menu items draw it inset.
 - **Disabled** uses `--text-muted` on `--surface-control` at reduced opacity and does not react to hover or press. Disabled controls are exempt from WCAG contrast requirements, so they have no 3:1 rule.
@@ -72,7 +72,7 @@ Defined in `frontend/src/ui/styles/shared/tokens.css`; theme-dependent colours c
 
 ### Contrast checks
 
-`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--accent` on `--surface`, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
+`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--primary-action-fg` on `--primary-action-bg`, `--primary-action-bg` on `--surface`, `--accent` on `--surface`, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
 
 `--focus-ring` is the existing per-theme colour used by older controls and is unchanged. The mobile sheet handle keeps its own focus tint; that is a documented exception.
 
@@ -91,8 +91,8 @@ Keyboard: Enter, Space or ArrowDown on the trigger opens the list with the selec
 
 Universal actions use an icon on their own or an icon with a short visible label: back, close, search, clear, favourite, locate, refresh/retry, swap, more and zoom. Ambiguous or destructive actions keep an icon plus short label, or visible text alone when the person must read it to decide (form actions such as Cancel/Done, confirmations, recovery choices, status, arrival data and route names).
 
-- **Icon-only** controls are `IconButton` (or `BackButton`) with a required, context-specific `label`/`aria-label`; the icon is decorative and never carries meaning alone. Examples: BackButton, search clear, favourite stars, map zoom/locate/reset, dismiss notice, adjust on map, coordinate Edit/Close, the Adjust location header close (X) and confirm (✓) actions, waypoint drag handle/remove and scroll chevrons.
-- **Icon + short label** uses `Button` with `label` plus a decorative `icon`; the visible label remains the accessible name (or `ariaLabel` adds context). Examples: Reload, Try again, Add waypoint, Directions, Edit/Delete waypoint, Suggest a correction, Clear/Show all categories, Browse stops, and the Adjust location **Use map centre** / **Use current location** source actions.
+- **Icon-only** controls are `IconButton` (or `BackButton`) with a required, context-specific `label`/`aria-label`; the icon is decorative and never carries meaning alone. Examples: BackButton, search clear, favourite stars, map zoom/locate/reset, dismiss notice, adjust on map, coordinate Edit/Close, the Adjust location header close (X) and confirm (✓) actions, personal waypoint row Directions and filter category trigger, waypoint drag handle/remove and scroll chevrons.
+- **Icon + short label** uses `Button` with `label` plus a decorative `icon`; the visible label remains the accessible name (or `ariaLabel` adds context). Examples: Reload, Try again, Add (Add waypoint), Edit/Delete waypoint, Suggest a correction, Clear/Show all categories, Browse stops, and the Adjust location **Use map centre** / **Use current location** source actions.
 - **Keep visible text** for status, arrival data, route names, form actions (`Cancel`, `Done`, submit), destructive confirmations (`Clear all`, `Reset saved waypoint data`, `Discard unreadable records`), menu rows and anything a user must read to decide. Do not add explanatory paragraphs to replace labels. The Adjust location panel's header close (X) and confirm (✓) actions are icon-only with `Cancel` and `Done adjusting location` names; its source actions keep visible labels.
 - **State never rides on an icon alone:** pair icons with the same accessible state semantics (`aria-pressed`, `aria-expanded`, labels) and the existing colour-not-alone rules.
 
@@ -104,10 +104,11 @@ Universal actions use an icon on their own or an icon with a short visible label
 | Search clear (venue search, Settings search, Personal Waypoints search, category search) | Shared `SearchField` clear icon-only control with `Clear … search` name; personal list empty-state "Clear search" text button removed |
 | Plan origin/destination search clear | Existing icon-only `IconButton` with role-specific name; kept |
 | Reload (error boundary), Try again (Community Waypoints) | Icon + short label with `RefreshIcon` |
-| Add waypoint, Browse stops | Icon + short label with `PlusIcon` / `BusIcon` |
+| Add waypoint (header `+ Add`) | Icon + short label with `PlusIcon`; accessible name `Add waypoint` |
 | Adjust on map, coordinate Edit/Close, Adjust location header close/confirm | Icon-only `IconButton` with context aria-label and `title` tooltip (`LocateIcon` / `PencilIcon` / `CloseIcon` / `CheckIcon`); the header confirm is the filled accent primary |
 | Use map centre, Use current location (Adjust location panel) | Icon + short label `Button`s of equal width (`CompassIcon` / `LocateIcon`); a lone button spans the row and unavailable sources are disabled with a described reason |
-| Directions (Personal Waypoint row and details) | Icon + short label with `NavigationIcon` |
+| Directions (Personal Waypoint list row and details) | List row: icon-only outlined `IconButton` with `NavigationIcon` and `Directions to <name>`; details keeps icon + short label with `NavigationIcon` |
+| Filter categories (Personal Waypoints) | Icon-only `IconButton` with `ListFilterIcon`, `Filter categories` name and `aria-expanded`/`aria-controls`; category rows use a checkbox label with folder icon and numeric count |
 | Edit/Delete waypoint, Suggest a correction | Icon + short label with `PencilIcon` / `TrashIcon` / `CloseIcon` |
 | Clear / Show all (category visibility) | Icon + short label with `CloseIcon` / `CheckIcon` |
 | Swap origin/destination, Get route, locate, zoom, reset north | Existing icon-only `IconButton` with accessible name; kept |

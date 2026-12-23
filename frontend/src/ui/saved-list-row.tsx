@@ -5,7 +5,7 @@ import './saved-list-row.css'
 interface SavedListRowProps {
   readonly leading: ReactNode
   readonly title: string
-  readonly subtitle?: string
+  readonly subtitle?: ReactNode
   readonly trailing?: ReactNode
   readonly density?: 'compact' | 'regular'
   readonly className?: string
@@ -40,7 +40,7 @@ export function SavedListRow({
       {onSelect ? (
         <Button
           className="saved-list-row-copy saved-list-row-select"
-          ariaLabel={selectLabel ?? [title, subtitle].filter(Boolean).join(', ')}
+          ariaLabel={selectLabel ?? [title, typeof subtitle === 'string' ? subtitle : null].filter(Boolean).join(', ')}
           onClick={onSelect}
         >
           {copy}

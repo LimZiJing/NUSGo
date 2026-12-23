@@ -30,7 +30,8 @@ import type { NavigationView } from '../ui/navigation-view'
 import { createMapSession } from '../infrastructure/map/session'
 import { MAP_REGION_DESCRIPTION, MAP_REGION_DESCRIPTION_ID } from '../infrastructure/map/map-region'
 import { MoreEntryButton } from '../ui/more-entry-button'
-import { CloudOffIcon } from '../ui/icons'
+import { CloudOffIcon, PlusIcon } from '../ui/icons'
+import { Button } from '../ui/button'
 import { MapNavigationControl } from '../ui/map-navigation-control'
 import { MapLegend } from '../ui/map-legend'
 import type { MorePanelPage } from '../ui/more-panel-surface'
@@ -87,7 +88,7 @@ import { useMapOverlayLayout } from './map-layout/use-map-overlay-layout'
 import { useMobilePlanRefit } from './map-layout/use-mobile-plan-refit'
 import { useStopsEntryRefit } from './map-layout/use-stops-entry-refit'
 import { useExploreEntryRefit } from './map-layout/use-explore-entry-refit'
-import { DEFAULT_PERSONAL_WAYPOINT_COORDINATE } from '../domain/waypoints/personal/personal-waypoint'
+import { DEFAULT_PERSONAL_WAYPOINT_COORDINATE, PERSONAL_WAYPOINTS_MAX_COUNT } from '../domain/waypoints/personal/personal-waypoint'
 import { isValidLocationCoordinates } from '../domain/location/coordinates'
 import { createPersonalWaypointTripEndpoint } from '../domain/trip/personal-waypoint-endpoints'
 import type { PersonalWaypoint } from '../domain/waypoints/personal/personal-waypoint'
@@ -127,12 +128,10 @@ function App() {
   const moreEntryButtonRef = useRef<HTMLButtonElement>(null)
   const moreInitialFocusRef = useRef<HTMLButtonElement>(null)
   const personalWaypointsInitialFocusRef = useRef<HTMLButtonElement>(null)
-  const personalWaypointCategoryBackRef = useRef<HTMLButtonElement>(null)
   const personalWaypointCategoryPickerRef = useRef<HTMLButtonElement>(null)
   const personalWaypointNameRef = useRef<HTMLInputElement>(null)
   const moreWasOpenRef = useRef(false)
   const skipMoreFocusRestoreRef = useRef(false)
-  const focusCategoryPickerAfterBackRef = useRef(false)
   const navigationColumnRef = useRef<HTMLElement>(null)
   const pendingViewFocusRef = useRef<NavigationView | null>(null)
   const [notificationNavigationRevision, setNotificationNavigationRevision] = useState(0)
@@ -157,14 +156,12 @@ function App() {
   const {
     isEditingPersonalWaypoints,
     setIsEditingPersonalWaypoints,
-    hasPersonalWaypointSearchFilter,
-    setHasPersonalWaypointSearchFilter,
+    hasPersonalWaypointListFilter,
+    setHasPersonalWaypointListFilter,
     personalWaypointEditReturnPage,
     setPersonalWaypointEditReturnPage,
     personalWaypointDetails,
     setPersonalWaypointDetails,
-    selectedPersonalWaypointCategory,
-    setSelectedPersonalWaypointCategory,
     placementReturnPage,
     setPlacementReturnPage,
   } = usePersonalWaypointPanelState<MorePanelPage, MobileSheetDetent>()
@@ -193,7 +190,6 @@ function App() {
   const personalWaypointCategoryVisibility = usePersonalWaypointCategoryVisibility(
     personalWaypointCategoryVisibilityStore,
   )
-  const { openPicker: openCategoryPicker } = personalWaypointCategoryVisibility
   const updatePersonalWaypointDraft = personalWaypoints.updateDraft
   const cancelPersonalWaypointEdit = personalWaypoints.cancelEdit
   // Coordinate placement needs the full map stage, so keep the More panel inactive while it is open.
@@ -416,16 +412,6 @@ function App() {
     setMoreSheetDetent('full')
     setMorePage('waypoint-details')
   }, [setPersonalWaypointDetails])
-  const openPersonalWaypointCategory = useCallback((category: string): void => {
-    focusCategoryPickerAfterBackRef.current = false
-    setSelectedPersonalWaypointCategory(category)
-    openCategoryPicker()
-  }, [openCategoryPicker, setSelectedPersonalWaypointCategory])
-  const backToPersonalWaypointCategories = useCallback((): void => {
-    focusCategoryPickerAfterBackRef.current = true
-    setSelectedPersonalWaypointCategory(null)
-    openCategoryPicker()
-  }, [openCategoryPicker, setSelectedPersonalWaypointCategory])
   const handlePersonalWaypointMapSelection = useCallback((waypointId: string, trigger: HTMLButtonElement): void => {
     if (morePage === 'editing-waypoint' || waypointPlacementActive) return
     if (personalWaypointDetails) {
@@ -445,10 +431,6 @@ function App() {
     () => getPersonalWaypointCategoryOptions(personalWaypointsForMap),
     [personalWaypointsForMap],
   )
-  const activePersonalWaypointCategory = selectedPersonalWaypointCategory !== null &&
-    personalWaypointCategoryOptions.some(({ category }) => category === selectedPersonalWaypointCategory)
-    ? selectedPersonalWaypointCategory
-    : null
   const visiblePersonalWaypointsForMap = useMemo(
     () => filterPersonalWaypointsByCategoryVisibility(
       personalWaypointsForMap,
@@ -1128,9 +1110,7 @@ function App() {
   const openWaypoints = (): void => {
     personalWaypoints.refresh()
     setIsEditingPersonalWaypoints(false)
-    setHasPersonalWaypointSearchFilter(false)
-    focusCategoryPickerAfterBackRef.current = false
-    setSelectedPersonalWaypointCategory(null)
+    setHasPersonalWaypointListFilter(false)
     setMoreSheetDetent('full')
     setMorePage('waypoints')
   }
@@ -1165,7 +1145,7 @@ function App() {
   const clearPersonalWaypoints = (): void => {
     personalWaypoints.clearAll()
     setIsEditingPersonalWaypoints(false)
-    setHasPersonalWaypointSearchFilter(false)
+    setHasPersonalWaypointListFilter(false)
   }
   const removePersonalWaypoint = (waypointId: string): boolean => {
     const removingLastWaypoint = personalWaypoints.readResult.kind === 'ready' &&
@@ -1182,7 +1162,7 @@ function App() {
     if (!waypoint || !window.confirm(`Delete "${waypoint.name}"? This cannot be undone.`)) return
     const returnTarget = personalWaypointDetails?.returnTarget
     if (!removePersonalWaypoint(selectedPersonalWaypointId)) return
-    const focusTarget = returnTarget?.page === 'waypoints' && activePersonalWaypointCategory === null
+    const focusTarget = returnTarget?.page === 'waypoints'
       ? personalWaypointsInitialFocusRef.current
       : returnTarget?.page === 'closed'
         ? moreEntryButtonRef.current
@@ -1221,10 +1201,6 @@ function App() {
       returnFromWaypointDetails()
       return
     }
-    if (morePage === 'waypoints' && activePersonalWaypointCategory !== null) {
-      backToPersonalWaypointCategories()
-      return
-    }
     if (morePage === 'editing-waypoint') {
       cancelPersonalWaypointEdit()
       setMorePage(personalWaypointEditReturnPage)
@@ -1255,13 +1231,11 @@ function App() {
     setMoreSheetDetent('full')
     setIsEditingPersonalWaypoints(false)
   }, [
-    backToPersonalWaypointCategories,
     cancelPersonalWaypointEdit,
     morePage,
     personalWaypointEditReturnPage,
     placementReturnPage,
     returnFromWaypointDetails,
-    activePersonalWaypointCategory,
     communitySubmissionReturnPage,
     isCommunitySubmissionPending,
     selectedSettingsSection,
@@ -1304,6 +1278,9 @@ function App() {
   const canEditPersonalWaypoints = personalWaypoints.readResult.kind === 'ready' &&
     personalWaypoints.readResult.rejectedRecords.count === 0 &&
     personalWaypoints.readResult.waypoints.length > 0
+  const canAddPersonalWaypoint = personalWaypoints.readResult.kind === 'ready' &&
+    personalWaypoints.readResult.rejectedRecords.count === 0 &&
+    personalWaypoints.readResult.waypoints.length < PERSONAL_WAYPOINTS_MAX_COUNT
   const beginPersonalWaypointEdit = (
     waypoint: PersonalWaypoint,
     returnPage: 'waypoints' | 'waypoint-details',
@@ -1313,13 +1290,25 @@ function App() {
     setMorePage('editing-waypoint')
     setMoreSheetDetent('full')
   }
-  const personalWaypointHeaderAction = morePage === 'waypoints' && canEditPersonalWaypoints
-    ? <PersonalWaypointListActionsScreen
-      editing={isEditingPersonalWaypoints}
-      hasSearchFilter={hasPersonalWaypointSearchFilter}
-      onToggleEditing={() => setIsEditingPersonalWaypoints((editing) => !editing)}
-      onClearAll={clearPersonalWaypoints}
-    />
+  const personalWaypointHeaderAction = morePage === 'waypoints'
+    ? <div className="more-panel-header-actions">
+      <Button
+        className="personal-waypoint-header-add"
+        label="Add"
+        ariaLabel="Add waypoint"
+        icon={<PlusIcon />}
+        variant="primary"
+        disabled={!canAddPersonalWaypoint}
+        onClick={beginWaypointCreation}
+        ref={personalWaypointsInitialFocusRef}
+      />
+      {canEditPersonalWaypoints && <PersonalWaypointListActionsScreen
+        editing={isEditingPersonalWaypoints}
+        hasListFilter={hasPersonalWaypointListFilter}
+        onToggleEditing={() => setIsEditingPersonalWaypoints((editing) => !editing)}
+        onClearAll={clearPersonalWaypoints}
+      />}
+    </div>
     : undefined
 
   useLayoutEffect(() => {
@@ -1328,9 +1317,7 @@ function App() {
       pendingWaypointReturnFocusRef.current = null
       // Removing a waypoint can detach its row; fall back to a control in the restored view.
       if (pendingReturnFocus.isConnected) pendingReturnFocus.focus()
-      else if (isMoreOpen && morePage === 'waypoints' && activePersonalWaypointCategory !== null) {
-        personalWaypointCategoryBackRef.current?.focus()
-      } else if (isMoreOpen && morePage === 'waypoints') personalWaypointsInitialFocusRef.current?.focus()
+      else if (isMoreOpen && morePage === 'waypoints') personalWaypointsInitialFocusRef.current?.focus()
       else if (isMoreOpen) moreInitialFocusRef.current?.focus()
       else moreEntryButtonRef.current?.focus()
       skipScreenReadyFocusPageRef.current = morePage
@@ -1341,16 +1328,9 @@ function App() {
 
     if (isMoreOpen) {
       if (morePage === 'waypoints') {
-        if (focusCategoryPickerAfterBackRef.current) {
-          focusCategoryPickerAfterBackRef.current = false
-          personalWaypointCategoryPickerRef.current?.focus()
-        } else if (activePersonalWaypointCategory !== null) {
-          personalWaypointCategoryBackRef.current?.focus()
-        } else {
-          const addButton = personalWaypointsInitialFocusRef.current
-          if (addButton && !addButton.disabled) addButton.focus()
-          else moreInitialFocusRef.current?.focus()
-        }
+        const addButton = personalWaypointsInitialFocusRef.current
+        if (addButton && !addButton.disabled) addButton.focus()
+        else moreInitialFocusRef.current?.focus()
       } else if (morePage === 'creating' || morePage === 'editing-waypoint') {
         if (isMobileViewport) moreInitialFocusRef.current?.focus()
         else personalWaypointNameRef.current?.focus()
@@ -1360,7 +1340,7 @@ function App() {
     }
     moreWasOpenRef.current = isMoreOpen
     skipMoreFocusRestoreRef.current = false
-  }, [activePersonalWaypointCategory, isMobileViewport, isMoreOpen, morePage, moreScreenReadyRevision])
+  }, [isMobileViewport, isMoreOpen, morePage, moreScreenReadyRevision])
 
   useEffect(() => {
     if (morePage === 'closed') return
@@ -1516,7 +1496,7 @@ function App() {
             statusRevision: personalWaypoints.statusRevision,
             headerAction: personalWaypointHeaderAction,
             title: morePage === 'waypoints'
-              ? activePersonalWaypointCategory ?? 'My waypoints'
+              ? 'My waypoints'
               : morePage === 'waypoint-details' ? 'Waypoint details'
               : morePage === 'creating' ? 'Add waypoint'
                 : morePage === 'placing' ? 'Adjust location'
@@ -1548,10 +1528,9 @@ function App() {
               onReady={handleWaypointsScreenReady}
               readResult={personalWaypoints.readResult}
               status={personalWaypoints.statusKind === 'problem' ? personalWaypoints.status : null}
-              onAdd={beginWaypointCreation}
               onFocusWaypoint={focusPersonalWaypoint}
               onDirectionsWaypoint={navigateToPersonalWaypoint}
-              onSearchFilterChange={setHasPersonalWaypointSearchFilter}
+              onListFilterChange={setHasPersonalWaypointListFilter}
               editing={isEditingPersonalWaypoints}
               onRemove={removePersonalWaypoint}
               onMove={personalWaypoints.moveWaypoint}
@@ -1561,18 +1540,14 @@ function App() {
               hiddenCategories={personalWaypointCategoryVisibility.hiddenCategories}
               draftHiddenCategories={personalWaypointCategoryVisibility.draftHiddenCategories}
               categoryPickerOpen={personalWaypointCategoryVisibility.pickerOpen}
-              selectedCategory={activePersonalWaypointCategory}
               categoryVisibilityStatus={personalWaypointCategoryVisibility.status}
               onSetCategoryVisible={personalWaypointCategoryVisibility.setCategoryVisible}
-              onOpenCategory={openPersonalWaypointCategory}
-              onBackToCategories={backToPersonalWaypointCategories}
               onToggleCategoryPicker={personalWaypointCategoryVisibility.togglePicker}
               onClearCategoryVisibilityChanges={personalWaypointCategoryVisibility.clearCategoryVisibilityChanges}
               onCancelCategoryVisibilityChanges={personalWaypointCategoryVisibility.cancelCategoryVisibilityChanges}
               onDoneCategoryVisibilityChanges={personalWaypointCategoryVisibility.saveCategoryVisibilityChanges}
-              categoryBackButtonRef={personalWaypointCategoryBackRef}
               categoryPickerTriggerRef={personalWaypointCategoryPickerRef}
-              initialFocusRef={personalWaypointsInitialFocusRef}
+              distanceReference={currentLocationFix ?? mapCenter}
             /> : morePage === 'waypoint-details' ? <PersonalWaypointDetailsScreen
               waypoint={selectedPersonalWaypoint}
               canManage={canManageSelectedPersonalWaypoint}

@@ -33,6 +33,7 @@ import {
   ExternalLink,
   FileText,
   Flame,
+  Folder,
   Footprints,
   GripVertical,
   Info,
@@ -203,6 +204,10 @@ export function ExternalLinkIcon(props: IconProps) {
 
 export function FootprintsIcon(props: IconProps) {
   return renderDecorativeIcon(Footprints, props)
+}
+
+export function FolderIcon(props: IconProps) {
+  return renderDecorativeIcon(Folder, props)
 }
 
 export function GripVerticalIcon(props: IconProps) {

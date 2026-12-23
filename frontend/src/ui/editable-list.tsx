@@ -21,7 +21,7 @@ import { SavedListRow } from './saved-list-row'
 export interface EditableListItem {
   readonly id: string
   readonly title: string
-  readonly subtitle?: string
+  readonly subtitle?: ReactNode
   readonly leading: ReactNode
   readonly className?: string
   readonly onSelect?: () => void

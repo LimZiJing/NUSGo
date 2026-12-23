@@ -1494,8 +1494,10 @@ describe('More surface', () => {
     handle.focus()
     await user.keyboard('{Space}{ArrowDown}{Enter}')
 
-    expect(within(waypointsList).getAllByRole('listitem').map((row) => row.textContent?.trim()))
-      .toEqual(['Library seatRest spot', 'Quiet benchRest spot'])
+    expect(within(waypointsList).getAllByRole('listitem').map((row) => (
+      row.querySelector('.saved-list-row-copy strong')?.textContent
+    )))
+      .toEqual(['Library seat', 'Quiet bench'])
     expect(JSON.parse(localStorage.getItem('navus:personal-waypoints:v1') ?? '{}').waypoints.map(({ id }: { id: string }) => id))
       .toEqual([secondWaypoint.id, firstWaypoint.id])
     expect(document.activeElement).toBe(
@@ -1503,7 +1505,7 @@ describe('More surface', () => {
     )
   })
 
-  it('opens category places, preserves visibility drafts, and shows category places on the map', async () => {
+  it('opens filter selection, preserves visibility drafts, filters with chips, and shows places on the map', async () => {
     const quietBench = {
       id: '00000000-0000-4000-8000-000000000011',
       name: 'Quiet bench',
@@ -1533,35 +1535,39 @@ describe('More surface', () => {
     await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
     const panel = document.querySelector('.more-panel-surface')
     expect(await screen.findByRole('button', { name: 'Add waypoint' })).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: /Categories/ }))
+    await user.click(await screen.findByRole('button', { name: 'Filter categories' }))
+    expect(screen.getByRole('heading', { name: 'Selected (2/2)' })).toBeTruthy()
     await user.click(screen.getByRole('checkbox', { name: 'Show Food & drink markers' }))
     expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
 
+    await user.click(screen.getByRole('button', { name: 'Filter categories' }))
+    expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked)
+      .toBe(true)
+    await user.click(screen.getByRole('checkbox', { name: 'Show Food & drink markers' }))
+    await user.click(screen.getByRole('button', { name: 'Apply (1)' }))
+    expect(JSON.parse(localStorage.getItem(categoryVisibilityKey) ?? '{}'))
+      .toEqual({ version: 1, hiddenCategories: ['Food & drink'] })
+
+    await user.click(screen.getByRole('button', { name: 'Rest spot (1)' }))
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
-    const savedRegion = screen.getByRole('region', { name: 'Saved places in Rest spot' })
-    expect(savedRegion).toBeTruthy()
+    const savedRegion = screen.getByRole('region', { name: 'Saved places' })
     expect(within(savedRegion).getByText('Quiet bench')).toBeTruthy()
     expect(within(savedRegion).queryByText('Campus cafe')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Show Quiet bench, Rest spot on map' }))
     expect(appHarness.commands.focusPersonalWaypoint).toHaveBeenCalledWith(quietBench)
     expect(panel?.getAttribute('data-page')).toBe('waypoints')
-    expect(screen.getByRole('region', { name: 'Saved places in Rest spot' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Back to categories' }))
-    expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked)
-      .toBe(false)
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(localStorage.getItem(categoryVisibilityKey)).toBeNull()
-
-    await user.click(screen.getByRole('button', { name: /Categories/ }))
-    expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked)
-      .toBe(true)
+    await user.click(screen.getByRole('button', { name: 'All' }))
+    expect(within(savedRegion).getByText('Campus cafe')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Back to categories' })).toBeNull()
   })
 
-  it('opens category waypoint details, edits the record, and confirms deletion', async () => {
+  it('opens waypoint details from the list, edits the record, and confirms deletion', async () => {
     const waypoint = {
       id: '00000000-0000-4000-8000-000000000001',
       name: 'Quiet bench',
@@ -1578,8 +1584,7 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(await screen.findByRole('button', { name: 'My waypoints' }))
-    await user.click(await screen.findByRole('button', { name: /Categories/ }))
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
+    await screen.findByRole('button', { name: 'Show Quiet bench, Rest spot on map' })
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
 
     const panel = document.querySelector('.more-panel-surface')
@@ -1634,8 +1639,7 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     const panel = document.querySelector<HTMLElement>('.more-panel-surface')
-    await user.click(screen.getByRole('button', { name: /Categories/ }))
-    await user.click(screen.getByRole('button', { name: 'Open Rest spot, 1 place' }))
+    await screen.findByRole('button', { name: 'Show Quiet bench, Rest spot on map' })
     const mapTrigger = selectPersonalWaypointFromMap(waypoint.id)
     await user.click(screen.getByRole('button', { name: 'Edit waypoint' }))
     await user.clear(screen.getByLabelText('Name'))

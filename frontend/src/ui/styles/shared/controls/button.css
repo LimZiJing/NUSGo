@@ -30,9 +30,9 @@
 }
 
 .button[data-variant='primary'] {
-  border-color: var(--accent);
-  color: var(--text-inverse);
-  background: var(--accent);
+  border-color: var(--primary-action-bg);
+  color: var(--primary-action-fg);
+  background: var(--primary-action-bg);
 }
 
 .button[data-variant='ghost'] {
@@ -192,7 +192,8 @@
 
 @media (hover: hover) {
   .button[data-variant='primary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
-    background-color: var(--accent-hover);
+    border-color: var(--primary-action-hover);
+    background-color: var(--primary-action-hover);
   }
 
   .button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {

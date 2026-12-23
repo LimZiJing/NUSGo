@@ -191,6 +191,9 @@ describe('control token contrast', () => {
       ['--text-primary', '--surface-control', 4.5],
       // Primary button and selected chip label on the accent fill.
       ['--text-inverse', '--accent', 4.5],
+      // Primary action buttons use the deeper solid fill with white text/icons.
+      ['--primary-action-fg', '--primary-action-bg', 4.5],
+      ['--primary-action-bg', '--surface', 3],
       // Primary fill boundary against the page surface.
       ['--accent', '--surface', 3],
       // Ghost button label on the page surface.

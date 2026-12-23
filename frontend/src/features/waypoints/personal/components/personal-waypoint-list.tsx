@@ -1,21 +1,26 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
-import { Button } from '../../../../ui/button'
+import type { PersonalWaypointCategoryOption } from '../../../../domain/waypoints/personal/personal-waypoint-category-visibility'
+import { getDistanceMeters } from '../../../../domain/location/coordinates'
+import { IconButton } from '../../../../ui/button'
+import { Chip } from '../../../../ui/chip'
 import { EditableList, type EditableListItem } from '../../../../ui/editable-list'
 import { MapPinIcon, NavigationIcon } from '../../../../ui/icons'
 import { SearchField } from '../../../../ui/search-field'
 import { filterPersonalWaypoints } from '../data/filter-personal-waypoints'
+import { formatWaypointDistance } from '../data/format-waypoint-distance'
 
 interface PersonalWaypointListProps {
   readonly waypoints: readonly PersonalWaypoint[]
-  readonly category?: string
+  readonly categoryOptions?: readonly PersonalWaypointCategoryOption[]
   readonly canEdit: boolean
   readonly editing: boolean
   readonly categoryPicker?: ReactNode
+  readonly distanceReference?: { readonly longitude: number; readonly latitude: number } | null
   readonly onFocusWaypoint?: (waypoint: PersonalWaypoint) => void
   readonly onDirections?: (waypoint: PersonalWaypoint) => void
-  readonly onSearchFilterChange?: (active: boolean) => void
+  readonly onListFilterChange?: (active: boolean) => void
   readonly onRemove: (waypointId: string) => void
   readonly onMove: (waypointId: string, targetIndex: number) => boolean
   readonly onEditAnnouncement?: (message: string) => void
@@ -23,36 +28,48 @@ interface PersonalWaypointListProps {
 
 export function PersonalWaypointList({
   waypoints,
-  category,
+  categoryOptions = [],
   canEdit,
   editing,
   categoryPicker,
+  distanceReference,
   onFocusWaypoint,
   onDirections,
-  onSearchFilterChange,
+  onListFilterChange,
   onRemove,
   onMove,
   onEditAnnouncement,
 }: PersonalWaypointListProps) {
   const [searchQuery, setSearchQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null)
   const previousEditing = useRef(editing)
   const searchInputRef = useRef<HTMLInputElement>(null)
   const pendingRemoveFocusRef = useRef(false)
-  const categoryView = category !== undefined
-  const activeCategory = categoryView ? category : ''
   const hasSearchFilter = searchQuery.trim().length > 0
+  const activeCategoryFilter = categoryFilter !== null &&
+    categoryOptions.some(({ category }) => category === categoryFilter)
+    ? categoryFilter
+    : null
+  const filterActive = hasSearchFilter || activeCategoryFilter !== null
   const visibleWaypoints = useMemo(() => filterPersonalWaypoints(
     waypoints,
     searchQuery,
-    activeCategory || null,
-  ), [activeCategory, searchQuery, waypoints])
+    activeCategoryFilter,
+  ), [activeCategoryFilter, searchQuery, waypoints])
   const editMode = canEdit && editing && waypoints.length > 0
-  const canReorder = editMode && waypoints.length > 1 && !hasSearchFilter && !categoryView
+  const canReorder = editMode && waypoints.length > 1 && !filterActive
 
   const changeSearchQuery = (query: string): void => {
     setSearchQuery(query)
-    onSearchFilterChange?.(query.trim().length > 0)
   }
+
+  const changeCategoryFilter = (category: string | null): void => {
+    setCategoryFilter(category)
+  }
+
+  useEffect(() => {
+    onListFilterChange?.(filterActive)
+  }, [filterActive, onListFilterChange])
 
   useEffect(() => {
     if (previousEditing.current === editing) return
@@ -60,7 +77,7 @@ export function PersonalWaypointList({
     onEditAnnouncement?.(editing ? 'Edit mode.' : 'List mode.')
   }, [editing, onEditAnnouncement])
 
-  useEffect(() => () => onSearchFilterChange?.(false), [onSearchFilterChange])
+  useEffect(() => () => onListFilterChange?.(false), [onListFilterChange])
 
   useLayoutEffect(() => {
     if (!pendingRemoveFocusRef.current) return
@@ -80,37 +97,43 @@ export function PersonalWaypointList({
 
   const items: EditableListItem[] = visibleWaypoints.map((waypoint) => {
     const label = `${waypoint.name}, ${waypoint.category}`
+    const distanceMeters = distanceReference ? getDistanceMeters(distanceReference, waypoint.coordinate) : null
     return {
       id: waypoint.id,
       title: waypoint.name,
-      subtitle: waypoint.category,
+      subtitle: <span className="personal-waypoint-meta">
+        <span className="personal-waypoint-meta-dot" aria-hidden="true" />
+        <span className="personal-waypoint-meta-category">{waypoint.category}</span>
+        {distanceMeters !== null && <>
+          <span className="personal-waypoint-meta-separator" aria-hidden="true">•</span>
+          <span className="personal-waypoint-distance">{formatWaypointDistance(distanceMeters)}</span>
+        </>}
+      </span>,
       leading: <span className="personal-waypoint-pin"><MapPinIcon /></span>,
       className: 'personal-waypoint-row',
       onSelect: onFocusWaypoint ? () => onFocusWaypoint(waypoint) : undefined,
       selectLabel: `Show ${label} on map`,
       trailing: onDirections ? (
-        <div className="personal-waypoint-row-actions">
-          <Button
-            className="personal-waypoint-directions"
-            label="Directions"
-            ariaLabel={`Directions to ${label}`}
-            icon={<NavigationIcon />}
-            variant="ghost"
-            onClick={() => onDirections(waypoint)}
-          />
-        </div>
+        <IconButton
+          className="personal-waypoint-directions"
+          label={`Directions to ${label}`}
+          title="Directions"
+          icon={<NavigationIcon />}
+          variant="secondary"
+          onClick={() => onDirections(waypoint)}
+        />
       ) : undefined,
       reorderLabel: `Reorder ${label}`,
       removeLabel: `Remove ${label}`,
     }
   })
 
-  return <section className="personal-waypoint-list" aria-label={categoryView ? `Saved places in ${category}` : 'Saved places'}>
+  return <section className="personal-waypoint-list" aria-label="Saved places">
     <div className="personal-waypoint-list-controls">
       <div className="personal-waypoint-list-search">
         <SearchField
-          aria-label={categoryView ? `Search ${category} places` : 'Search saved places'}
-          placeholder={categoryView ? `Search ${category} places` : 'Search saved places'}
+          aria-label="Search saved places"
+          placeholder="Search..."
           inputRef={searchInputRef}
           value={searchQuery}
           onClear={() => changeSearchQuery('')}
@@ -120,18 +143,42 @@ export function PersonalWaypointList({
       {categoryPicker}
     </div>
 
-    {editMode && (hasSearchFilter || categoryView) && (
+    {categoryOptions.length > 0 && <div
+      className="personal-waypoint-filter-chips"
+      role="group"
+      aria-label="Filter by category"
+    >
+      <Chip
+        label="All"
+        pressed={activeCategoryFilter === null}
+        onClick={() => changeCategoryFilter(null)}
+      />
+      {categoryOptions.map(({ category, waypointCount }) => (
+        <Chip
+          key={category}
+          className="personal-waypoint-filter-chip"
+          label={`${category} (${waypointCount})`}
+          leading={<span className="personal-waypoint-chip-dot" aria-hidden="true" />}
+          pressed={activeCategoryFilter === category}
+          onClick={() => changeCategoryFilter(activeCategoryFilter === category ? null : category)}
+        />
+      ))}
+    </div>}
+
+    {editMode && filterActive && (
       <p className="personal-waypoint-list-filter-note">
-        {categoryView
-          ? 'Return to All places to reorder.'
-          : 'Clear search to reorder.'}
+        {hasSearchFilter && activeCategoryFilter !== null
+          ? 'Clear search and filters to reorder.'
+          : hasSearchFilter
+            ? 'Clear search to reorder.'
+            : 'Select All to reorder.'}
       </p>
     )}
 
     {visibleWaypoints.length > 0 ? (
       <EditableList
         className="personal-waypoint-list-rows"
-        ariaLabel={categoryView ? `Saved Personal Waypoints in ${category}` : 'Saved Personal Waypoints'}
+        ariaLabel="Saved Personal Waypoints"
         listTabIndex={0}
         editing={editMode}
         canReorder={canReorder}
@@ -142,7 +189,7 @@ export function PersonalWaypointList({
       />
     ) : (
       <div className="personal-waypoint-list-empty">
-        <p>No waypoints match this search.</p>
+        <p>No waypoints match.</p>
       </div>
     )}
   </section>

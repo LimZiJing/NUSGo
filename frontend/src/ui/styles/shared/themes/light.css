@@ -77,6 +77,9 @@
   --detail-secondary-border: #d8e1ec;
   --detail-secondary-fg: #1f2937;
   --detail-secondary-hover: #d3dce8;
+  /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+  --coordinate-latitude: #1d4ed8;
+  --coordinate-longitude: #854d0e;
   /* Light palettes already read clearly, so the row divider keeps the details-panel step. */
   --border-divider: var(--border-default);
 

@@ -1015,28 +1015,29 @@
   box-sizing: border-box;
   text-align: left;
 }
-.personal-waypoint-placement-header { display: grid; gap: var(--space-1); }
+.personal-waypoint-placement-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.personal-waypoint-placement-heading { display: flex; min-width: 0; align-items: center; gap: var(--space-2); }
+.personal-waypoint-placement-heading-icon { display: inline-flex; flex: 0 0 auto; color: var(--accent); }
+.personal-waypoint-placement-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2); }
 .personal-waypoint-placement h2 { margin: 0; color: var(--text-heading); font-family: var(--heading); font-size: var(--font-size-lg); font-weight: 650; line-height: 1.3; }
 .personal-waypoint-placement h2:focus { outline: none; }
 .personal-waypoint-selected-location {
   display: grid;
   min-width: 0;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
 }
 .personal-waypoint-selected-location-icon {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 20px;
+  height: 20px;
   place-items: center;
-  border-radius: var(--radius-control);
   color: var(--accent);
-  background: var(--accent-soft);
 }
 .personal-waypoint-selected-location-copy {
   display: grid;
@@ -1049,12 +1050,13 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: var(--font-size-xs);
+  font: 600 var(--font-size-sm)/1.25 var(--sans);
   font-variant-numeric: tabular-nums;
-  line-height: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.personal-waypoint-coordinate-value--latitude { color: var(--coordinate-latitude); }
+.personal-waypoint-coordinate-value--longitude { color: var(--coordinate-longitude); }
 .personal-waypoint-selected-location[data-editing] .personal-waypoint-selected-location-copy {
   overflow: visible;
 }
@@ -1086,10 +1088,20 @@
 }
 .personal-waypoint-coordinate-note:not(:empty) { margin-top: var(--space-2); }
 .personal-waypoint-location-group > .personal-waypoint-error { margin: var(--space-2) 0 0; }
-.personal-waypoint-placement-location-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
-.personal-waypoint-placement > .personal-waypoint-actions {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
+.personal-waypoint-placement-location-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.personal-waypoint-source-action {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-1);
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }
 .waypoint-placement-marker {
   position: relative;

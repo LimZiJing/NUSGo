@@ -279,6 +279,22 @@ describe('control token contrast', () => {
     }
   })
 
+  it.each(catalogThemes)('keeps coordinate readout colours readable on card surfaces in the $id theme', ({ id: themeName, path }) => {
+    const styles = readStyleFile(path)
+    const tokens = readCustomPropertyNames(styles)
+    const coordinateTokens = ['--coordinate-latitude', '--coordinate-longitude'] as const
+
+    expect(tokens).toEqual(expect.arrayContaining([...coordinateTokens]))
+
+    for (const foreground of coordinateTokens) {
+      for (const background of ['--surface-card', '--surface-raised'] as const) {
+        const ratio = contrastRatio(resolveColour(styles, foreground), resolveColour(styles, background))
+
+        expect(ratio, `${themeName}: ${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it.each(catalogThemes)('keeps success-strong text readable on card surfaces in the $id theme', ({ id: themeName, path }) => {
     const styles = readStyleFile(path)
     // --status-success-strong paints the recommended journey heading on a card;

@@ -78,6 +78,9 @@
     --detail-secondary-border: #3a4052;
     --detail-secondary-fg: #f3f4f6;
     --detail-secondary-hover: #393e4d;
+    /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+    --coordinate-latitude: #93c5fd;
+    --coordinate-longitude: #fcd34d;
     /* Departure separators intentionally use the quieter subtle step in dark mode. */
     --border-divider: var(--border-subtle);
 

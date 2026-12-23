@@ -75,6 +75,9 @@
   --detail-secondary-border: #c5d2bf;
   --detail-secondary-fg: #263a2d;
   --detail-secondary-hover: #c9d8c3;
+  /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+  --coordinate-latitude: #2d6473;
+  --coordinate-longitude: #7a5410;
   --border-divider: var(--border-default);
 
   --accent: #3b6347;

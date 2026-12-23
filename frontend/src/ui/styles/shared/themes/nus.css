@@ -78,6 +78,9 @@
   --detail-secondary-border: #e6c39b;
   --detail-secondary-fg: #3a2a1f;
   --detail-secondary-hover: #efc79b;
+  /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+  --coordinate-latitude: #003d7c;
+  --coordinate-longitude: #7a5410;
   --border-divider: var(--border-default);
 
   /* NUS Orange is the bright brand highlight; the deeper accent keeps control text readable. */

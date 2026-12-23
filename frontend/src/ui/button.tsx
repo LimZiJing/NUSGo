@@ -39,6 +39,8 @@ interface ButtonOptions extends NativeButtonProps {
   readonly disabled?: boolean
   readonly pressed?: boolean
   readonly ariaLabel?: string
+  /** Announces an unavailable action while keeping the control focusable and readable. */
+  readonly ariaDisabled?: boolean
   /** Hover text for controls whose icon needs a tooltip. */
   readonly title?: string
   /** Announces that the control opens or closes the element named by `controls`. */
@@ -105,6 +107,7 @@ export function Button({
   disabled,
   pressed,
   ariaLabel,
+  ariaDisabled,
   title,
   expanded,
   controls,
@@ -128,6 +131,7 @@ export function Button({
       disabled={disabled}
       aria-pressed={pressed}
       aria-label={ariaLabel}
+      aria-disabled={ariaDisabled}
       title={title}
       aria-expanded={expanded}
       aria-controls={controls}

@@ -26,17 +26,21 @@ function renderPlacement(overrides: Partial<Parameters<typeof PersonalWaypointPl
 }
 
 describe('PersonalWaypointPlacement', () => {
-  it('shows only one extra control, Edit, until coordinate entry is opened', async () => {
+  it('shows the header actions and Edit control until coordinate entry is opened', async () => {
     const user = userEvent.setup()
-    const { props } = renderPlacement()
+    const { props, container } = renderPlacement()
 
     expect(screen.getByRole('heading', { name: 'Adjust location' })).toBeTruthy()
-    expect(screen.getByText('1.293300° N · 103.784400° E')).toBeTruthy()
+    expect(container.querySelector('.personal-waypoint-selected-location-coordinate')?.textContent)
+      .toBe('1.293300° N · 103.784400° E')
+    expect(container.querySelector('.personal-waypoint-coordinate-value--latitude')?.textContent).toBe('1.293300°')
+    expect(container.querySelector('.personal-waypoint-coordinate-value--longitude')?.textContent).toBe('103.784400°')
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      '', '', 'Cancel', 'Done',
+      '', '', '', 'Use map centre',
     ])
     expect(screen.getByRole('button', { name: 'Edit coordinates' }).getAttribute('title')).toBe('Edit coordinates')
     expect(screen.getByRole('button', { name: 'Use map centre' }).getAttribute('title')).toBe('Map is moving')
+    expect(screen.getByRole('button', { name: 'Use map centre' }).getAttribute('aria-disabled')).toBe('true')
     expect(screen.queryByText('Tap the map')).toBeNull()
     expect(screen.queryByText('Selected location')).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -46,6 +50,20 @@ describe('PersonalWaypointPlacement', () => {
     expect(props.onContinue).toHaveBeenCalledOnce()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(props.onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('orders the header actions before the coordinate field and source buttons', async () => {
+    const user = userEvent.setup()
+    renderPlacement({ onUseMapCentre: vi.fn() })
+
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }))
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit coordinates' }))
+    await user.tab()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Use map centre' }))
   })
 
   it('applies a pasted coordinate on Enter and returns focus to Edit', async () => {
@@ -141,7 +159,8 @@ describe('PersonalWaypointPlacement', () => {
     window.removeEventListener('keydown', onWindowKeyDown)
 
     expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.getByText('1.293300° N · 103.784400° E')).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Adjust waypoint location' }).textContent)
+      .toContain('1.293300° N · 103.784400° E')
     expect(props.onApplyCoordinate).not.toHaveBeenCalled()
     expect(onWindowKeyDown).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit coordinates' }))

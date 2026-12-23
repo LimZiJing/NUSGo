@@ -62,7 +62,7 @@ Assumes Ubuntu 24.04, an SSH user named `ubuntu`, and at least 2 GB of RAM.
 
    ```bash
    sudo mkdir -p /opt/navus && sudo chown ubuntu:ubuntu /opt/navus
-   git clone https://github.com/LimZiJing/NUSGo.git /opt/navus/repo
+   git clone https://github.com/lzjj05/NUSGo.git /opt/navus/repo
    ```
 
 4. Build the Valhalla tiles once. From `/opt/navus/repo`, start the tile-building service and wait until `curl http://127.0.0.1:8002/status` answers:

@@ -548,6 +548,7 @@ function App() {
   const [launchUrlState] = useState(() => readLaunchAppUrlState(window.location.search))
   const urlRestoreDoneRef = useRef(false)
   const openMoreMenuPage = useCallback((): void => {
+    setMoreSheetDetent('full')
     setMorePage('menu')
   }, [])
   const restoreVenueFromUrl = useCallback((venueId: string): void => {
@@ -604,7 +605,10 @@ function App() {
   const applyUrlState = useCallback((urlState: AppUrlState): void => {
     const view: UrlView = urlState.view ?? 'stops'
     if (view === 'more') {
-      if (morePage === 'closed') setMorePage('menu')
+      if (morePage === 'closed') {
+        setMoreSheetDetent('full')
+        setMorePage('menu')
+      }
     } else {
       if (morePage !== 'closed') {
         skipMoreFocusRestoreRef.current = true
@@ -1201,7 +1205,7 @@ function App() {
         setMoreSheetDetent('partial')
       } else {
         setMorePage('menu')
-        setMoreSheetDetent('partial')
+        setMoreSheetDetent('full')
       }
       return
     }
@@ -1238,7 +1242,7 @@ function App() {
     }
     if (morePage === 'release-notes' || morePage === 'settings') {
       setMorePage('menu')
-      setMoreSheetDetent('partial')
+      setMoreSheetDetent('full')
       return
     }
     if (morePage === 'creating') {
@@ -1248,7 +1252,7 @@ function App() {
     }
 
     setMorePage('menu')
-    setMoreSheetDetent('partial')
+    setMoreSheetDetent('full')
     setIsEditingPersonalWaypoints(false)
   }, [
     backToPersonalWaypointCategories,
@@ -1282,7 +1286,7 @@ function App() {
       return
     }
     if (morePage === 'closed') {
-      setMoreSheetDetent('partial')
+      setMoreSheetDetent('full')
       setMorePage('menu')
       return
     }

@@ -147,7 +147,7 @@ export function AppViews({
             className="more-panel-surface"
             label="More panel"
             controlsId="more-panel-content"
-            isDetentLocked={morePanel.page === 'settings'}
+            isDetentLocked={morePanel.page === 'settings' || morePanel.page === 'menu'}
             detent={isMobileViewport ? morePanel.detent : 'partial'}
             enabled={isMobileViewport}
             active={morePanel.open}

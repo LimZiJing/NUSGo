@@ -1307,7 +1307,8 @@ describe('More surface', () => {
 
     await user.keyboard('{Escape}')
 
-    expect(sheet?.getAttribute('data-detent')).toBe('partial')
+    expect(sheet?.getAttribute('data-page')).toBe('menu')
+    expect(sheet?.getAttribute('data-detent')).toBe('full')
 
     await user.keyboard('{Escape}')
 
@@ -2028,7 +2029,7 @@ describe('More surface', () => {
     expect(appHarness.commands.setVisibleCenterZoom).toHaveBeenLastCalledWith(true)
   })
 
-  it('opens More at the shared partial mobile sheet detent and lets the user expand it', async () => {
+  it('opens More as a fixed full-height mobile screen', async () => {
     mockMobileViewport()
     const user = userEvent.setup()
     render(<App />)
@@ -2037,22 +2038,19 @@ describe('More surface', () => {
     await user.click(moreButton)
 
     const sheet = document.querySelector('.more-panel-surface')
-    expect(sheet?.getAttribute('data-detent')).toBe('partial')
-    expect(screen.getByRole('button', { name: 'Expand More panel' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'More' })).toBeTruthy()
-    expect(screen.getByRole('navigation', { name: 'Map navigation tabs' })).toBeTruthy()
-
-    await user.click(screen.getByRole('button', { name: 'Expand More panel' }))
-
+    expect(sheet?.getAttribute('data-page')).toBe('menu')
     expect(sheet?.getAttribute('data-detent')).toBe('full')
-    expect(screen.getByRole('button', { name: 'Reduce More panel' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Expand More panel' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reduce More panel' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'More' })).toBeTruthy()
     expect(document.querySelector('.main-navigation')?.getAttribute('aria-hidden')).toBe('true')
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
-    await user.click(moreButton)
-
-    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-detent')).toBe('partial')
+    expect(sheet?.getAttribute('data-page')).toBe('closed')
     expect(document.querySelector('.main-navigation')?.getAttribute('aria-hidden')).toBeNull()
+
+    await user.click(moreButton)
+    expect(document.querySelector('.more-panel-surface')?.getAttribute('data-detent')).toBe('full')
   })
 
   it('hides the mobile tab bar at the full detent and restores tab switching after collapsing', async () => {
@@ -2103,6 +2101,7 @@ describe('More surface', () => {
     await user.click(moreButton)
     const sheet = document.querySelector<HTMLElement>('.more-panel-surface')
     expect(sheet?.getAttribute('data-page')).toBe('menu')
+    expect(sheet?.getAttribute('data-detent')).toBe('full')
 
     await user.click(screen.getByRole('button', { name: 'My waypoints' }))
     expect(sheet?.getAttribute('data-page')).toBe('waypoints')
@@ -2119,7 +2118,7 @@ describe('More surface', () => {
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
     expect(sheet?.getAttribute('data-page')).toBe('menu')
-    expect(sheet?.getAttribute('data-detent')).toBe('partial')
+    expect(sheet?.getAttribute('data-detent')).toBe('full')
 
     await user.click(screen.getByRole('button', { name: 'Settings' }))
     expect(sheet?.getAttribute('data-page')).toBe('settings')
@@ -2225,17 +2224,16 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('true')
     expect(appHarness.session.locateUser).not.toHaveBeenCalled()
-    expect(screen.getByRole('navigation', { name: 'Map navigation tabs' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Plan' }).getAttribute('aria-current')).toBe('page')
+    expect(document.querySelector('.main-navigation')?.getAttribute('aria-hidden')).toBe('true')
     expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('partial')
 
     await user.click(screen.getByRole('button', { name: 'Back to previous view' }))
 
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('false')
+    expect(screen.getByRole('navigation', { name: 'Map navigation tabs' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Plan' }).getAttribute('aria-current')).toBe('page')
     expect(document.querySelector('.plan-sheet')?.getAttribute('data-detent')).toBe('partial')
 
-    await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(screen.getByRole('button', { name: 'Explore' }))
     expect(document.querySelector('.more-panel-surface')?.getAttribute('data-open')).toBe('false')
     expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')

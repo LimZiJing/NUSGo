@@ -75,6 +75,7 @@
   padding: 12px 0 68px;
   padding-inline-end: var(--space-3);
   scrollbar-gutter: stable;
+  touch-action: auto;
 }
 
 .more-panel-content-scroll:has(.settings-content) {
@@ -87,22 +88,6 @@
 }
 
 @media (width <= 640px), (width <= 768px) and (height > 420px) {
-  .more-panel-body-menu .more-panel-header {
-    min-height: 38px;
-    margin: 0 0 9px;
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .more-panel-body-menu .more-panel-header h2 {
-    font-size: var(--font-size-lg);
-    text-align: left;
-  }
-
-  .more-panel-body-menu .more-panel-content-scroll {
-    padding: 0;
-  }
-
   .more-panel-content-scroll {
     margin-inline-end: 0;
     padding-inline-end: 0;
@@ -113,10 +98,7 @@
     display: none;
   }
 
-  .mobile-sheet-popup.more-panel-surface[data-page='menu'][data-detent='partial'] {
-    padding-bottom: 12px;
-  }
-
+  .mobile-sheet-popup.more-panel-surface[data-page='menu'][data-detent='full'],
   .mobile-sheet-popup.more-panel-surface[data-page='settings'][data-detent='full'],
   .mobile-sheet-popup.more-panel-surface[data-page='waypoints'][data-detent='full'],
   .mobile-sheet-popup.more-panel-surface[data-page='creating'][data-detent='full'],
@@ -148,6 +130,7 @@
     display: none;
   }
 
+  .mobile-sheet-popup.more-panel-surface[data-page='menu'] .more-panel-header,
   .mobile-sheet-popup.more-panel-surface[data-page='settings'] .more-panel-header,
   .mobile-sheet-popup.more-panel-surface[data-page='waypoints'] .more-panel-header,
   .mobile-sheet-popup.more-panel-surface[data-page='creating'] .more-panel-header,
@@ -157,6 +140,7 @@
 
   .mobile-sheet-popup.more-panel-surface[data-page='release-notes'] .more-panel-header { padding-inline: 13px; }
 
+  .mobile-sheet-popup.more-panel-surface[data-page='menu'] .more-panel-content-scroll,
   .mobile-sheet-popup.more-panel-surface[data-page='settings'] .more-panel-content-scroll,
   .mobile-sheet-popup.more-panel-surface[data-page='waypoints'] .more-panel-content-scroll,
   .mobile-sheet-popup.more-panel-surface[data-page='creating'] .more-panel-content-scroll,

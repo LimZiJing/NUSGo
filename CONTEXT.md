@@ -70,4 +70,4 @@ This document defines the domain and product vocabulary used by NUSGo. It contai
 - **Button**: An interactive control that performs an action, with a variant (primary, secondary, or ghost) and a size.
 - **Chip**: An interactive, selectable pill-shaped control, such as a route chip. A chip that toggles reports its selected state to assistive technology.
 - **Pill**: A non-interactive, pill-shaped status label, such as a stop's Live badge.
-- **Touch target**: The area a person can press. Every interactive control is at least 36px tall and wide, except where a documented exception applies.
+- **Touch target**: The area a person can press. Every interactive control is at least 36px tall and wide.

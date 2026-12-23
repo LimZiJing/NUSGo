@@ -1,6 +1,6 @@
 ---
 name: NUSGo
-description: Map-first campus wayfinding for finding places and planning bus-and-walking journeys.
+description: A map-first campus wayfinding app: the shared map is the main spatial reference, with one focused workflow over it at a time; calm, neutral system typography and soft tonal surfaces, theme-aware accents across the five themes.
 colors:
   light-accent: "#1d4ed8"
   dark-accent: "#60a5fa"
@@ -9,145 +9,15 @@ colors:
   nus-brand-orange: "#ef7c00"
   matcha-accent: "#3b6347"
   sakura-accent: "#963b56"
-typography:
-  headline:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "24px"
-    fontWeight: 500
-    lineHeight: "118%"
-    letterSpacing: "-0.24px"
-  headline-compact:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "20px"
-    fontWeight: 500
-    lineHeight: "118%"
-    letterSpacing: "-0.24px"
-  body:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "18px"
-    fontWeight: 400
-    lineHeight: "145%"
-    letterSpacing: "0.18px"
-  body-compact:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: "145%"
-    letterSpacing: "0.18px"
-  control:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "14px"
-    fontWeight: 500
-    lineHeight: "1.2"
-  control-large:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "16px"
-    fontWeight: 600
-    lineHeight: "1.2"
-  chip:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "14px"
-    fontWeight: 700
-    lineHeight: "1"
-  label:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "12px"
-    fontWeight: 500
-    lineHeight: "1.3"
-  navigation:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "12px"
-    fontWeight: 500
-    lineHeight: "1.2"
-  navigation-selected:
-    fontFamily: "system-ui, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "12px"
-    fontWeight: 600
-    lineHeight: "1.2"
-rounded:
-  panel: "6px"
-  control: "10px"
-  card: "10px"
-  pill: "999px"
-spacing:
-  space-1: "4px"
-  space-2: "8px"
-  space-3: "12px"
-  space-4: "16px"
-  space-5: "20px"
-  space-6: "24px"
-  space-8: "32px"
-components:
-  button-primary:
-    backgroundColor: "var(--accent)"
-    textColor: "var(--text-inverse)"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
-    padding: "4px 8px"
-    height: "36px"
-  button-primary-large:
-    backgroundColor: "var(--accent)"
-    textColor: "var(--text-inverse)"
-    typography: "{typography.control-large}"
-    rounded: "{rounded.control}"
-    padding: "4px 12px"
-    height: "44px"
-  button-secondary:
-    backgroundColor: "var(--surface-control)"
-    textColor: "var(--text-primary)"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
-    padding: "4px 8px"
-    height: "36px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "var(--accent)"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
-    padding: "4px 8px"
-    height: "36px"
-  search-field:
-    backgroundColor: "var(--surface-raised)"
-    textColor: "var(--text-primary)"
-    typography: "{typography.control}"
-    rounded: "{rounded.control}"
-    padding: "8px 46px 8px 40px"
-    height: "36px"
-  chip-selected:
-    backgroundColor: "var(--accent)"
-    textColor: "var(--text-inverse)"
-    typography: "{typography.chip}"
-    rounded: "{rounded.pill}"
-    padding: "0 12px"
-    height: "36px"
-  status-pill-success:
-    backgroundColor: "var(--status-success-surface)"
-    textColor: "var(--status-success)"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "2px 8px"
-  navigation-selected:
-    backgroundColor: "var(--accent-soft)"
-    textColor: "var(--text-contrast)"
-    typography: "{typography.navigation-selected}"
-    rounded: "{rounded.pill}"
-    height: "44px"
-  stop-card:
-    backgroundColor: "var(--surface-card)"
-    textColor: "var(--text-strong)"
-    rounded: "{rounded.card}"
-    padding: "0"
 ---
 
 # Design System: NUSGo
 
 ## Overview
 
-**Map-first campus wayfinding.**
+NUSGo is a map-first campus wayfinding app: the shared map is the main spatial reference, with one focused workflow over it at a time. Calm, neutral system typography and soft tonal surfaces carry the interface, with theme-aware accents across the five themes — Light, Dark, NUS, Matcha, and Sakura.
 
-NUSGo is a map-first campus wayfinding app. The shared map is the main spatial reference; Explore, Stops, and Plan place one focused workflow over it at a time, so people can keep their bearings while searching, checking arrivals, or planning a trip. The interface stays calm and neutral — familiar system typography, soft tonal surfaces, rounded controls, and theme-aware accents across Light, Dark, NUS, Matcha, and Sakura.
-
-The same control and status language carries across Light, Dark, NUS, Matcha, and Sakura. Soft shadows give panels and floating controls structural separation from the map. Official route colors appear in route-specific contexts; the wider network stays neutral.
+The same control and status language carries across all five themes. Soft shadows give panels and floating controls structural separation from the map. Official route colors appear in route-specific contexts; the wider network stays neutral.
 
 **Key Characteristics:**
 - The map carries campus geography while panels carry the current workflow.
@@ -177,7 +47,7 @@ Surfaces, text, control borders, and dividers shift with the selected theme. Kee
 - **Body Font:** system-ui, Segoe UI, Roboto, sans-serif
 - **Label/Mono Font:** No separate mono family.
 
-**Character:** A familiar system sans keeps place names and arrival information direct and easy to scan. The same family serves headings and controls, with weight and scale creating hierarchy.
+**Character:** A familiar system sans keeps place names and arrival information direct and easy to scan. The same family serves headings and controls, with weight and scale creating hierarchy. Size steps, line-height rules and the 24px ceiling live in the [type, radius and spacing scales](../docs/ui/scales.md).
 
 ### Hierarchy
 - **Headline:** Section headings and view titles, with a compact variant for smaller screens.
@@ -191,7 +61,7 @@ The desktop map fills the page beside a persistent left navigation column. The c
 
 At 768px and below, the shared map remains behind a bottom navigation pill and movable workflow sheets. Sheets use collapsed, partial, and full positions; the tab bar stays visible with collapsed and partial sheets and fades out while a sheet is full, so the full sheet owns the viewport. Collapsing the sheet brings the tab bar back for tab switching. The map’s visible area and controls account for the active sheet, safe areas, and attribution. Content scrolls within the active panel.
 
-Use the 4px spacing rhythm from the frontmatter. Keep related controls grouped, and allow long stop, venue, and route content to scroll without covering the map controls.
+Use the 4px spacing scale and token roles in the [type, radius and spacing scales](../docs/ui/scales.md). Keep related controls grouped, and allow long stop, venue, and route content to scroll without covering the map controls.
 
 ## Elevation & Depth
 
@@ -201,7 +71,7 @@ Depth is soft and structural. The desktop navigation column, bottom tab pill, fl
 
 ## Shapes
 
-The form language uses small rounded corners for search fields, rounded rectangles for buttons and cards, and capsule shapes for chips, status pills, and navigation. The frontmatter radius scale is authoritative. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
+The form language uses small rounded corners for search fields, rounded rectangles for buttons and cards, and capsule shapes for chips, status pills, and navigation. The [type, radius and spacing scales](../docs/ui/scales.md) are authoritative for corner roles. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
 
 ## Components
 
@@ -210,7 +80,7 @@ The form language uses small rounded corners for search fields, rounded rectangl
 - **Secondary:** The everyday control uses a neutral control surface and a visible border.
 - **Ghost:** Text-first actions stay unfilled at rest and receive a soft accent tint on hover and focus.
 - **Icon buttons:** Keep a square target and a meaningful accessible name.
-- **States:** Enabled controls have hover, active, and visible-focus states. Hover darkening applies only on devices that support hover; reduced-motion settings suppress transforms.
+- **States:** Enabled controls have hover, active, and visible-focus states. Hover darkening applies only on devices that support hover; reduced-motion settings suppress transforms. Variants, sizes, states and metrics live in [Interface controls](../docs/ui/controls.md).
 
 ### Chips and Pills
 - **Chips:** Selectable pills use a neutral bordered surface when unselected and an accent or route-color fill when selected.
@@ -218,15 +88,7 @@ The form language uses small rounded corners for search fields, rounded rectangl
 - **Segmented controls:** Use a tonal container with a raised selected option.
 
 ### Cards and Containers
-The shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only:
-
-- **Card** (`.recipe-card`): `--surface-card` fill, 1px `--border-card` border, 10px `--radius-card` corners, and no extra shadow. It does not add outer padding; each feature keeps its established compact padding (for example Explore results 12px, nearby-stop rows and venue groups 8px, More rows 8px/12px, and Stops, departures, trip, journey and route-timeline cards flush with row-owned padding).
-- **List row** (`.recipe-list-row`): 12px `--space-3` vertical and 8px `--space-2` horizontal padding, with a 36px `--control-height-sm` minimum height. Cards with special row rhythm, such as More rows, journey summaries and route timeline rows, override this padding to preserve their existing density.
-- **Grouped list row** (`.recipe-list-row--grouped`): rows inside a card, such as Plan journey summaries and route timeline stops, stay borderless with square corners and no own fill.
-- **Section heading** (`.recipe-section-heading`): 16px `--font-size-lg`, weight 600. Panel titles stay at their larger `--font-size-xl`-and-above sizes so the hierarchy is not flattened.
-- **Chip row** (`.recipe-chip-row`): 8px `--space-2` gap between chips.
-- **Status row** (`.recipe-status-row`): 12px `--font-size-xs` status text that can sit beside a status dot.
-- **Detail card and identity** (`.recipe-detail-card`, `.recipe-detail-header`, `.recipe-detail-actions`): one bordered card with 16px padding and a softened `--detail-card-border` outline holds the detail header, meta rows and actions. The header is one row at every viewport: the shared optically aligned 20px back arrow, bare 18px icon, 22px/700 title and the stop favourite star pulled so its glyph edge is flush with the content right edge. Stop code renders as a compact muted 28px pill, venue subname/floor lines as 14px/13px muted text, and both meta rows group in the icon column with a 4px gap above and a 16px gap before actions. Actions are a two-column grid of equal-width full-pill 36px buttons (`.recipe-detail-actions`), using detail tokens: deep-blue white-text primary with filled navigation icon and subtle tonal secondary surfaces with faint borders, while a lone action spans the row, metadata pills stay 28px, the LIVE pill is solid emerald with white dot/text and the compact Opp pill keeps its 36px hit area.
+Shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only. **Cards** (`.recipe-card`) use `--surface-card`, a 1px `--border-card` border and `--radius-card` corners with no extra shadow or outer padding — each feature keeps its compact padding. **List rows** (`.recipe-list-row` and `--grouped`), **section headings** (`.recipe-section-heading`), **chip rows** (`.recipe-chip-row`), **status rows** (`.recipe-status-row`) and **detail cards** (`.recipe-detail-card`, `.recipe-detail-header`, `.recipe-detail-actions`) compose those recipes. Control metrics live in [Interface controls](../docs/ui/controls.md); detail-card layout and identity rules live in [UI behaviour](../docs/ui/behaviour.md).
 
 Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 

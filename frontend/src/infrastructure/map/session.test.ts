@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMapSession } from './session'
 import {
@@ -299,52 +301,6 @@ vi.mock('maplibre-gl', () => {
   }
 })
 
-class FakeElement {
-  readonly children: FakeElement[] = []
-  readonly dataset: Record<string, string> = {}
-  readonly attributes = new Map<string, string>()
-  readonly style = {
-    display: '',
-    opacity: '',
-    pointerEvents: '',
-    setProperty: vi.fn(),
-  }
-  readonly classes = new Set<string>()
-  readonly classList = {
-    add: vi.fn((name: string) => this.classes.add(name)),
-    remove: vi.fn((name: string) => this.classes.delete(name)),
-    toggle: vi.fn((name: string, force: boolean) => {
-      if (force) this.classes.add(name)
-      else this.classes.delete(name)
-    }),
-  }
-  textContent = ''
-  type = ''
-  className = ''
-  disabled = false
-  tabIndex = 0
-
-  append(...children: FakeElement[]) {
-    this.children.push(...children)
-  }
-
-  replaceChildren(...children: FakeElement[]) {
-    this.children.splice(0, this.children.length, ...children)
-  }
-
-  addEventListener() {}
-
-  removeEventListener() {}
-
-  setAttribute(name: string, value: string) {
-    this.attributes.set(name, value)
-  }
-
-  removeAttribute(name: string) {
-    this.attributes.delete(name)
-  }
-}
-
 function createTransitData(routeId = 'A1', color = '#123456') {
   const network = createValidTransitNetwork()
   network.routes[0].id = routeId
@@ -557,7 +513,6 @@ function createBusPath(): Path {
 
 describe('MapSession', () => {
   it('updates, hides, shows, and removes the current-location marker without moving the camera', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -566,7 +521,7 @@ describe('MapSession', () => {
     await session.ready
     const map = fakeMapState.maps.at(-1) as {
       readonly addedMarkers: Array<{
-        readonly element: FakeElement
+        readonly element: HTMLElement
         readonly coordinate: unknown
         readonly remove: ReturnType<typeof vi.fn>
       }>
@@ -586,7 +541,7 @@ describe('MapSession', () => {
     session.setCurrentLocation(firstFix, true)
     const marker = map.addedMarkers.at(-1)
     expect(marker?.element.className).toBe('current-location-marker')
-    expect(marker?.element.attributes.get('aria-label')).toBe('Current location')
+    expect(marker?.element.getAttribute('aria-label')).toBe('Current location')
     expect(marker?.coordinate).toEqual([firstFix.longitude, firstFix.latitude])
 
     session.setCurrentLocation(secondFix, true)
@@ -607,13 +562,13 @@ describe('MapSession', () => {
       zoom: 17,
     }))
     expect(map.once).toHaveBeenCalledWith('moveend', expect.any(Function))
-    const currentLocationMarker = marker?.element as FakeElement
-    expect(currentLocationMarker.classes.has('current-location-marker-pulsing')).toBe(false)
+    const currentLocationMarker = marker?.element as HTMLElement
+    expect(currentLocationMarker.classList.contains('current-location-marker-pulsing')).toBe(false)
     map.fire('moveend')
-    expect(currentLocationMarker.classes.has('current-location-marker-pulsing')).toBe(true)
+    expect(currentLocationMarker.classList.contains('current-location-marker-pulsing')).toBe(true)
 
     session.dispose()
-    expect(currentLocationMarker.classes.has('current-location-marker-pulsing')).toBe(false)
+    expect(currentLocationMarker.classList.contains('current-location-marker-pulsing')).toBe(false)
     expect(marker?.remove).toHaveBeenCalledTimes(3)
   })
 
@@ -699,7 +654,6 @@ describe('MapSession', () => {
   })
 
   it('dismisses only a shuttle-stop popup through the stop-specific command', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const closeEndpointPopup = vi.fn()
     fakeMapState.popupCloseButton = { click: closeEndpointPopup }
     const session = createMapSession({
@@ -723,7 +677,6 @@ describe('MapSession', () => {
   })
 
   it('preserves a valid route presentation across transit reloads without refitting', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -775,7 +728,6 @@ describe('MapSession', () => {
   })
 
   it('renders and clears the selected Journey independently of transit layers', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -809,7 +761,6 @@ describe('MapSession', () => {
   })
 
   it('fits every option with overlay insets, keeps the camera on selection, and refits on command', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -858,7 +809,6 @@ describe('MapSession', () => {
   })
 
   it('hides planned Journey layers and endpoint markers outside Plan and restores them without replanning', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -902,7 +852,6 @@ describe('MapSession', () => {
   })
 
   it('forwards rendered Journey route clicks through the MapSession callback', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     vi.stubGlobal('Element', class {})
     const onJourneyOptionSelected = vi.fn()
     const onEmptyMapClick = vi.fn()
@@ -937,7 +886,6 @@ describe('MapSession', () => {
   })
 
   it('waits for initial overlay measurements before fitting a new result', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -966,7 +914,6 @@ describe('MapSession', () => {
   })
 
   it('limits Journey fit breathing room on short mobile viewports', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -995,7 +942,6 @@ describe('MapSession', () => {
   })
 
   it('highlights only stops traversed by each bus leg with its Route color', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1073,7 +1019,6 @@ describe('MapSession', () => {
   })
 
   it('replaces route browsing with Journey legs and restores the prior route and stop interactions', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1126,7 +1071,6 @@ describe('MapSession', () => {
   })
 
   it('restores route browsing when MapLibre rejects Journey layers', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const onMapError = vi.fn()
     const session = createMapSession({
       container: {} as HTMLElement,
@@ -1166,7 +1110,6 @@ describe('MapSession', () => {
   })
 
   it('replaces pending route framing when the selected route is missing from reloaded data', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1209,7 +1152,6 @@ describe('MapSession', () => {
   })
 
   it('fits the replacement route when the selected route changes during reload', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1238,7 +1180,6 @@ describe('MapSession', () => {
   })
 
   it('queues the latest venue fit and cancels pending framing on clear or dispose', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1297,7 +1238,6 @@ describe('MapSession', () => {
   })
 
   it('refits the selected venue immediately with the current insets, then leaves later inset reports alone', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1338,7 +1278,6 @@ describe('MapSession', () => {
   })
 
   it('marks every part of a selected building and fits the camera to all of them once insets are known', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1374,7 +1313,6 @@ describe('MapSession', () => {
   })
 
   it('uses measured insets for route, endpoint, zoom, and reset camera actions', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1440,7 +1378,6 @@ describe('MapSession', () => {
   })
 
   it('fits a route after focusing a venue beneath mobile sheets', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1481,7 +1418,6 @@ describe('MapSession', () => {
   })
 
   it('focuses a validated route stop above the sheet and opens its popup', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1512,7 +1448,6 @@ describe('MapSession', () => {
   })
 
   it('focuses a Stops pin in the exposed map without opening a popup', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1522,7 +1457,7 @@ describe('MapSession', () => {
       flyTo: ReturnType<typeof vi.fn>
       featureStates: Map<string, Record<string, unknown>>
       addedMarkers: Array<{
-        getElement(): FakeElement
+        getElement(): HTMLElement
         coordinate: unknown
         options: { color?: string; offset?: number[] }
         remove: ReturnType<typeof vi.fn>
@@ -1550,7 +1485,7 @@ describe('MapSession', () => {
       lowZoomVisible: true,
     })
     const pin = map.addedMarkers.find((candidate) => (
-      candidate.getElement().attributes.get('aria-hidden') === 'true'
+      candidate.getElement().getAttribute('aria-hidden') === 'true'
     ))
     expect(pin?.options).toEqual(expect.objectContaining({ color: '#64748b' }))
     expect(pin?.options.offset).toBeUndefined()
@@ -1567,7 +1502,7 @@ describe('MapSession', () => {
     expect(map.flyTo).toHaveBeenCalledTimes(2)
 
     session.loadTransitData(transitData, createRouteSelection(transitData))
-    expect(map.addedMarkers.at(-1)?.getElement().attributes.get('aria-hidden')).toBe('true')
+    expect(map.addedMarkers.at(-1)?.getElement().getAttribute('aria-hidden')).toBe('true')
     expect(map.featureStates.get('STOP-A')).toMatchObject({
       selected: true,
       lowZoomVisible: true,
@@ -1586,7 +1521,6 @@ describe('MapSession', () => {
   })
 
   it('clears a mobile route highlight without fitting all routes', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1606,7 +1540,6 @@ describe('MapSession', () => {
   })
 
   it('replaces endpoint markers from the current immutable transit index and clears them', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1667,7 +1600,6 @@ describe('MapSession', () => {
   })
 
   it('moves and clears the temporary Personal Waypoint marker', () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const onDrag = vi.fn()
     const session = createMapSession({
       container: {} as HTMLElement,
@@ -1705,10 +1637,6 @@ describe('MapSession', () => {
   })
 
   it('adds saved waypoint markers and removes them when the collection changes', () => {
-    vi.stubGlobal('document', {
-      createElement: () => new FakeElement(),
-      createElementNS: () => new FakeElement(),
-    })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1716,7 +1644,7 @@ describe('MapSession', () => {
     })
     const map = fakeMapState.maps.at(-1) as { addedMarkers: Array<{
       coordinate: unknown
-      element: FakeElement
+      element: HTMLElement
       remove: ReturnType<typeof vi.fn>
     }> }
     const waypoint: PersonalWaypoint = {
@@ -1734,7 +1662,7 @@ describe('MapSession', () => {
     session.setPersonalWaypoints([waypoint], true, onSelect)
     const marker = map.addedMarkers.at(-1)!
     expect(marker.coordinate).toEqual([103.78, 1.29])
-    expect(marker.element.attributes.get('aria-label'))
+    expect(marker.element.getAttribute('aria-label'))
       .toBe('Open Quiet bench, Rest spot details. General icon, Blue marker.')
 
     session.setPersonalWaypoints([], true, onSelect)
@@ -1744,10 +1672,6 @@ describe('MapSession', () => {
   })
 
   it('centers a visible saved Personal Waypoint without duplicating its marker', () => {
-    vi.stubGlobal('document', {
-      createElement: () => new FakeElement(),
-      createElementNS: () => new FakeElement(),
-    })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1788,10 +1712,6 @@ describe('MapSession', () => {
   })
 
   it('shows a hidden saved Personal Waypoint marker while focusing it', () => {
-    vi.stubGlobal('document', {
-      createElement: () => new FakeElement(),
-      createElementNS: () => new FakeElement(),
-    })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1799,7 +1719,7 @@ describe('MapSession', () => {
     })
     const map = fakeMapState.maps.at(-1) as { addedMarkers: Array<{
       coordinate: unknown
-      element: FakeElement
+      element: HTMLElement
       remove: ReturnType<typeof vi.fn>
     }> }
     const waypoint: PersonalWaypoint = {
@@ -1818,7 +1738,7 @@ describe('MapSession', () => {
 
     const focusedMarker = map.addedMarkers.at(-1)!
     expect(focusedMarker.coordinate).toEqual([103.78, 1.29])
-    expect(focusedMarker.element.attributes.get('aria-label'))
+    expect(focusedMarker.element.getAttribute('aria-label'))
       .toBe('Open Quiet bench, Rest spot details. General icon, Blue marker.')
 
     session.setPersonalWaypoints([], true, vi.fn())
@@ -1828,7 +1748,6 @@ describe('MapSession', () => {
   })
 
   it('replaces transit installations and makes disposal idempotent', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),
@@ -1894,7 +1813,6 @@ describe('MapSession', () => {
   })
 
   it('defers route layers until geometry arrives on demand', async () => {
-    vi.stubGlobal('document', { createElement: () => new FakeElement() })
     const session = createMapSession({
       container: {} as HTMLElement,
       onMapError: vi.fn(),

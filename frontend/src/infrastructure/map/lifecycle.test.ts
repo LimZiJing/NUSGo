@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { waitForMapStyleLoaded } from './lifecycle'
 import { createMapLifecycle } from './lifecycle'
@@ -82,20 +84,6 @@ vi.mock('maplibre-gl', () => ({
   setWorkerUrl: vi.fn(),
 }))
 
-class FakeElement {
-  private readonly matchingSelector: string | null
-
-  constructor(matchingSelector: string | null) {
-    this.matchingSelector = matchingSelector
-  }
-
-  closest(selector: string) {
-    return this.matchingSelector && selector.includes(this.matchingSelector)
-      ? this
-      : null
-  }
-}
-
 type FakeMap = {
   readonly options: Record<string, unknown>
   readonly handlers: Map<string, Set<(event: unknown) => void>>
@@ -123,6 +111,12 @@ type FakeMap = {
   readonly touchZoomRotate: { enable: ReturnType<typeof vi.fn>; disable: ReturnType<typeof vi.fn> }
   readonly remove: ReturnType<typeof vi.fn>
   emit(event: string, payload: unknown): void
+}
+
+function domTarget(selector: string | null): Element {
+  const element = document.createElement('div')
+  if (selector) element.className = selector.slice(1)
+  return element
 }
 
 beforeEach(() => {
@@ -453,10 +447,6 @@ describe('map lifecycle style readiness', () => {
 
   it('shows map attribution at startup and dismisses it after five seconds', () => {
     vi.useFakeTimers()
-    const remove = vi.fn()
-    vi.stubGlobal('document', {
-      createElement: vi.fn(() => ({ className: '', innerHTML: '', remove })),
-    })
     let lifecycle: ReturnType<typeof createMapLifecycle> | null = null
 
     try {
@@ -467,9 +457,10 @@ describe('map lifecycle style readiness', () => {
       })
       const map = fakeMapState.maps.at(-1) as FakeMap
       const attributionControl = map.addedControls[0] as {
-        onAdd(): { readonly innerHTML: string }
+        onAdd(): HTMLElement
       }
       const container = attributionControl.onAdd()
+      const remove = vi.spyOn(container, 'remove')
       expect(map.addedControls).toHaveLength(1)
 
       expect(map.options).toEqual(expect.objectContaining({ attributionControl: false }))
@@ -480,6 +471,7 @@ describe('map lifecycle style readiness', () => {
       expect(remove).toHaveBeenCalledOnce()
     } finally {
       lifecycle?.dispose()
+      vi.restoreAllMocks()
       vi.useRealTimers()
       vi.unstubAllGlobals()
     }
@@ -574,7 +566,6 @@ describe('map lifecycle style readiness', () => {
   })
 
   it('reports errors, filters non-empty map clicks, and cleans up idempotently', async () => {
-    vi.stubGlobal('Element', FakeElement)
     const onMapError = vi.fn()
     const onEmptyMapClick = vi.fn()
     const lifecycle = createMapLifecycle({
@@ -592,32 +583,32 @@ describe('map lifecycle style readiness', () => {
     map.emit('error', { error: mapError })
     expect(onMapError).toHaveBeenCalledWith(mapError)
 
-    const click = (target: FakeElement) => map.emit('click', {
+    const click = (target: Element) => map.emit('click', {
       point: { x: 10, y: 20 },
       lngLat: { lng: 103.78, lat: 1.29 },
       originalEvent: { target },
     })
-    click(new FakeElement('.maplibregl-marker'))
-    click(new FakeElement('.maplibregl-popup'))
-    click(new FakeElement('.maplibregl-control'))
-    click(new FakeElement('.maplibregl-ctrl'))
-    click(new FakeElement('.location-control'))
+    click(domTarget('.maplibregl-marker'))
+    click(domTarget('.maplibregl-popup'))
+    click(domTarget('.maplibregl-control'))
+    click(domTarget('.maplibregl-ctrl'))
+    click(domTarget('.location-control'))
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     map.renderedFeatures.push({ routeId: 'A1' })
-    click(new FakeElement(null))
+    click(domTarget(null))
     expect(map.queryRenderedFeatures).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     map.renderedFeatures.length = 0
-    click(new FakeElement(null))
+    click(domTarget(null))
     expect(onEmptyMapClick).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).toHaveBeenCalledWith([103.78, 1.29])
 
     lifecycle.dispose()
     lifecycle.dispose()
     map.emit('error', { error: new Error('late error') })
-    click(new FakeElement(null))
+    click(domTarget(null))
 
     expect(onMapError).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).toHaveBeenCalledOnce()
@@ -633,7 +624,6 @@ describe('map lifecycle style readiness', () => {
 
 describe('map lifecycle waypoint placement', () => {
   it('does not treat a marker drag release as a placement tap', () => {
-    vi.stubGlobal('Element', FakeElement)
     const listeners = new Map<string, (event: Event) => void>()
     const container = {
       addEventListener: vi.fn((type: string, handler: (event: Event) => void) => {
@@ -651,14 +641,14 @@ describe('map lifecycle waypoint placement', () => {
       onEmptyMapClick,
     })
     lifecycle.setWaypointPlacementActive(true)
-    const marker = new FakeElement('.maplibregl-marker')
-    const pointerEvent = (pointerId: number, target: FakeElement, x: number, y: number) => ({
+    const marker = domTarget('.maplibregl-marker')
+    const pointerEvent = (pointerId: number, target: Element, x: number, y: number) => ({
       pointerId,
       target,
       clientX: x,
       clientY: y,
     } as unknown as PointerEvent)
-    const clickEvent = (target: FakeElement) => ({
+    const clickEvent = (target: Element) => ({
       target,
       clientX: 30,
       clientY: 60,
@@ -683,7 +673,6 @@ describe('map lifecycle waypoint placement', () => {
   })
 
   it('uses taps over markers and route lines while leaving map controls available', () => {
-    vi.stubGlobal('Element', FakeElement)
     const listeners = new Map<string, (event: MouseEvent) => void>()
     const container = {
       addEventListener: vi.fn((type: string, handler: (event: MouseEvent) => void) => {
@@ -704,7 +693,7 @@ describe('map lifecycle waypoint placement', () => {
     const click = listeners.get('click')
     expect(click).toBeDefined()
 
-    const makeEvent = (target: FakeElement | null) => ({
+    const makeEvent = (target: Element | null) => ({
       target,
       clientX: 30,
       clientY: 60,
@@ -712,16 +701,16 @@ describe('map lifecycle waypoint placement', () => {
       stopImmediatePropagation: vi.fn(),
     } as unknown as MouseEvent)
 
-    const markerClick = makeEvent(new FakeElement('.maplibregl-marker'))
+    const markerClick = makeEvent(domTarget('.maplibregl-marker'))
     click?.(markerClick)
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     lifecycle.setWaypointPlacementActive(true)
     const routeClick = makeEvent(null)
-    const secondMarkerClick = makeEvent(new FakeElement('.maplibregl-marker'))
+    const secondMarkerClick = makeEvent(domTarget('.maplibregl-marker'))
     click?.(routeClick)
     click?.(secondMarkerClick)
-    const controlClick = makeEvent(new FakeElement('.maplibregl-ctrl'))
+    const controlClick = makeEvent(domTarget('.maplibregl-ctrl'))
     click?.(controlClick)
 
     expect(onEmptyMapClick).toHaveBeenNthCalledWith(1, [20, 40])

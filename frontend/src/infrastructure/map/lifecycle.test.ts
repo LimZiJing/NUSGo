@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { waitForMapStyleLoaded } from './lifecycle'
 import { createMapLifecycle } from './lifecycle'
+import { MAP_REGION_DESCRIPTION_ID, MAP_REGION_LABEL } from './map-region'
 import {
   TRANSIT_ROUTE_CASING_LAYER_ID,
   TRANSIT_ROUTE_DIRECTION_LAYER_ID,
@@ -22,6 +23,14 @@ vi.mock('maplibre-gl', () => ({
     readonly addedControls: unknown[] = []
     readonly removedControls: unknown[] = []
     readonly containerSize = { clientWidth: 390, clientHeight: 844 }
+    readonly canvasAttributes = new globalThis.Map<string, string>()
+    readonly canvasFocus = vi.fn()
+    readonly getCanvas = vi.fn(() => ({
+      setAttribute: (name: string, value: string) => {
+        this.canvasAttributes.set(name, value)
+      },
+      focus: this.canvasFocus,
+    }))
     readonly on = vi.fn((event: string, handler: (event: unknown) => void) => {
       const handlers = this.handlers.get(event) ?? new Set()
       handlers.add(handler)
@@ -95,6 +104,9 @@ type FakeMap = {
   readonly addedControls: unknown[]
   readonly removedControls: unknown[]
   readonly containerSize: { clientWidth: number; clientHeight: number }
+  readonly canvasAttributes: Map<string, string>
+  readonly canvasFocus: ReturnType<typeof vi.fn>
+  readonly getCanvas: ReturnType<typeof vi.fn>
   readonly on: ReturnType<typeof vi.fn>
   readonly off: ReturnType<typeof vi.fn>
   readonly addControl: ReturnType<typeof vi.fn>
@@ -371,6 +383,74 @@ describe('map lifecycle visible-centre zoom', () => {
 })
 
 describe('map lifecycle style readiness', () => {
+  it('labels the focusable map canvas as the campus map region with the panel description', () => {
+    const { lifecycle, map } = (() => {
+      const lifecycle = createMapLifecycle({
+        container: {} as HTMLElement,
+        onMapError: vi.fn(),
+        onEmptyMapClick: vi.fn(),
+      })
+      return { lifecycle, map: fakeMapState.maps.at(-1) as FakeMap }
+    })()
+
+    expect(map.getCanvas).toHaveBeenCalledOnce()
+    expect(map.canvasAttributes.get('role')).toBe('region')
+    expect(map.canvasAttributes.get('aria-label')).toBe(MAP_REGION_LABEL)
+    expect(map.canvasAttributes.get('aria-describedby')).toBe(MAP_REGION_DESCRIPTION_ID)
+    lifecycle.dispose()
+  })
+
+  it('closes an open map popup on Escape inside the map region and returns focus to the canvas', () => {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const closeButton = { click: vi.fn() }
+    const container = {
+      addEventListener: vi.fn((type: string, handler: (event: unknown) => void) => {
+        if (type === 'keydown') listeners.set(type, handler)
+      }),
+      removeEventListener: vi.fn((type: string) => { listeners.delete(type) }),
+      querySelector: vi.fn((selector: string) => (
+        selector.includes('.maplibregl-popup-close-button') ? closeButton : null
+      )),
+    } as unknown as HTMLElement
+    const lifecycle = createMapLifecycle({
+      container,
+      onMapError: vi.fn(),
+      onEmptyMapClick: vi.fn(),
+    })
+    const map = fakeMapState.maps.at(-1) as FakeMap
+    const keyDown = listeners.get('keydown')
+    expect(keyDown).toBeDefined()
+
+    const popupTarget = { closest: (selector: string) => selector === '.maplibregl-popup' ? {} : null }
+    const escapeEvent = {
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      target: popupTarget,
+    }
+    keyDown?.(escapeEvent)
+    expect(escapeEvent.preventDefault).toHaveBeenCalledOnce()
+    expect(escapeEvent.stopPropagation).toHaveBeenCalledOnce()
+    expect(closeButton.click).toHaveBeenCalledOnce()
+    expect(map.canvasFocus).toHaveBeenCalledOnce()
+
+    closeButton.click.mockClear()
+    map.canvasFocus.mockClear()
+    keyDown?.({
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      target: { closest: () => null },
+    })
+    expect(closeButton.click).toHaveBeenCalledOnce()
+    expect(map.canvasFocus).not.toHaveBeenCalled()
+
+    lifecycle.dispose()
+    expect(listeners.has('keydown')).toBe(false)
+  })
+
   it('shows map attribution at startup and dismisses it after five seconds', () => {
     vi.useFakeTimers()
     const remove = vi.fn()

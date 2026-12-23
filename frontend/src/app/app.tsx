@@ -28,6 +28,7 @@ import {
 } from './navigation/navigation-state'
 import type { NavigationView } from '../ui/navigation-view'
 import { createMapSession } from '../infrastructure/map/session'
+import { MAP_REGION_DESCRIPTION, MAP_REGION_DESCRIPTION_ID } from '../infrastructure/map/map-region'
 import { MoreEntryButton } from '../ui/more-entry-button'
 import { CloudOffIcon } from '../ui/icons'
 import { MapNavigationControl } from '../ui/map-navigation-control'
@@ -1380,6 +1381,9 @@ function App() {
       </p>
       <div className="map-stage" ref={mapPresentationRef}>
         <PwaNotices basemapUnavailable={basemapUnavailable} />
+        <p id={MAP_REGION_DESCRIPTION_ID} className="visually-hidden">
+          {MAP_REGION_DESCRIPTION}
+        </p>
         <div
           ref={mapContainer}
           className="map"

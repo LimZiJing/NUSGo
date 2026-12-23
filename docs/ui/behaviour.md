@@ -38,6 +38,12 @@ On desktop, top map notices (Download/Update NUSGo, offline and map-unavailable 
 - Opening or reloading a shared link restores the view and selection once its data has loaded. Push notification links (`?stop=<id>` and `?view=stops`) keep their existing behaviour: they open the destination and clear the query, and that cleared URL is not written back until the next user action.
 - Browser back and forward restore the view and selection from each history entry.
 
+## Map accessibility
+
+- The map canvas is a focusable `region` labelled **Campus map** and described by the visually hidden text `Interactive campus map. Use the Explore, Stops and Plan panels for bus routes, stops, venues and journey planning.` Keyboard focus draws an inset theme focus ring on the canvas, and the focused map pans with the arrow keys.
+- Panels are the accessible equivalents for each map capability: Stops → Nearby and Favourites (with stop details) mirror map stop selection and details; Explore → Bus routes mirrors route geometry and the ordered stop timeline; Explore → Find venue mirrors venue markers, search and details; Plan mirrors endpoints, Journey routes and the journey duration labels; and My waypoints plus Community Waypoint category controls and marker buttons mirror waypoint markers. Map controls (Zoom in, Zoom out, Reset north, location, Live buses and More) are labelled buttons.
+- Stop markers are rendered as map layers rather than DOM buttons, so they add no tab stops. Visible Personal and Community Waypoint markers remain keyboard-operable buttons with accessible names; Tab moves through the map controls and into the active panel without trapping focus, and Escape closes an open map popup first, returning focus to the map canvas when focus was inside the popup.
+
 ## Explore
 
 - **Segments:** the segmented control lists **Bus routes** on the left and **Find venue** on the right. Explore opens on Bus routes, so the route list is available as soon as someone enters the tab.

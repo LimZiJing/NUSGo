@@ -103,6 +103,8 @@ Run it against a local production build (`npm run build` followed by `npm run pr
 ## Keyboard and accessibility
 
 - [ ] Focus is visible and follows a sensible order through the affected workflow.
+- [ ] The map canvas announces itself as the **Campus map** region with its panel-equivalents description, shows a visible focus ring when focused by keyboard, and pans with the arrow keys.
+- [ ] Tab through the map region and controls: Zoom in, Zoom out, Reset north, location, Live buses and More are reachable, stop markers add no tab stops, visible waypoint markers are keyboard buttons, and Tab continues into the active panel without trapping focus; Escape closes an open map popup first and returns focus to the map canvas when it was inside the popup.
 - [ ] Back, Escape, Close, and outside-map dismissal return focus to a usable control.
 - [ ] Interactive controls have meaningful accessible names and state changes are communicated semantically.
 

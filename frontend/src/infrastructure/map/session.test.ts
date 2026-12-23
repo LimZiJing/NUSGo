@@ -116,6 +116,14 @@ vi.mock('maplibre-gl', () => {
         ? fakeMapState.popupCloseButton
         : null,
     }))
+    readonly canvasAttributes = new globalThis.Map<string, string>()
+    readonly canvasFocus = vi.fn()
+    readonly getCanvas = vi.fn(() => ({
+      setAttribute: (name: string, value: string) => {
+        this.canvasAttributes.set(name, value)
+      },
+      focus: this.canvasFocus,
+    }))
     readonly fitBounds = vi.fn()
     readonly setPadding = vi.fn()
     readonly unproject = vi.fn(() => ({ lng: 0, lat: 0 }))

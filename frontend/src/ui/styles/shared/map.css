@@ -5,6 +5,11 @@
   background: var(--surface-muted);
 }
 
+.map .maplibregl-canvas:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 /* Popups cover bus markers (2/3) and journey markers (4), below map controls (13). */
 .map .maplibregl-popup {
   z-index: 5;

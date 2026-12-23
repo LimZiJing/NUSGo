@@ -10,6 +10,7 @@ import type { Path } from '@nusgo/shared/routing/path'
 import type { ScoredPathCandidate } from '@nusgo/shared/routing/path'
 import type { CommunityWaypoint } from '@nusgo/shared/waypoints/community'
 import App from './app'
+import { MAP_REGION_DESCRIPTION, MAP_REGION_DESCRIPTION_ID } from '../infrastructure/map/map-region'
 import { createInitialNavigationSessionState } from './navigation-session'
 
 const COMMUNITY_VISIBILITY_KEY = 'navus:community-waypoint-visible-categories:v1'
@@ -268,6 +269,15 @@ afterEach(() => {
 })
 
 describe('desktop shared navigation shell', () => {
+  it('renders the hidden description that names the map panel equivalents', () => {
+    render(<App />)
+
+    const description = document.getElementById(MAP_REGION_DESCRIPTION_ID)
+    expect(description?.textContent).toBe(MAP_REGION_DESCRIPTION)
+    expect(description?.classList.contains('visually-hidden')).toBe(true)
+    expect(document.querySelectorAll(`#${MAP_REGION_DESCRIPTION_ID}`)).toHaveLength(1)
+  })
+
   it.each(['desktop', 'mobile'] as const)(
     'lets people navigate by keyboard to an anonymous Community Waypoint suggestion on %s',
     async (viewport) => {

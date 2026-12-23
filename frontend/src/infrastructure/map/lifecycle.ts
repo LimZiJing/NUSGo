@@ -7,6 +7,7 @@ import {
 } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { MapSessionOptions, MapViewportInsets } from '../../app/contracts/map'
+import { MAP_REGION_DESCRIPTION_ID, MAP_REGION_LABEL } from './map-region'
 import {
   TRANSIT_ROUTE_CASING_LAYER_ID,
   TRANSIT_ROUTE_DIRECTION_LAYER_ID,
@@ -123,6 +124,12 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
     zoom: 15,
     attributionControl: false,
   })
+  // MapLibre creates the focusable canvas as a "Map" region; give it a NUSGo label
+  // and point it at the panel-equivalents description rendered beside the map.
+  const mapCanvas = map.getCanvas()
+  mapCanvas.setAttribute('role', 'region')
+  mapCanvas.setAttribute('aria-label', MAP_REGION_LABEL)
+  mapCanvas.setAttribute('aria-describedby', MAP_REGION_DESCRIPTION_ID)
   const attributionControl = new NusgoAttributionControl()
   let disposed = false
   let viewportInsets: MapViewportInsets = { top: 0, right: 0, bottom: 0, left: 0 }
@@ -192,11 +199,33 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
     event.stopImmediatePropagation()
   }
 
+  // The map region owns its popups; Escape closes one while focus is inside the region
+  // so keyboard users can dismiss pointer-opened detail without leaving the map.
+  const handleMapKeyDown = (event: KeyboardEvent): void => {
+    if (disposed || event.key !== 'Escape' || event.defaultPrevented) return
+    if (typeof options.container.querySelector !== 'function') return
+    const closeButton = options.container.querySelector<HTMLButtonElement>(
+      '.maplibregl-popup-close-button, .live-bus-popup-close',
+    )
+    if (!closeButton) return
+    event.preventDefault()
+    event.stopPropagation()
+    const target = event.target as { closest?: (selector: string) => unknown } | null
+    const focusWasInPopup = typeof target?.closest === 'function'
+      && target.closest('.maplibregl-popup') !== null
+    closeButton.click()
+    if (focusWasInPopup) {
+      const canvas = map.getCanvas() as HTMLElement
+      if (typeof canvas.focus === 'function') canvas.focus()
+    }
+  }
+
   options.container.addEventListener?.('pointerdown', handlePlacementPointerDown, true)
   options.container.addEventListener?.('pointermove', handlePlacementPointerMove, true)
   options.container.addEventListener?.('pointerup', handlePlacementPointerUp, true)
   options.container.addEventListener?.('pointercancel', handlePlacementPointerCancel, true)
   options.container.addEventListener?.('click', handlePlacementMapClick, true)
+  options.container.addEventListener?.('keydown', handleMapKeyDown, false)
 
   const getVisibleCenter = (
     insets: MapViewportInsets,
@@ -429,6 +458,7 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
       options.container.removeEventListener?.('pointerup', handlePlacementPointerUp, true)
       options.container.removeEventListener?.('pointercancel', handlePlacementPointerCancel, true)
       options.container.removeEventListener?.('click', handlePlacementMapClick, true)
+      options.container.removeEventListener?.('keydown', handleMapKeyDown, false)
       controller.abort()
       map.off('error', handleMapError)
       map.off('click', handleMapClick)

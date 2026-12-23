@@ -113,6 +113,8 @@ describe('VenueSearch', () => {
     expect(shortcuts.every((button) => button.getAttribute('aria-pressed') === 'false')).toBe(true)
     expect(group.querySelector('.location-identity-icon--venue')).not.toBeNull()
     expect(group.querySelector('.location-identity-icon--food')).not.toBeNull()
+    expect(group.querySelector('.lucide-utensils')).not.toBeNull()
+    expect(group.querySelector('.lucide-cooking-pot')).toBeNull()
     expect(group.querySelector('.location-identity-icon--building')).not.toBeNull()
     expect(group.querySelector('.location-identity-icon--stop')).not.toBeNull()
   })

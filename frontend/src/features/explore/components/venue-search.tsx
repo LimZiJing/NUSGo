@@ -12,7 +12,7 @@ import type { BuildingVenueLinks } from '../../../domain/venue/building-links'
 import type { TransitIndex } from '../../../domain/transit'
 import type { TransitStop } from '@nusgo/shared/transit/types'
 import type { VenueMap } from '@nusgo/shared/venue/types'
-import { BuildingIcon, BusIcon, CookingPotIcon, RoomIcon, SearchIcon } from '../../../ui/icons'
+import { BuildingIcon, BusIcon, RoomIcon, SearchIcon, UtensilsIcon } from '../../../ui/icons'
 import { Button } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { ScrollArea } from '../../../ui/scroll-area'
@@ -34,7 +34,7 @@ const KIND_SHORTCUTS: readonly {
   readonly iconClassName: string
 }[] = [
   { kind: 'room', label: 'Rooms', Icon: RoomIcon, iconClassName: 'location-identity-icon location-identity-icon--venue' },
-  { kind: 'food', label: 'Food', Icon: CookingPotIcon, iconClassName: 'location-identity-icon location-identity-icon--food' },
+  { kind: 'food', label: 'Food', Icon: UtensilsIcon, iconClassName: 'location-identity-icon location-identity-icon--food' },
   { kind: 'building', label: 'Buildings', Icon: BuildingIcon, iconClassName: 'location-identity-icon location-identity-icon--building' },
   { kind: 'stop', label: 'Bus stops', Icon: BusIcon, iconClassName: 'location-identity-icon location-identity-icon--stop' },
 ]

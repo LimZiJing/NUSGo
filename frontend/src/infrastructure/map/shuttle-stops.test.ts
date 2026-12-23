@@ -311,7 +311,8 @@ describe('createShuttleStopMarkers map layers', () => {
     expect(circle.paint['circle-stroke-width']).toBe(2)
     expect(JSON.stringify(circle.paint['circle-color'])).toContain('feature-state')
     expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('journeyColor')
-    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('selectedColor')
+    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('hasSelectedColor')
+    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('#ffffff')
     expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('nearby')
     expect(JSON.stringify(circle.paint['circle-opacity'])).toContain('lowZoomVisible')
     expect(JSON.stringify(circle.paint['circle-stroke-opacity'])).toContain('dimmed')
@@ -529,6 +530,7 @@ describe('createShuttleStopMarkers map layers', () => {
     const circlePaint = createBusStopCirclePaint()
     expect(JSON.stringify(labelPaint['text-color'])).toContain('#e2e8f0')
     expect(JSON.stringify(circlePaint['circle-stroke-color'])).toContain('#60a5fa')
+    expect(JSON.stringify(circlePaint['circle-stroke-color'])).toContain('#0b1220')
     adapter.dispose()
   })
 

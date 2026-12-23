@@ -1,5 +1,6 @@
 :root[data-theme='dark'] {
     --map-basemap-tone: dark;
+    --map-stop-halo: #0b1220;
     --surface: #1f2028;
     --surface-raised: #16171d;
     --surface-muted: #24252b;

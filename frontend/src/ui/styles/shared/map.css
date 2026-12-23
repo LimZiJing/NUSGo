@@ -714,7 +714,7 @@ span.live-bus-popup-next {
 }
 
 .bus-stop-legend-marker-selected {
-  border-color: var(--bus-stop-selected-color, var(--accent));
+  border-color: var(--map-stop-halo);
   background: var(--bus-stop-selected-color, var(--accent));
   box-shadow: var(--shadow-map-selected-stop-legend);
 }

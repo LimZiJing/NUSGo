@@ -132,7 +132,7 @@ function circleStrokeColourExpression(palette: OverlayPalette): FeatureStateExpr
     featureFlag('journey'),
     hasFeatureColour('hasJourneyColor', 'journeyColor', palette.stopSelected),
     featureFlag('selected'),
-    hasFeatureColour('hasSelectedColor', 'selectedColor', palette.accent),
+    ['case', featureFlag('hasSelectedColor'), palette.stopHalo, palette.accent],
     featureFlag('nearby'),
     palette.accent,
     palette.stopMarker,

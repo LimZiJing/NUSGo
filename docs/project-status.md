@@ -52,5 +52,8 @@ Also in place:
 2. Verify the Valhalla walking boundary and optimised walking connections.
 3. Verify private live bus arrivals and the server-side deployment boundary.
 4. Collect regression and release evidence for the live journey flow.
+5. Apply the remaining [motion primitives](ui/motion.md#application) to panel switches, detail transitions, search results, route stops and journey results.
+
+Deferred from the UI/UX quality pass: formatting tooling, an automated bundle-size budget check, a committed visual-smoke harness and optional privacy-first UX signals.
 
 After that: more mobile screen refinement, then the roadmap in the [README](../README.md#planned).

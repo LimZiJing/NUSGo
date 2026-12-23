@@ -1420,7 +1420,8 @@
 .personal-waypoint-coordinate-note:not(:empty) { margin-top: var(--space-2); }
 .personal-waypoint-location-group > .personal-waypoint-error { margin: var(--space-2) 0 0; }
 .personal-waypoint-use-centre { width: 100%; margin-top: var(--space-2); }
-.personal-waypoint-placement-location-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+/* One location action fills the row; two share it equally. */
+.personal-waypoint-placement-location-actions { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--space-2); margin-top: var(--space-2); }
 .personal-waypoint-placement-location-actions > .personal-waypoint-location-action { width: 100%; min-width: 0; }
 .personal-waypoint-placement-location-actions .personal-waypoint-use-centre { margin-top: 0; }
 .personal-waypoint-use-current-location { min-width: 0; }
@@ -1435,6 +1436,9 @@
 .personal-waypoint-placement > .personal-waypoint-actions {
   padding-top: var(--space-3);
   border-top: 1px solid var(--border-subtle);
+}
+@media (max-width: 768px) {
+  .personal-waypoint-placement > .personal-waypoint-actions > * { flex: 1 1 0; }
 }
 .waypoint-placement-marker {
   position: relative;

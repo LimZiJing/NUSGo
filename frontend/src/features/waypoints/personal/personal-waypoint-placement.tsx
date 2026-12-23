@@ -181,7 +181,7 @@ export function PersonalWaypointPlacement({
         />
         {showCurrentLocationAction && <Button
           className="personal-waypoint-use-current-location personal-waypoint-location-action"
-          label="Use current location"
+          label="Use my location"
           isDisabled={!onUseCurrentLocation}
           tooltip={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}
           onClick={() => onUseCurrentLocation?.()}
@@ -190,7 +190,7 @@ export function PersonalWaypointPlacement({
     </div>
     <div className="personal-waypoint-actions">
       <Button label="Cancel" onClick={onCancel} />
-      <Button label="Done adjusting location" variant="primary" onClick={done} />
+      <Button label="Done" variant="primary" onClick={done} />
     </div>
   </section>
 }

@@ -162,7 +162,7 @@ function App() {
   const [hasPersonalWaypointSearchFilter, setHasPersonalWaypointSearchFilter] = useState(false)
   const [personalWaypointEditReturnPage, setPersonalWaypointEditReturnPage] = useState<'waypoints' | 'waypoint-details'>('waypoint-details')
   const [placementReturnPage, setPlacementReturnPage] = useState<'creating' | 'editing-waypoint' | null>(null)
-  // Set while a changed waypoint draft is waiting on Keep editing / Discard changes.
+  // Set while a changed waypoint draft is waiting on Keep editing / Discard.
   const [pendingDraftLeave, setPendingDraftLeave] = useState<null | 'back' | 'cancel'>(null)
   const [personalWaypointDetails, setPersonalWaypointDetails] = useState<PersonalWaypointDetailsSelection | null>(null)
   const selectedPersonalWaypointId = personalWaypointDetails?.waypointId ?? null
@@ -1634,7 +1634,7 @@ function App() {
         <ConfirmDialog
           open={pendingDraftLeave !== null}
           title="Discard this draft?"
-          confirmLabel="Discard changes"
+          confirmLabel="Discard"
           cancelLabel="Keep editing"
           destructive
           onConfirm={() => {
@@ -1656,7 +1656,7 @@ function App() {
         <ConfirmDialog
           open={pendingEditDiscard}
           title="Discard these list changes?"
-          confirmLabel="Discard changes"
+          confirmLabel="Discard"
           cancelLabel="Keep editing"
           destructive
           onConfirm={() => {

@@ -478,7 +478,7 @@ describe('desktop shared navigation shell', () => {
     await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
 
     expect(screen.getByRole('region', { name: 'Adjust waypoint location' })).toBeTruthy()
-    const unavailableCurrentLocation = screen.getByRole('button', { name: 'Use current location' })
+    const unavailableCurrentLocation = screen.getByRole('button', { name: 'Use my location' })
     expect(unavailableCurrentLocation.getAttribute('aria-disabled')).toBe('true')
     expect(unavailableCurrentLocation.getAttribute('aria-describedby')).toBeTruthy()
     expect(document.querySelector('.navigation-column')?.hasAttribute('hidden')).toBe(true)
@@ -486,7 +486,7 @@ describe('desktop shared navigation shell', () => {
     expect(placementCall?.[1]).toBe(true)
     const onMapChange = placementCall?.[2] as ((coordinate: readonly [number, number]) => void) | undefined
     act(() => onMapChange?.([103.8, 1.3]))
-    await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
 
     expect(screen.getByText('1.300000° N')).toBeTruthy()
     expect(screen.getByText('103.800000° E')).toBeTruthy()
@@ -1921,7 +1921,7 @@ describe('More surface', () => {
     const onMapChange = placementCall?.[2] as ((coordinate: readonly [number, number]) => void) | undefined
     expect(onMapChange).toBeTypeOf('function')
     act(() => onMapChange?.([104.25, 1.5]))
-    await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
 
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Quiet bench')
     expect((screen.getByLabelText('Category') as HTMLInputElement).value).toBe('Rest spot')
@@ -1944,7 +1944,7 @@ describe('More surface', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Use map centre' }))
     await user.keyboard('{Enter}')
     expect(screen.getByText('2.000000° N · 105.000000° E')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
     const updatedLocation = screen.getByRole('group', { name: 'Location' })
     expect(updatedLocation.textContent).toContain('Latitude2.000000°')
     expect(updatedLocation.textContent).toContain('Longitude105.000000°')
@@ -1961,12 +1961,12 @@ describe('More surface', () => {
     await user.click(screen.getByRole('button', { name: 'Suggest a waypoint' }))
     await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
 
-    const currentLocationButton = screen.getByRole('button', { name: 'Use current location' })
+    const currentLocationButton = screen.getByRole('button', { name: 'Use my location' })
     expect(currentLocationButton.getAttribute('aria-disabled')).toBeNull()
     await user.click(currentLocationButton)
     expect(screen.getByText('1.293300° N · 103.784400° E')).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
     const location = screen.getByRole('group', { name: 'Location' })
     expect(location.textContent).toContain('Latitude1.293300°')
     expect(location.textContent).toContain('Longitude103.784400°')
@@ -1992,7 +1992,7 @@ describe('More surface', () => {
 
     expect(appHarness.commands.panToCoordinate).toHaveBeenCalledWith([103.7764, 1.2966])
     expect(screen.getByText('1.296600° N · 103.776400° E')).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Done adjusting location' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
     const location = screen.getByRole('group', { name: 'Location' })
     expect(location.textContent).toContain('Latitude1.296600°')
     expect(location.textContent).toContain('Longitude103.776400°')

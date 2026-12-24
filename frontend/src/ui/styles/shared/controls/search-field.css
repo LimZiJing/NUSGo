@@ -20,7 +20,8 @@
   position: absolute;
   top: 50%;
   right: 3px;
-  transform: translateY(-50%);
+  /* The shared button's :active transform replaces `transform`; `translate` stays independent. */
+  translate: 0 -50%;
 }
 
 .search-field input[type='search']::-webkit-search-cancel-button {

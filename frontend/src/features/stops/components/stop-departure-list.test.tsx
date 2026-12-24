@@ -383,6 +383,7 @@ describe('StopDepartureList', () => {
           { serviceNumber: '95', timings: null, status: 'no-estimate' },
           { serviceNumber: '151', timings: null, status: 'not-in-operation' },
           { serviceNumber: '96', timings: null, status: 'provider-error' },
+          { serviceNumber: '183', timings: null, status: 'loading' },
         ]}
         onSelectRoute={vi.fn()}
       />,
@@ -391,6 +392,10 @@ describe('StopDepartureList', () => {
     expect(screen.getByRole('img', { name: 'No estimate available' })).toBeTruthy()
     expect(screen.getByRole('img', { name: 'Not in operation' })).toBeTruthy()
     expect(screen.getByRole('img', { name: 'Live timing unavailable' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Updating arrival times' })).toBeTruthy()
+    // A phone has no hover, so each icon also carries short visible words.
+    expect([...document.querySelectorAll('.stop-public-status')].map((status) => status.textContent))
+      .toEqual(['No estimate', 'Not running', 'Unavailable', 'Updating…'])
   })
 
   it('shows a public service start time when live arrivals are unavailable', () => {

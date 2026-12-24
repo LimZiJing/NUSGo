@@ -79,7 +79,7 @@ export function StopDetails({
                 <Button
                   className="stop-opposite-button"
                   variant="secondary"
-                  label="Opp"
+                  label="Opposite"
                   title="Opposite bus stop"
                   icon={<ArrowLeftRightIcon />}
                   ariaLabel={`Opposite bus stop: ${oppositeStop.longName}, ${oppositeStop.id}`}

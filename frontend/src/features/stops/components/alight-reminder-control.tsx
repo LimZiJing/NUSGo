@@ -31,29 +31,26 @@ function describeLeadTime(seconds: PushReminderLeadTimeSeconds): string {
 function unavailableStatus(
   availability: PushAvailability,
   permission: PushPermission,
-): { label: string; detail: string; icon: ReactNode; showDetail: boolean } | null {
+): { label: string; detail: string; icon: ReactNode } | null {
   if (availability === 'needs-home-screen') {
     return {
       label: 'Add to Home Screen',
       detail: 'Safari Share → Add to Home Screen',
       icon: <BellIcon size={16} />,
-      showDetail: true,
     }
   }
   if (availability === 'unsupported') {
     return {
       label: 'Reminders unavailable',
       detail: 'Not available in this browser.',
-      icon: <TriangleAlertIcon size={16} />,
-      showDetail: false,
+      icon: <BellOffIcon size={16} />,
     }
   }
   if (permission === 'denied') {
     return {
-      label: 'Notifications blocked',
-      detail: 'Allow notifications in browser settings.',
+      label: 'Notifications are off',
+      detail: 'Turn them on in browser settings.',
       icon: <BellOffIcon size={16} />,
-      showDetail: false,
     }
   }
   return null
@@ -170,6 +167,9 @@ export function AlightReminderControl({
               className="stop-reminder-options-popup"
               aria-label="Reminder route"
             >
+              <p className="stop-reminder-options-heading">
+                Alert me {describeLeadTime(leadTimeSeconds)} before:
+              </p>
               <div className="stop-reminder-route-chips">
                 {options.map((route) => (
                   <RouteChip
@@ -178,6 +178,7 @@ export function AlightReminderControl({
                     routeColor={route.routeColor}
                     ariaLabel={`Remind me for route ${route.routeId}`}
                     title={route.routeName}
+                    active
                     size="compact"
                     onClick={() => {
                       setOptionsOpen(false)
@@ -202,16 +203,14 @@ export function AlightReminderControl({
       {blocked ? (
         <div
           ref={blockedBannerRef}
-          className="recipe-error-banner stop-reminder--status"
+          className="stop-reminder--status"
           role="status"
           tabIndex={-1}
         >
           <span className="stop-reminder-status-icon" aria-hidden="true">{blocked.icon}</span>
           <div className="stop-reminder-status-copy">
             <p className="stop-reminder-status-label">{blocked.label}</p>
-            <p className={blocked.showDetail ? 'stop-reminder-status-detail' : 'visually-hidden'}>
-              {blocked.detail}
-            </p>
+            <p className="stop-reminder-status-detail">{blocked.detail}</p>
           </div>
         </div>
       ) : (

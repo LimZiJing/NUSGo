@@ -75,7 +75,7 @@
   border-color: var(--detail-card-border);
 }
 
-/* Detail header: back control and the bare icon + 22px title share one row on every
+/* Detail header: back control and the bare icon + title (22px, 20px on phones) share one row on every
    viewport; meta/subname rows start under the icon column and sit tight below it. */
 .recipe-detail-header {
   display: grid;
@@ -142,6 +142,12 @@
   font: 700 var(--font-size-detail-title)/1.15 var(--sans);
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+@media (width <= 640px) {
+  .recipe-detail-title {
+    font-size: var(--font-size-2xl);
+  }
 }
 
 .recipe-detail-subname {

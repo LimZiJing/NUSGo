@@ -156,17 +156,26 @@ function DepartureTimes({
 function publicTimingPresentation(status: PublicServiceTiming['status']): {
   readonly icon: ReactNode
   readonly label: string
+  /** Short words beside the icon; a phone has no hover to explain an icon alone. */
+  readonly visible: string
   readonly tone: StatusIconTone
 } {
   switch (status) {
     case 'not-in-operation':
-      return { icon: <MoonIcon size={16} />, label: 'Not in operation', tone: 'muted' }
+      return { icon: <MoonIcon size={16} />, label: 'Not in operation', visible: 'Not running', tone: 'muted' }
     case 'provider-error':
-      return { icon: <CloudOffIcon size={16} />, label: 'Live timing unavailable', tone: 'warning' }
+      return { icon: <CloudOffIcon size={16} />, label: 'Live timing unavailable', visible: 'Unavailable', tone: 'warning' }
     case 'no-estimate':
-      return { icon: <ClockIcon size={16} />, label: 'No estimate available', tone: 'muted' }
+      return { icon: <ClockIcon size={16} />, label: 'No estimate available', visible: 'No estimate', tone: 'muted' }
+    case 'loading':
+      return {
+        icon: <RefreshIcon className="status-spinner" size={16} />,
+        label: 'Updating arrival times',
+        visible: 'Updating…',
+        tone: 'muted',
+      }
     default:
-      return { icon: <CloudOffIcon size={16} />, label: 'No live timing', tone: 'muted' }
+      return { icon: <CloudOffIcon size={16} />, label: 'No live timing', visible: 'Unavailable', tone: 'muted' }
   }
 }
 
@@ -227,8 +236,13 @@ export function ArrivalStatusLine({
 }
 
 function PublicTimingStatus({ status }: { readonly status: PublicServiceTiming['status'] }) {
-  const presentation = publicTimingPresentation(status)
-  return <StatusIcon {...presentation} />
+  const { visible, ...icon } = publicTimingPresentation(status)
+  return (
+    <span className="stop-public-status">
+      <StatusIcon {...icon} />
+      <span aria-hidden="true">{visible}</span>
+    </span>
+  )
 }
 
 export function StopDepartureList({

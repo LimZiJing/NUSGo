@@ -57,7 +57,7 @@ describe('StopsContent', () => {
 
     const content = screen.getByTestId('stop-detail')
     const detailCard = content.querySelector('.recipe-card.recipe-detail-card.stop-detail-card')
-    const order = ['University Hall', 'SR7', 'Opp', 'Navigate']
+    const order = ['University Hall', 'SR7', 'Opposite', 'Navigate']
     const contentText = content.textContent ?? ''
     expect(order.map((label) => contentText.indexOf(label))).toEqual(
       [...order].map((label) => contentText.indexOf(label)).sort((a, b) => a - b),
@@ -65,11 +65,11 @@ describe('StopsContent', () => {
     expect(detailCard?.querySelector('.stop-detail-header > .back-button')).toBeTruthy()
     expect(detailCard?.querySelector('.stop-detail-header .stop-identity')).toBeTruthy()
     expect(stopHeading.closest('.stop-identity')).toBeTruthy()
-    expect(detailCard?.querySelector('.stop-identity-meta.recipe-detail-meta')?.textContent).toContain('Opp')
-    expect(detailCard?.querySelector('.stop-actions.recipe-detail-actions')?.textContent).not.toContain('Opp')
+    expect(detailCard?.querySelector('.stop-identity-meta.recipe-detail-meta')?.textContent).toContain('Opposite')
+    expect(detailCard?.querySelector('.stop-actions.recipe-detail-actions')?.textContent).not.toContain('Opposite')
     expect(detailCard?.contains(content.querySelector('.stop-departures'))).toBe(false)
     expect(screen.getByRole('button', { name: /Opposite bus stop: University Hall \(Opposite\), SR8/ }).textContent)
-      .toBe('Opp')
+      .toBe('Opposite')
     expect(within(screen.getByRole('list', { name: 'Bus timings' })).getAllByRole('listitem'))
       .toHaveLength(3)
     expect(screen.getByRole('img', { name: 'No live timing' })).toBeTruthy()

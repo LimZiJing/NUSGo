@@ -8,6 +8,7 @@ import { Chip } from '../../../../ui/chip'
 import { EditableList, type EditableListItem } from '../../../../ui/editable-list'
 import { MapPinIcon, NavigationIcon } from '../../../../ui/icons'
 import { SearchField } from '../../../../ui/search-field'
+import { getPlaceTone } from '../../../../ui/place-tone'
 import { filterPersonalWaypoints } from '../data/filter-personal-waypoints'
 import { formatWaypointDistance } from '../data/format-waypoint-distance'
 
@@ -97,19 +98,20 @@ export function PersonalWaypointList({
 
   const items: EditableListItem[] = visibleWaypoints.map((waypoint) => {
     const label = `${waypoint.name}, ${waypoint.category}`
+    const tone = getPlaceTone(waypoint.category)
     const distanceMeters = distanceReference ? getDistanceMeters(distanceReference, waypoint.coordinate) : null
     return {
       id: waypoint.id,
       title: waypoint.name,
       subtitle: <span className="personal-waypoint-meta">
-        <span className="personal-waypoint-meta-dot" aria-hidden="true" />
+        <span className="personal-waypoint-meta-dot" data-place-tone={tone} aria-hidden="true" />
         <span className="personal-waypoint-meta-category">{waypoint.category}</span>
         {distanceMeters !== null && <>
           <span className="personal-waypoint-meta-separator" aria-hidden="true">•</span>
           <span className="personal-waypoint-distance">{formatWaypointDistance(distanceMeters)}</span>
         </>}
       </span>,
-      leading: <span className="personal-waypoint-pin"><MapPinIcon /></span>,
+      leading: <span className="personal-waypoint-pin" data-place-tone={tone}><MapPinIcon /></span>,
       className: 'personal-waypoint-row',
       onSelect: onFocusWaypoint ? () => onFocusWaypoint(waypoint) : undefined,
       selectLabel: `Show ${label} on map`,
@@ -158,7 +160,7 @@ export function PersonalWaypointList({
           key={category}
           className="personal-waypoint-filter-chip"
           label={`${category} (${waypointCount})`}
-          leading={<span className="personal-waypoint-chip-dot" aria-hidden="true" />}
+          leading={<span className="personal-waypoint-chip-dot" data-place-tone={getPlaceTone(category)} aria-hidden="true" />}
           pressed={activeCategoryFilter === category}
           onClick={() => changeCategoryFilter(activeCategoryFilter === category ? null : category)}
         />

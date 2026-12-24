@@ -8,6 +8,7 @@ import { createTransitIndex } from '../../../domain/transit'
 import { createValidTransitNetwork } from '../../../domain/transit/test-fixtures'
 import { EMPTY_BUILDING_INDEX } from '../../../domain/venue/building-index'
 import { linkVenuesToBuildings } from '../../../domain/venue/building-links'
+import type { ExploreSearchKind } from '../../../domain/venue/explore-search'
 import { VenueSearch } from './venue-search'
 
 afterEach(cleanup)
@@ -35,10 +36,12 @@ function renderSearch(query: string) {
       buildings={EMPTY_BUILDING_INDEX}
       buildingLinks={linkVenuesToBuildings(venues, EMPTY_BUILDING_INDEX)}
       transitIndex={transitIndex}
+      kind={null}
       query={query}
       minimized={false}
       inputRef={createRef<HTMLInputElement>()}
       onQueryChange={vi.fn()}
+      onKindChange={vi.fn()}
       onSelect={onSelect as never}
       onBuildingSelect={vi.fn()}
       onStopSelect={onStopSelect as never}
@@ -47,18 +50,21 @@ function renderSearch(query: string) {
   return { onSelect, onStopSelect }
 }
 
-function SearchHarness() {
+function SearchHarness({ initialKind = null }: { readonly initialKind?: ExploreSearchKind | null } = {}) {
   const [query, setQuery] = useState('')
+  const [kind, setKind] = useState<ExploreSearchKind | null>(initialKind)
   return (
     <VenueSearch
       venues={venues}
       buildings={EMPTY_BUILDING_INDEX}
       buildingLinks={linkVenuesToBuildings(venues, EMPTY_BUILDING_INDEX)}
       transitIndex={transitIndex}
+      kind={kind}
       query={query}
       minimized={false}
       inputRef={createRef<HTMLInputElement>()}
       onQueryChange={setQuery}
+      onKindChange={setKind}
       onSelect={vi.fn() as never}
       onBuildingSelect={vi.fn()}
       onStopSelect={vi.fn() as never}
@@ -120,7 +126,7 @@ describe('VenueSearch', () => {
   })
 
   it('opens a kind-filtered list from a shortcut and toggles it closed', () => {
-    renderSearch('')
+    render(<SearchHarness />)
     const food = screen.getByRole('button', { name: 'Food' })
     fireEvent.click(food)
     expect(food.getAttribute('aria-pressed')).toBe('true')
@@ -151,10 +157,12 @@ describe('VenueSearch', () => {
         buildings={EMPTY_BUILDING_INDEX}
         buildingLinks={linkVenuesToBuildings(venues, EMPTY_BUILDING_INDEX)}
         transitIndex={transitIndex}
+        kind={null}
         query=""
         minimized
         inputRef={createRef<HTMLInputElement>()}
         onQueryChange={vi.fn()}
+        onKindChange={vi.fn()}
         onSelect={vi.fn() as never}
         onBuildingSelect={vi.fn()}
         onStopSelect={vi.fn() as never}
@@ -168,10 +176,12 @@ describe('VenueSearch', () => {
       buildings: EMPTY_BUILDING_INDEX,
       buildingLinks: linkVenuesToBuildings({}, EMPTY_BUILDING_INDEX),
       transitIndex,
+      kind: null,
       query: '',
       minimized: false,
       inputRef: createRef<HTMLInputElement>(),
       onQueryChange: vi.fn(),
+      onKindChange: vi.fn(),
       onSelect: vi.fn() as never,
       onBuildingSelect: vi.fn(),
       onStopSelect: vi.fn() as never,

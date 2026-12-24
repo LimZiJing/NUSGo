@@ -43,6 +43,7 @@ function renderPanel(
       selectedRouteId="A1"
       onRouteSelect={() => undefined}
       onQueryChange={() => undefined}
+      onKindChange={() => undefined}
       onVenueSelect={() => undefined}
       onOpenBusRoutes={() => undefined}
       onBack={() => undefined}
@@ -128,7 +129,7 @@ describe('ExploreContent', () => {
         code: 'COM1-0210',
         venue: venues['COM1-0210'],
       },
-      history: [{ mode: 'bus-routes' as const, query: '', selectedVenue: null, selectedBuildingId: null }],
+      history: [{ mode: 'bus-routes' as const, query: '', kind: null, selectedVenue: null, selectedBuildingId: null }],
     }
 
     const markup = renderPanel(state)

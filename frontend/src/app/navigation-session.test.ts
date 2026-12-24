@@ -9,6 +9,7 @@ import type { ApiJourneyPlanningResponse } from '@nusgo/shared/routing/path'
 import type { TripEndpoint as CanonicalTripEndpoint } from '@nusgo/shared/routing/path'
 import type { VenueSearchResult } from '../domain/venue/search'
 import { validateVenueMap } from '@nusgo/shared/venue/validation'
+import type { ShuttleVehiclePosition } from '@nusgo/shared'
 import type { LoadedTransitData, LoadedVenueData } from './contracts/data'
 import { buildBuildingIndex } from '../domain/venue/building-index'
 import type { LocationTracker } from './contracts/location'
@@ -35,6 +36,18 @@ const geometry = {
       },
     },
   ],
+}
+
+const liveVehicle: ShuttleVehiclePosition = {
+  routeId: 'A1',
+  plate: 'PA1234X',
+  lat: 1.3,
+  lng: 103.77,
+  headingDegrees: 90,
+  speed: 0,
+  load: 'low',
+  observedAt: '2026-12-23T10:00:00.000Z',
+  expiresAt: '2026-12-23T10:05:00.000Z',
 }
 
 function createMapDouble(ready: Promise<void> = Promise.resolve()) {
@@ -286,6 +299,7 @@ describe('navigation session', () => {
       exploreState: {
         mode: 'bus-routes',
         query: '',
+        kind: null,
         selectedVenue: null,
         selectedBuildingId: null,
         history: [],
@@ -1110,6 +1124,95 @@ describe('navigation session', () => {
 
     expect(signal?.aborted).toBe(true)
     expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+  })
+
+  it('clears the route selection on Explore without suspending the route list', async () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.enterMobileRoutes()
+    expect(session.getState().selectedRouteId).toBe('A1')
+    const map = dependencies.map as ReturnType<typeof createMapDouble>
+    map.dismissPopup.mockClear()
+
+    session.deselectMobileRoute()
+
+    expect(session.getState()).toMatchObject({
+      selectedRouteId: null,
+      selectedRouteColor: null,
+      rememberedMobileRouteId: 'A1',
+      exploreState: { mode: 'bus-routes' },
+    })
+    expect(map.dismissPopup).toHaveBeenCalledOnce()
+    expect(map.setRouteSelection).toHaveBeenLastCalledWith({
+      route: null,
+      overlappingRouteIds: expect.any(Set),
+    }, false)
+
+    // The list is still interactive: tapping the route selects it again.
+    session.selectMobileRoute('A1')
+    expect(session.getState().selectedRouteId).toBe('A1')
+    session.dispose()
+  })
+
+  it('loads route geometry when live buses are shown before any route opens', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      () => geometryDeferred.promise,
+    )
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    session.setLiveVehicles([liveVehicle], true)
+
+    expect(dependencies.map.setLiveVehicles).toHaveBeenCalledWith([liveVehicle], true)
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+
+    geometryDeferred.resolve(geometry)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    session.dispose()
+  })
+
+  it('loads route geometry once transit data arrives if live buses are already visible', async () => {
+    const transitDeferred = createDeferred<LoadedTransitData>()
+    const base = createDependencies()
+    const transit: LoadedTransitData = { ...base.transit, geometry: null }
+    const loadTransit = vi.fn(async () => transitDeferred.promise)
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      async () => geometry,
+    )
+    const dependencies = createDependencies({ loadTransit, loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+
+    const starting = session.start(new AbortController().signal)
+    session.setLiveVehicles([liveVehicle], true)
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+
+    transitDeferred.resolve(transit)
+    await starting
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    session.dispose()
+  })
+
+  it('keeps route geometry unrequested while live buses stay hidden', async () => {
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      async () => geometry,
+    )
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.setLiveVehicles([liveVehicle], false)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    session.dispose()
   })
 
   it('rejects unknown, unmapped, and malformed endpoint commands', async () => {

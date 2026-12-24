@@ -423,6 +423,7 @@ describe('mobile Stops tab state', () => {
       exploreState: {
         mode: 'bus-routes',
         query: '',
+        kind: null,
         selectedVenue: null,
         history: [],
       },
@@ -466,8 +467,9 @@ describe('mobile Stops tab state', () => {
       exploreState: {
         mode: 'venue-detail',
         query: '',
+        kind: null,
         selectedVenue: { code: 'COM1-0212', venue },
-        history: [{ mode: 'venue-search', query: 'COM1', selectedVenue: null }],
+        history: [{ mode: 'venue-search', query: 'COM1', kind: null, selectedVenue: null }],
       },
     }
     const user = userEvent.setup()

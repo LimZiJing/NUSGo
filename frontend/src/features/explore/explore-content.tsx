@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react'
 import type { VenueMap } from '@nusgo/shared/venue/types'
 import { EMPTY_BUILDING_INDEX, type BuildingIndex } from '../../domain/venue/building-index'
 import { linkVenuesToBuildings } from '../../domain/venue/building-links'
+import type { ExploreSearchKind } from '../../domain/venue/explore-search'
 import type { TransitIndex } from '../../domain/transit'
 import { SegmentedControl } from '../../ui/segmented-control.tsx'
 import type { MobileSheetDetent } from '../../ui/mobile/mobile-sheet/mobile-sheet-detent.ts'
@@ -39,6 +40,7 @@ interface ExploreContentProps {
   onRouteStopFocusHandled?: (sequence: number) => void
   onRouteSelect: (routeId: string) => void
   onQueryChange: (query: string) => void
+  onKindChange: (kind: ExploreSearchKind | null) => void
   onNavigateToVenue?: (venueCode: string) => void
   onNavigateToBuilding?: (buildingId: string, partId?: string) => void
   onSelectBuildingPart?: (buildingId: string, partId: string | null) => void
@@ -90,6 +92,7 @@ export function ExploreContent({
   onRouteStopFocusHandled,
   onRouteSelect,
   onQueryChange,
+  onKindChange,
   onNavigateToVenue,
   onNavigateToBuilding,
   onSelectBuildingPart,
@@ -184,6 +187,7 @@ export function ExploreContent({
         {!communityMode && (state.mode === 'venue-search' || state.mode === 'neutral') && (
           <VenueSearch
             query={state.query}
+            kind={state.kind}
             venues={venues}
             buildings={buildingIndex}
             buildingLinks={buildingLinks}
@@ -194,6 +198,7 @@ export function ExploreContent({
             onRestore={onRestore}
             onSearchFocus={onSearchFocus}
             onQueryChange={onQueryChange}
+            onKindChange={onKindChange}
             onSelect={onVenueSelect}
             onBuildingSelect={onBuildingSelect}
             onStopSelect={onStopSelect}

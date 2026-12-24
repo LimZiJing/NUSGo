@@ -462,14 +462,8 @@
     overflow: hidden;
   }
 
-  .explore-content-venue-detail .explore-content-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
   .explore-content-venue-detail {
-    grid-template-rows: max-content minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .explore-content-venue-search {

@@ -607,7 +607,10 @@ function App() {
       commands.enterMobileRoutes()
       commands.selectMobileRoute(urlState.routeId)
     } else if (state.selectedRouteId !== null) {
-      commands.suspendMobileRoutes()
+      // Back to Explore without a route keeps the Bus routes list on screen, so keep its
+      // session active and only clear the selection; other restored views suspend it.
+      if (view === 'explore') commands.deselectMobileRoute()
+      else commands.suspendMobileRoutes()
     }
     if (urlState.stopId !== null) {
       appNavigation.openStopDetailsFromMap(urlState.stopId)
@@ -1024,6 +1027,7 @@ function App() {
     focus: explorePanelFocus,
     status: explorePanelStatus,
     onQueryChange: commands.setExploreQuery,
+    onKindChange: commands.setExploreKind,
     onNavigateToBuilding: appNavigation.navigateToBuilding,
     onSelectBuildingPart: commands.selectBuildingPart,
     onNavigateToVenue: appNavigation.navigateToVenue,

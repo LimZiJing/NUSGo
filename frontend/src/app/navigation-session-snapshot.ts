@@ -19,6 +19,7 @@ function snapshotPanelSnapshot(snapshot: ExploreSnapshot): ExploreSnapshot {
   return freeze({
     mode: snapshot.mode,
     query: snapshot.query,
+    kind: snapshot.kind,
     selectedVenue: snapshotVenueResult(snapshot.selectedVenue),
     selectedBuildingId: snapshot.selectedBuildingId,
   })
@@ -28,6 +29,7 @@ function snapshotExploreState(panel: ExploreState): ExploreState {
   return freeze({
     mode: panel.mode,
     query: panel.query,
+    kind: panel.kind,
     selectedVenue: snapshotVenueResult(panel.selectedVenue),
     selectedBuildingId: panel.selectedBuildingId,
     history: freeze(panel.history.map(snapshotPanelSnapshot)),

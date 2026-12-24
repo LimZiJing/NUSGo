@@ -85,6 +85,7 @@ function renderVenueDetails({
       onRouteSelect={() => undefined}
       mobileSheet={mobileSheet}
       onQueryChange={() => undefined}
+      onKindChange={() => undefined}
       onVenueSelect={() => undefined}
       onOpenBusRoutes={() => undefined}
       onNavigateToVenue={() => undefined}

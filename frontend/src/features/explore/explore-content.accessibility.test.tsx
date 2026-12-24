@@ -75,6 +75,7 @@ function PanelHarness({
         active={active}
         status={status}
         onQueryChange={(query) => dispatch({ type: 'set-query', query })}
+        onKindChange={(kind) => dispatch({ type: 'set-kind', kind })}
         onVenueSelect={(result) => dispatch({ type: 'select-venue', result })}
         onNavigateToVenue={onNavigateToVenue}
         onOpenBusRoutes={() => dispatch({ type: 'open-bus-routes' })}
@@ -102,6 +103,7 @@ function StopPopupHarness() {
         selectedRouteId="A1"
         onRouteSelect={() => undefined}
         onQueryChange={() => undefined}
+        onKindChange={() => undefined}
         onVenueSelect={() => undefined}
         onOpenBusRoutes={() => undefined}
         onFocusStop={() => popupActionRef.current?.focus()}
@@ -369,6 +371,24 @@ describe('ExploreContent accessibility workflows', () => {
     const restoredSearch = await screen.findByRole('searchbox', { name: 'Find venue' })
     await waitFor(() => expect((restoredSearch as HTMLInputElement).value).toBe('COM1'))
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /COM1-0210/ })))
+  })
+
+  it('keeps the browsed kind list and result focus after opening a result and going Back', async () => {
+    const user = userEvent.setup()
+    render(<PanelHarness initialState={venueSearchState} />)
+
+    await user.click(screen.getByRole('button', { name: 'Rooms' }))
+    expect(screen.getByRole('group', { name: 'Rooms results' })).toBeTruthy()
+    const result = screen.getByRole('button', { name: 'COM1-0210, room, Computing 1, Level 2' })
+    await user.click(result)
+    expect(await screen.findByRole('heading', { name: /COM1-0210/ })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Find venue' }))
+    expect(await screen.findByRole('group', { name: 'Rooms results' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Rooms' }).getAttribute('aria-pressed')).toBe('true')
+    await waitFor(() => expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'COM1-0210, room, Computing 1, Level 2' }),
+    ))
   })
 
   it('passes the selected venue code to Navigate', async () => {

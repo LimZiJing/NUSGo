@@ -23,6 +23,8 @@ const appHarness = vi.hoisted(() => {
     enableLocationTracking: vi.fn(),
     suspendMobileRoutes: vi.fn(),
     enterMobileRoutes: vi.fn(),
+    leaveMobileRoutes: vi.fn(),
+    deselectMobileRoute: vi.fn(),
     selectMobileRoute: vi.fn(),
     selectVenue: vi.fn(),
     selectBuilding: vi.fn(),
@@ -258,6 +260,7 @@ afterEach(() => {
   appHarness.commands.enableLocationTracking.mockReset()
   appHarness.commands.suspendMobileRoutes.mockReset()
   appHarness.commands.enterMobileRoutes.mockReset()
+  appHarness.commands.deselectMobileRoute.mockReset()
   appHarness.commands.selectMobileRoute.mockReset()
   appHarness.commands.selectVenue.mockReset()
   appHarness.commands.selectBuilding.mockReset()
@@ -667,6 +670,7 @@ describe('desktop shared navigation shell', () => {
       exploreState: {
         mode: 'venue-detail',
         query: '',
+        kind: null,
         selectedVenue: { code: 'COM1', venue },
         history: [],
       },
@@ -967,7 +971,7 @@ describe('URL state', () => {
       ...createInitialNavigationSessionState(),
       transitIndex: createTransitIndex(createValidTransitNetwork()),
       venues: { COM1: venue },
-      exploreState: { mode: 'bus-routes', query: '', selectedVenue: null, history: [] },
+      exploreState: { mode: 'bus-routes', query: '', kind: null, selectedVenue: null, history: [] },
     }
     render(<App />)
 
@@ -1008,6 +1012,24 @@ describe('URL state', () => {
     expect(screen.getByRole('button', { name: 'Explore' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('clears the route selection without suspending Bus routes when Back restores Explore without a route', async () => {
+    mockDesktopViewport()
+    appHarness.state = {
+      ...createInitialNavigationSessionState(),
+      transitIndex: createTransitIndex(createValidTransitNetwork()),
+      selectedRouteId: 'A1',
+    }
+    render(<App />)
+
+    window.history.replaceState(null, '', '/?view=explore')
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+
+    expect(appHarness.commands.deselectMobileRoute).toHaveBeenCalledOnce()
+    expect(appHarness.commands.suspendMobileRoutes).not.toHaveBeenCalled()
+  })
+
   it('restores stop details from a history entry and replaces the entry when cleared', async () => {
     mockDesktopViewport()
     const user = userEvent.setup()
@@ -1043,6 +1065,7 @@ describe('URL state', () => {
       exploreState: {
         mode: 'venue-detail',
         query: '',
+        kind: null,
         selectedVenue: { code: 'COM1', venue },
         selectedBuildingId: null,
         history: [],

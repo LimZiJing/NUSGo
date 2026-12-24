@@ -62,6 +62,7 @@ function render(state: ExploreState): string {
       transitIndex={createNearbyTransitIndex()}
       onRouteSelect={() => undefined}
       onQueryChange={() => undefined}
+      onKindChange={() => undefined}
       onVenueSelect={() => undefined}
       onBuildingSelect={() => undefined}
       onNavigateToBuilding={() => undefined}

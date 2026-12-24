@@ -1,5 +1,6 @@
 import { createInitialExploreState, type ExploreState } from '../features/explore/state/explore-state'
 import { selectDisplayedJourneyOptions } from '../features/plan/data/displayed-journey-options'
+import type { ExploreSearchKind } from '../domain/venue/explore-search'
 import type { TransitIndex } from '../domain/transit'
 import { deriveBusRouteOverlapMap } from '../domain/transit/overlap'
 import {
@@ -114,6 +115,8 @@ export interface NavigationSession {
   enterMobileRoutes(): void
   suspendMobileRoutes(): void
   leaveMobileRoutes(): void
+  /** Clears the selected route while keeping the Bus routes list active, as browser Back to Explore does. */
+  deselectMobileRoute(): void
   selectMobileRoute(routeId: string): void
   focusStop(stopId: string): void
   focusStopInStopsTab(stopId: string): void
@@ -143,6 +146,7 @@ export interface NavigationSession {
   replanPath(): void
   selectJourneyOption(candidateKey: string): void
   setExploreQuery(query: string): void
+  setExploreKind(kind: ExploreSearchKind | null): void
   selectVenue(result: VenueSearchResult): void
   selectBuilding(buildingId: string): void
   selectBuildingPart(buildingId: string, partId: string | null): void
@@ -226,6 +230,7 @@ export function createNavigationSession(
   let geometryFailed = false
   let disposed = false
   let mobileRoutesActive = false
+  let liveVehiclesVisible = false
   let locationFocusRequested = false
   const startup = createNavigationSessionStartup()
   const listeners = new Set<NavigationSessionListener>()
@@ -709,7 +714,9 @@ export function createNavigationSession(
       resourceStatus,
     })
     if (mobileRoutesActive) activateMobileRoute()
-    if (reconciledSelection.route && data.geometry === null) ensureTransitGeometry()
+    if (data.geometry === null && (reconciledSelection.route || liveVehiclesVisible)) {
+      ensureTransitGeometry()
+    }
     requestJourneyPlanning()
   }
 
@@ -828,6 +835,14 @@ export function createNavigationSession(
       })
     },
 
+    deselectMobileRoute() {
+      enqueueTransition(() => {
+        if (disposed || !mobileRoutesActive) return
+        dependencies.map.dismissPopup()
+        setActiveRoute(null, false, false)
+      })
+    },
+
     selectMobileRoute(routeId) {
       enqueueTransition(() => {
         if (disposed || geometryFailed || !mobileRoutesActive || !transitIndex?.routeById.has(routeId)) return
@@ -898,7 +913,11 @@ export function createNavigationSession(
 
     setLiveVehicles(vehicles, visible) {
       if (disposed) return
+      liveVehiclesVisible = visible
       dependencies.map.setLiveVehicles(vehicles, visible)
+      // Live buses snap and show their next stop from route geometry, so buses on screen need it
+      // even when no route or Bus routes list has asked for geometry yet.
+      if (visible) ensureTransitGeometry()
     },
 
     enableLocationTracking() {
@@ -1123,6 +1142,7 @@ export function createNavigationSession(
     },
 
     setExploreQuery: panelTransitions.setExploreQuery,
+    setExploreKind: panelTransitions.setExploreKind,
     selectVenue: panelTransitions.selectVenue,
     selectBuilding: panelTransitions.selectBuilding,
     selectBuildingPart: panelTransitions.selectBuildingPart,

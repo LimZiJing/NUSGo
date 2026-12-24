@@ -73,6 +73,7 @@ describe('AppViews error isolation', () => {
             selectedRouteId: null,
             onRouteSelect: noop,
             onQueryChange: noop,
+            onKindChange: noop,
             focus: {} as never,
           } as never,
           stops: <p>Stops content</p>,

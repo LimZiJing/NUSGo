@@ -1,4 +1,5 @@
 import type { VenueSearchResult } from '../../../domain/venue/search'
+import type { ExploreSearchKind } from '../../../domain/venue/explore-search'
 
 export type ExploreMode =
   | 'neutral'
@@ -9,6 +10,8 @@ export type ExploreMode =
 export interface ExploreState {
   readonly mode: ExploreMode
   readonly query: string
+  /** Kind-filtered browse list, kept with the query so opening a result and going Back restores it. */
+  readonly kind: ExploreSearchKind | null
   readonly selectedVenue: VenueSearchResult | null
   /** A selected building or repeated-name group; never set together with selectedVenue. */
   readonly selectedBuildingId: string | null
@@ -18,12 +21,14 @@ export interface ExploreState {
 export interface ExploreSnapshot {
   readonly mode: ExploreMode
   readonly query: string
+  readonly kind: ExploreSearchKind | null
   readonly selectedVenue: VenueSearchResult | null
   readonly selectedBuildingId: string | null
 }
 
 export type ExploreAction =
   | { type: 'set-query'; query: string }
+  | { type: 'set-kind'; kind: ExploreSearchKind | null }
   | { type: 'select-venue'; result: VenueSearchResult }
   | { type: 'select-building'; buildingId: string }
   | { type: 'open-bus-routes' }
@@ -44,6 +49,7 @@ export function createInitialExploreState(): ExploreState {
   return {
     mode: 'bus-routes',
     query: '',
+    kind: null,
     selectedVenue: null,
     selectedBuildingId: null,
     history: [],
@@ -54,6 +60,7 @@ function createSnapshot(state: ExploreState): ExploreSnapshot {
   return {
     mode: state.mode,
     query: state.query,
+    kind: state.kind,
     selectedVenue: state.selectedVenue,
     selectedBuildingId: state.selectedBuildingId,
   }
@@ -73,6 +80,7 @@ function closePanel(state: ExploreState): ExploreState {
   return {
     mode: 'neutral',
     query: state.query,
+    kind: state.kind,
     selectedVenue: null,
     selectedBuildingId: null,
     history: [],
@@ -95,11 +103,19 @@ export function exploreReducer(
 ): ExploreState {
   switch (action.type) {
     case 'set-query':
-      return { ...state, query: action.query }
+      return {
+        ...state,
+        query: action.query,
+        // A typed search replaces the browse list; an empty field keeps it.
+        kind: action.query.trim().length > 0 ? null : state.kind,
+      }
+    case 'set-kind':
+      return { ...state, kind: action.kind }
     case 'select-venue':
       return pushCurrentState(state, {
         mode: 'venue-detail',
         query: state.query,
+        kind: state.kind,
         selectedVenue: action.result,
         selectedBuildingId: null,
       })
@@ -107,6 +123,7 @@ export function exploreReducer(
       return pushCurrentState(state, {
         mode: 'venue-detail',
         query: state.query,
+        kind: state.kind,
         selectedVenue: null,
         selectedBuildingId: action.buildingId,
       })
@@ -115,6 +132,7 @@ export function exploreReducer(
       return pushCurrentState(state, {
         mode: 'bus-routes',
         query: state.query,
+        kind: state.kind,
         selectedVenue: null,
         selectedBuildingId: null,
       })

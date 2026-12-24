@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent, type RefObject } from 'react'
+import { useMemo, type MouseEvent, type RefObject } from 'react'
 import type { VenueSearchResult } from '../../../domain/venue/search'
 import {
   browseExploreByKind,
@@ -44,6 +44,7 @@ interface VenueSearchProps {
   readonly buildings: BuildingIndex | null
   readonly buildingLinks: BuildingVenueLinks
   readonly transitIndex?: TransitIndex | null
+  readonly kind: ExploreSearchKind | null
   readonly query: string
   readonly minimized: boolean
   readonly loading?: boolean
@@ -51,6 +52,7 @@ interface VenueSearchProps {
   readonly onRestore?: () => void
   readonly onSearchFocus?: () => void
   readonly onQueryChange: (query: string) => void
+  readonly onKindChange: (kind: ExploreSearchKind | null) => void
   readonly onSelect: (result: VenueSearchResult, event: MouseEvent<HTMLButtonElement>) => void
   readonly onBuildingSelect: (buildingId: string, event: MouseEvent<HTMLButtonElement>) => void
   readonly onStopSelect?: (stopId: string, event: MouseEvent<HTMLButtonElement>) => void
@@ -61,6 +63,7 @@ export function VenueSearch({
   buildings,
   buildingLinks,
   transitIndex = null,
+  kind,
   query,
   minimized,
   loading = false,
@@ -68,11 +71,11 @@ export function VenueSearch({
   onRestore,
   onSearchFocus,
   onQueryChange,
+  onKindChange,
   onSelect,
   onBuildingSelect,
   onStopSelect,
 }: VenueSearchProps) {
-  const [kindFilter, setKindFilter] = useState<ExploreSearchKind | null>(null)
   const hasQuery = query.trim().length > 0
 
   const searchState = useMemo((): { results: ExploreSearchResult[]; failed: boolean } => {
@@ -82,8 +85,8 @@ export function VenueSearch({
       const sources = { venues, buildings: buildings ?? EMPTY_BUILDING_INDEX, links: buildingLinks, stops: transitIndex }
       const results = hasQuery
         ? searchExplore(sources, query)
-        : kindFilter
-          ? browseExploreByKind(sources, kindFilter)
+        : kind
+          ? browseExploreByKind(sources, kind)
           : []
       return {
         results,
@@ -94,7 +97,7 @@ export function VenueSearch({
       console.error('Venue search failed:', error)
       return { results: [], failed: true }
     }
-  }, [query, hasQuery, kindFilter, venues, buildings, buildingLinks, transitIndex])
+  }, [query, hasQuery, kind, venues, buildings, buildingLinks, transitIndex])
 
   const renderResult = (item: ExploreSearchResult) => {
     if (item.kind === 'stop') {
@@ -160,9 +163,9 @@ export function VenueSearch({
     )
   }
 
-  const showResults = hasQuery || kindFilter !== null
-  const activeLabel = kindFilter
-    ? KIND_SHORTCUTS.find(({ kind }) => kind === kindFilter)?.label
+  const showResults = hasQuery || kind !== null
+  const activeLabel = kind
+    ? KIND_SHORTCUTS.find(({ kind: shortcutKind }) => shortcutKind === kind)?.label
     : null
 
   return (
@@ -181,7 +184,7 @@ export function VenueSearch({
           }}
           onChange={(event) => {
             const nextQuery = event.target.value
-            if (nextQuery.trim()) setKindFilter(null)
+            if (nextQuery.trim()) onKindChange(null)
             onQueryChange(nextQuery)
           }}
           autoComplete="off"
@@ -189,14 +192,14 @@ export function VenueSearch({
       </div>
       {venues && !searchState.failed && !hasQuery && !minimized && (
         <div className="recipe-chip-row explore-content-shortcuts" role="group" aria-label="Browse by kind">
-          {KIND_SHORTCUTS.map(({ kind, label, Icon, iconClassName }) => (
+          {KIND_SHORTCUTS.map(({ kind: shortcutKind, label, Icon, iconClassName }) => (
             <Chip
-              key={kind}
+              key={shortcutKind}
               className="explore-content-shortcut"
               label={label}
               leading={<Icon className={iconClassName} />}
-              pressed={kindFilter === kind}
-              onClick={() => setKindFilter((current) => current === kind ? null : kind)}
+              pressed={kind === shortcutKind}
+              onClick={() => onKindChange(kind === shortcutKind ? null : shortcutKind)}
             />
           ))}
         </div>

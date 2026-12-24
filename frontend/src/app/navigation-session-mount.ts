@@ -113,6 +113,7 @@ export interface NavigationSessionCommands {
   readonly searchPaths: () => void
   readonly selectJourneyOption: (candidateKey: string) => void
   readonly setExploreQuery: (query: string) => void
+  readonly setExploreKind: (kind: Parameters<NavigationSession['setExploreKind']>[0]) => void
   readonly selectVenue: (result: Parameters<NavigationSession['selectVenue']>[0]) => void
   readonly selectBuilding: (buildingId: string) => void
   readonly selectBuildingPart: (buildingId: string, partId: string | null) => void
@@ -123,6 +124,7 @@ export interface NavigationSessionCommands {
   readonly enterMobileRoutes: () => void
   readonly suspendMobileRoutes: () => void
   readonly leaveMobileRoutes: () => void
+  readonly deselectMobileRoute: () => void
   readonly selectMobileRoute: (routeId: string) => void
   readonly focusStop: (stopId: string) => void
   readonly focusStopInStopsTab: (stopId: string) => void
@@ -188,6 +190,7 @@ function createNavigationSessionCommands(
     searchPaths: () => session?.searchPaths(),
     selectJourneyOption: (candidateKey) => session?.selectJourneyOption(candidateKey),
     setExploreQuery: (query) => session?.setExploreQuery(query),
+    setExploreKind: (kind) => session?.setExploreKind(kind),
     selectVenue: (result) => session?.selectVenue(result),
     selectBuilding: (buildingId) => session?.selectBuilding(buildingId),
     selectBuildingPart: (buildingId, partId) => session?.selectBuildingPart(buildingId, partId),
@@ -198,6 +201,7 @@ function createNavigationSessionCommands(
     enterMobileRoutes: () => session?.enterMobileRoutes(),
     suspendMobileRoutes: () => session?.suspendMobileRoutes(),
     leaveMobileRoutes: () => session?.leaveMobileRoutes(),
+    deselectMobileRoute: () => session?.deselectMobileRoute(),
     selectMobileRoute: (routeId) => session?.selectMobileRoute(routeId),
     focusStop: (stopId) => session?.focusStop(stopId),
     focusStopInStopsTab: (stopId) => session?.focusStopInStopsTab(stopId),

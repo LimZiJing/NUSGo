@@ -9,6 +9,11 @@ import {
   TRANSIT_ROUTE_DIRECTION_LAYER_ID,
   TRANSIT_ROUTE_LAYER_ID,
 } from './transit'
+import {
+  BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+  BUS_STOP_CIRCLE_LAYER_ID,
+  BUS_STOP_MIN_ZOOM,
+} from './shuttle-stops'
 
 const fakeMapState = vi.hoisted(() => ({ maps: [] as unknown[] }))
 
@@ -22,6 +27,8 @@ vi.mock('maplibre-gl', () => ({
     readonly handlers = new globalThis.Map<string, Set<(event: unknown) => void>>()
     readonly layers = new Set<string>()
     readonly renderedFeatures: unknown[] = []
+    readonly featureStates = new globalThis.Map<string, Record<string, unknown>>()
+    zoom = 15
     readonly addedControls: unknown[] = []
     readonly removedControls: unknown[] = []
     readonly containerSize = { clientWidth: 390, clientHeight: 844 }
@@ -53,6 +60,10 @@ vi.mock('maplibre-gl', () => ({
       return this
     })
     readonly getLayer = vi.fn((id: string) => this.layers.has(id) ? {} : undefined)
+    readonly getZoom = vi.fn(() => this.zoom)
+    readonly getFeatureState = vi.fn((target: { id?: string | number }) => (
+      this.featureStates.get(String(target.id))
+    ))
     readonly queryRenderedFeatures = vi.fn(() => this.renderedFeatures)
     readonly getContainer = vi.fn(() => this.containerSize)
     readonly getCenter = vi.fn(() => ({ lng: 103, lat: 1 }))
@@ -89,6 +100,8 @@ type FakeMap = {
   readonly handlers: Map<string, Set<(event: unknown) => void>>
   readonly layers: Set<string>
   readonly renderedFeatures: unknown[]
+  readonly featureStates: Map<string, Record<string, unknown>>
+  zoom: number
   readonly addedControls: unknown[]
   readonly removedControls: unknown[]
   readonly containerSize: { clientWidth: number; clientHeight: number }
@@ -619,6 +632,47 @@ describe('map lifecycle style readiness', () => {
     expect(map.handlers.get('error')?.size).toBe(0)
     expect(map.handlers.get('click')?.size).toBe(0)
     vi.unstubAllGlobals()
+  })
+
+  it('treats invisible and disabled stops as empty map clicks but not clickable stops', async () => {
+    const onEmptyMapClick = vi.fn()
+    const lifecycle = createMapLifecycle({
+      container: {} as HTMLElement,
+      onMapError: vi.fn(),
+      onEmptyMapClick,
+    })
+    const map = fakeMapState.maps.at(-1) as FakeMap
+    map.layers.add(BUS_STOP_CIRCLE_LAYER_ID)
+    map.layers.add(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
+    await lifecycle.ready
+    map.renderedFeatures.push({ properties: { stopId: 'STOP-A' } })
+    const clickAtStop = () => map.emit('click', {
+      point: { x: 10, y: 20 },
+      lngLat: { lng: 103.78, lat: 1.29 },
+      originalEvent: { target: domTarget(null) },
+    })
+
+    // Below the zoom threshold the stop is only made transparent: the click is an empty map click.
+    map.zoom = BUS_STOP_MIN_ZOOM - 1
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: false })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledOnce()
+
+    // A low-zoom stop kept visible for selection or focus still owns its click.
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: true })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledOnce()
+
+    // A Journey-disabled stop does not swallow clicks either.
+    map.zoom = BUS_STOP_MIN_ZOOM
+    map.featureStates.set('STOP-A', { disabled: true, lowZoomVisible: true })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledTimes(2)
+
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: false })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledTimes(2)
+    lifecycle.dispose()
   })
 })
 

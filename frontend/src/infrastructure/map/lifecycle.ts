@@ -22,7 +22,7 @@ import {
   JOURNEY_SELECTED_SHUTTLE_LAYER_ID,
   JOURNEY_SELECTED_WALKING_LAYER_ID,
 } from './path-layers'
-import { BUS_STOP_CIRCLE_LAYER_ID, BUS_STOP_LABEL_LAYER_ID } from './shuttle-stops'
+import { BUS_STOP_LAYER_IDS, isStopFeatureClickable } from './shuttle-stops'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 setWorkerUrl(maplibreWorkerUrl)
@@ -382,13 +382,19 @@ export function createMapLifecycle(options: MapSessionOptions): MapLifecycle {
       JOURNEY_SELECTED_WALKING_LAYER_ID,
       JOURNEY_SELECTED_SHUTTLE_LAYER_ID,
       JOURNEY_SELECTED_DIRECTION_LAYER_ID,
-      BUS_STOP_CIRCLE_LAYER_ID,
-      BUS_STOP_LABEL_LAYER_ID,
     ].filter((layerId) => map.getLayer(layerId))
     if (routeLayerIds.length > 0 && map.queryRenderedFeatures(
       event.point,
       { layers: routeLayerIds },
     ).length) return
+
+    // Stops below the zoom threshold stay transparent and Journey stops can be disabled, so a
+    // stop layer hit only owns the click when that stop is actually clickable.
+    const stopLayerIds = BUS_STOP_LAYER_IDS.filter((layerId) => map.getLayer(layerId))
+    if (stopLayerIds.length > 0 && map.queryRenderedFeatures(
+      event.point,
+      { layers: stopLayerIds },
+    ).some((feature) => isStopFeatureClickable(map, feature))) return
 
     options.onEmptyMapClick([event.lngLat.lng, event.lngLat.lat])
   }

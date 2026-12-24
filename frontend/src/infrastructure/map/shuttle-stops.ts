@@ -2,6 +2,7 @@ import {
   Marker,
   Popup,
   type CircleLayerSpecification,
+  type FilterSpecification,
   type Map as MapLibreMap,
   type MapMouseEvent,
   type SymbolLayerSpecification,
@@ -14,7 +15,21 @@ import { createBusStopPopupContent, type PopupContent } from './popup'
 export const BUS_STOP_MIN_ZOOM = 14
 export const BUS_STOP_SOURCE_ID = 'shuttle-stops'
 export const BUS_STOP_CIRCLE_LAYER_ID = 'shuttle-stop-circles'
-export const BUS_STOP_LABEL_LAYER_ID = 'shuttle-stop-labels'
+// Selected, Journey and focused stop names sit in their own layer above the rest so MapLibre
+// places them first; a dimmed neighbour can then never hide the label the rider is looking at.
+export const BUS_STOP_INACTIVE_LABEL_LAYER_ID = 'shuttle-stop-inactive-labels'
+export const BUS_STOP_ACTIVE_LABEL_LAYER_ID = 'shuttle-stop-active-labels'
+export const BUS_STOP_OBSTACLE_LAYER_ID = 'shuttle-stop-obstacles'
+export const BUS_STOP_OBSTACLE_IMAGE_ID = 'shuttle-stop-obstacle'
+// Exactly the stop circle (including border) so a label never collides with its own circle;
+// any larger box, or the default 2px icon-padding, reaches the label's own box and suppresses it.
+export const BUS_STOP_OBSTACLE_SIZE = 14
+/** Every rendered stop layer a map click can hit, bottom to top. */
+export const BUS_STOP_LAYER_IDS = [
+  BUS_STOP_CIRCLE_LAYER_ID,
+  BUS_STOP_INACTIVE_LABEL_LAYER_ID,
+  BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+] as const
 export const BUS_STOP_LABEL_TEXT_SIZE = 12
 // In ems: 12px from the stop coordinate clears the 7px marker radius by 5px.
 export const BUS_STOP_LABEL_RADIAL_OFFSET = 1
@@ -35,6 +50,46 @@ export const BUS_STOP_LABEL_LAYOUT: SymbolLayerSpecification['layout'] = {
   'text-size': BUS_STOP_LABEL_TEXT_SIZE,
   'text-allow-overlap': false,
   'text-ignore-placement': false,
+}
+
+// Circle layers are not collision obstacles for MapLibre placement, so this invisible icon layer
+// stands in for the stop circles. Placement runs top-down, so it sits above the label layers and
+// its icons are placed first, making the labels avoid the circles.
+export const BUS_STOP_OBSTACLE_LAYER: SymbolLayerSpecification = {
+  id: BUS_STOP_OBSTACLE_LAYER_ID,
+  type: 'symbol',
+  source: BUS_STOP_SOURCE_ID,
+  minzoom: BUS_STOP_MIN_ZOOM,
+  layout: {
+    'icon-image': BUS_STOP_OBSTACLE_IMAGE_ID,
+    'icon-padding': 0,
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': false,
+  },
+}
+
+function createTransparentObstacleImage(): {
+  width: number
+  height: number
+  data: Uint8Array
+} {
+  return {
+    width: BUS_STOP_OBSTACLE_SIZE,
+    height: BUS_STOP_OBSTACLE_SIZE,
+    data: new Uint8Array(BUS_STOP_OBSTACLE_SIZE * BUS_STOP_OBSTACLE_SIZE * 4),
+  }
+}
+
+export function getBusStopLabelFilters(
+  activeStopIds: ReadonlySet<string>,
+): { active: FilterSpecification; inactive: FilterSpecification | null } {
+  const active: FilterSpecification = [
+    'in',
+    ['get', 'stopId'],
+    ['literal', Array.from(activeStopIds).sort()],
+  ]
+  if (activeStopIds.size === 0) return { active, inactive: null }
+  return { active, inactive: ['!', active] as FilterSpecification }
 }
 
 type BusStopFeatureProperties = {
@@ -182,9 +237,9 @@ function createBusStopCircleLayer(palette: OverlayPalette): CircleLayerSpecifica
   }
 }
 
-function createBusStopLabelLayer(palette: OverlayPalette): SymbolLayerSpecification {
+function createBusStopLabelLayer(id: string, palette: OverlayPalette): SymbolLayerSpecification {
   return {
-    id: BUS_STOP_LABEL_LAYER_ID,
+    id,
     type: 'symbol',
     source: BUS_STOP_SOURCE_ID,
     layout: BUS_STOP_LABEL_LAYOUT,
@@ -250,6 +305,22 @@ type StopClickEvent = MapMouseEvent & {
   }>
 }
 
+/**
+ * True when a rendered stop feature is a stop the map currently accepts clicks for: its feature
+ * state exists, it is not disabled by a Journey, and it is either zoomed in or kept visible.
+ */
+export function isStopFeatureClickable(
+  map: MapLibreMap,
+  feature: { readonly id?: string | number; readonly properties?: Record<string, unknown> },
+): boolean {
+  const stopId = readFeatureStopId(feature)
+  if (stopId === null) return false
+  const stopState = map.getFeatureState({ source: BUS_STOP_SOURCE_ID, id: stopId }) as
+    Partial<BusStopFeatureState> | null | undefined
+  if (!stopState || stopState.disabled) return false
+  return map.getZoom() >= BUS_STOP_MIN_ZOOM || stopState.lowZoomVisible === true
+}
+
 export function createShuttleStopMarkers(
   map: MapLibreMap,
   busStops: readonly TransitStop[],
@@ -283,7 +354,10 @@ export function createShuttleStopMarkers(
 
   const ownsSource = !map.getSource(BUS_STOP_SOURCE_ID)
   const ownsCircleLayer = !map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)
-  const ownsLabelLayer = !map.getLayer(BUS_STOP_LABEL_LAYER_ID)
+  const ownsInactiveLabelLayer = !map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)
+  const ownsActiveLabelLayer = !map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
+  const ownsObstacleLayer = !map.getLayer(BUS_STOP_OBSTACLE_LAYER_ID)
+  const ownsObstacleImage = !map.hasImage(BUS_STOP_OBSTACLE_IMAGE_ID)
 
   if (ownsSource) {
     map.addSource(BUS_STOP_SOURCE_ID, {
@@ -293,7 +367,38 @@ export function createShuttleStopMarkers(
     })
   }
   if (ownsCircleLayer) map.addLayer(createBusStopCircleLayer(palette))
-  if (ownsLabelLayer) map.addLayer(createBusStopLabelLayer(palette))
+  if (ownsInactiveLabelLayer) map.addLayer(createBusStopLabelLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID, palette))
+  if (ownsActiveLabelLayer) map.addLayer(createBusStopLabelLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID, palette))
+  if (ownsObstacleImage) map.addImage(BUS_STOP_OBSTACLE_IMAGE_ID, createTransparentObstacleImage())
+  // Added last so it sits on top of the label layers and reserves the stop circles first.
+  if (ownsObstacleLayer) map.addLayer(BUS_STOP_OBSTACLE_LAYER)
+  let appliedLabelFilterKey: string | null = null
+
+  const getActiveLabelStopIds = (): Set<string> => {
+    const activeStopIds = new Set<string>()
+    if (state.journeyStopRoutes !== null) {
+      for (const stopId of state.journeyStopRoutes.keys()) activeStopIds.add(stopId)
+    } else if (state.selectedStopIds !== null) {
+      for (const stopId of state.selectedStopIds) activeStopIds.add(stopId)
+    }
+    for (const stopId of state.focusedStopIds) activeStopIds.add(stopId)
+    if (state.pinVisible && state.selectedStopId !== null) activeStopIds.add(state.selectedStopId)
+    return activeStopIds
+  }
+
+  const updateLabelFilters = (): void => {
+    const activeStopIds = getActiveLabelStopIds()
+    const key = Array.from(activeStopIds).sort().join('|')
+    if (key === appliedLabelFilterKey) return
+    appliedLabelFilterKey = key
+    const filters = getBusStopLabelFilters(activeStopIds)
+    if (map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)) {
+      map.setFilter(BUS_STOP_ACTIVE_LABEL_LAYER_ID, filters.active)
+    }
+    if (map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)) {
+      map.setFilter(BUS_STOP_INACTIVE_LABEL_LAYER_ID, filters.inactive)
+    }
+  }
 
   const computeStopState = (stopId: string): BusStopFeatureState => {
     const journeyRoutes = state.journeyStopRoutes?.get(stopId) ?? null
@@ -347,7 +452,9 @@ export function createShuttleStopMarkers(
 
   const ensurePopup = (): Popup => {
     if (popup) return popup
-    popup = new Popup({ closeButton: false, offset: 24 })
+    // MapLibre's default closeOnClick listener runs after ours in the same click and would close
+    // a popup opened for the stop just tapped, so clicks are closed here explicitly instead.
+    popup = new Popup({ closeButton: false, offset: 24, closeOnClick: false })
     popup.on('close', handlePopupClose)
     return popup
   }
@@ -368,6 +475,7 @@ export function createShuttleStopMarkers(
       map.setFeatureState({ source: BUS_STOP_SOURCE_ID, id: stop.id }, nextState)
       appliedStateKeys.set(stop.id, key)
     }
+    updateLabelFilters()
   }
 
   function openStopPopupInternal(stopId: string): boolean {
@@ -400,15 +508,21 @@ export function createShuttleStopMarkers(
     if (typeof Element !== 'undefined' && target instanceof Element && target.closest(
       '.maplibregl-marker, .maplibregl-popup, .maplibregl-control, .maplibregl-ctrl, .location-control',
     )) return
-    const layers = [BUS_STOP_CIRCLE_LAYER_ID, BUS_STOP_LABEL_LAYER_ID].filter((layerId) => (
-      map.getLayer(layerId)
-    ))
-    if (layers.length === 0) return
+    const closePopupForMapClick = (): void => {
+      if (popup?.isOpen()) popup.remove()
+    }
+    const layers = BUS_STOP_LAYER_IDS.filter((layerId) => map.getLayer(layerId))
+    if (layers.length === 0) {
+      closePopupForMapClick()
+      return
+    }
     const features = event.features ?? map.queryRenderedFeatures(event.point, { layers })
     const feature = features.find((candidate) => readFeatureStopId(candidate) !== null)
-    if (!feature) return
-    const stopId = readFeatureStopId(feature)
-    if (stopId === null || !stopById.has(stopId) || !isStopClickable(stopId)) return
+    const stopId = feature ? readFeatureStopId(feature) : null
+    if (stopId === null || !stopById.has(stopId) || !isStopClickable(stopId)) {
+      closePopupForMapClick()
+      return
+    }
     if (onStopSelected?.(stopId)) return
     if (currentPopupStopId === stopId && popup?.isOpen()) {
       popup.remove()
@@ -480,12 +594,19 @@ export function createShuttleStopMarkers(
         map.setPaintProperty(BUS_STOP_CIRCLE_LAYER_ID, 'circle-opacity', paint['circle-opacity'])
         map.setPaintProperty(BUS_STOP_CIRCLE_LAYER_ID, 'circle-stroke-opacity', paint['circle-stroke-opacity'])
       }
-      if (map.getLayer(BUS_STOP_LABEL_LAYER_ID)) {
+      if (map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)) {
         const paint = createBusStopLabelPaint(nextPalette)
-        map.setPaintProperty(BUS_STOP_LABEL_LAYER_ID, 'text-color', paint['text-color'])
-        map.setPaintProperty(BUS_STOP_LABEL_LAYER_ID, 'text-halo-color', paint['text-halo-color'])
-        map.setPaintProperty(BUS_STOP_LABEL_LAYER_ID, 'text-halo-width', paint['text-halo-width'])
-        map.setPaintProperty(BUS_STOP_LABEL_LAYER_ID, 'text-opacity', paint['text-opacity'])
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-color', paint['text-color'])
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-halo-color', paint['text-halo-color'])
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-halo-width', paint['text-halo-width'])
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-opacity', paint['text-opacity'])
+      }
+      if (map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)) {
+        const paint = createBusStopLabelPaint(nextPalette)
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-color', paint['text-color'])
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-halo-color', paint['text-halo-color'])
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-halo-width', paint['text-halo-width'])
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-opacity', paint['text-opacity'])
       }
     },
     dispose() {
@@ -497,8 +618,17 @@ export function createShuttleStopMarkers(
       disposePopupContent()
       if (popup?.isOpen()) popup.remove()
       popup = null
-      if (ownsLabelLayer && map.getLayer(BUS_STOP_LABEL_LAYER_ID)) {
-        map.removeLayer(BUS_STOP_LABEL_LAYER_ID)
+      if (ownsObstacleLayer && map.getLayer(BUS_STOP_OBSTACLE_LAYER_ID)) {
+        map.removeLayer(BUS_STOP_OBSTACLE_LAYER_ID)
+      }
+      if (ownsObstacleImage && map.hasImage(BUS_STOP_OBSTACLE_IMAGE_ID)) {
+        map.removeImage(BUS_STOP_OBSTACLE_IMAGE_ID)
+      }
+      if (ownsActiveLabelLayer && map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)) {
+        map.removeLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
+      }
+      if (ownsInactiveLabelLayer && map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)) {
+        map.removeLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)
       }
       if (ownsCircleLayer && map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)) {
         map.removeLayer(BUS_STOP_CIRCLE_LAYER_ID)

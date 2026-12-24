@@ -7,17 +7,24 @@ import { cleanup } from '@testing-library/react'
 import type { Map as MapLibreMap, Popup } from 'maplibre-gl'
 import type { TransitStop } from '@nusgo/shared/transit/types'
 import {
+  BUS_STOP_ACTIVE_LABEL_LAYER_ID,
   BUS_STOP_CIRCLE_LAYER_ID,
+  BUS_STOP_INACTIVE_LABEL_LAYER_ID,
   BUS_STOP_INACTIVE_OPACITY,
-  BUS_STOP_LABEL_LAYER_ID,
   BUS_STOP_LABEL_LAYOUT,
   BUS_STOP_MIN_ZOOM,
+  BUS_STOP_OBSTACLE_IMAGE_ID,
+  BUS_STOP_OBSTACLE_LAYER,
+  BUS_STOP_OBSTACLE_LAYER_ID,
+  BUS_STOP_OBSTACLE_SIZE,
   BUS_STOP_SOURCE_ID,
   createBusStopCirclePaint,
   createBusStopGeoJson,
   createBusStopLabelPaint,
   createShuttleStopMarkers,
+  getBusStopLabelFilters,
   isBusStopVisible,
+  isStopFeatureClickable,
 } from './shuttle-stops'
 import { createBusStopPopupContent, createPopupCoordinator } from './popup'
 
@@ -38,6 +45,7 @@ interface FakeMarker {
 }
 
 interface FakePopup {
+  readonly options: Record<string, unknown>
   open: boolean
   lngLat: unknown
   content: HTMLElement | null
@@ -89,8 +97,10 @@ vi.mock('maplibre-gl', () => {
       this.emit('close')
       return this
     })
+    readonly options: Record<string, unknown>
 
-    constructor() {
+    constructor(options: Record<string, unknown> = {}) {
+      this.options = options
       fakeState.popups.push(this as unknown as FakePopup)
     }
 
@@ -140,6 +150,8 @@ function createFakeMap(initial = {}) {
   const removedSources: string[] = []
   const removedLayers: string[] = []
   const paintCalls: Array<{ id: string; name: string; value: unknown }> = []
+  const filterCalls: Array<{ id: string; filter: unknown }> = []
+  const images = new Map<string, unknown>()
   const featureStates = new Map<string, Record<string, unknown>>()
   const featureStateCalls: Array<{ source: string; id: string; state: Record<string, unknown> }> = []
   const handlers = new Map<string, Set<(event: unknown) => void>>()
@@ -156,6 +168,19 @@ function createFakeMap(initial = {}) {
       removedSources.push(id)
     }),
     getLayer: vi.fn((id: string) => layers.get(id)),
+    hasImage: vi.fn((id: string) => images.has(id)),
+    addImage: vi.fn((id: string, image: unknown) => {
+      images.set(id, image)
+    }),
+    removeImage: vi.fn((id: string) => {
+      images.delete(id)
+    }),
+    setFilter: vi.fn((id: string, filter: unknown) => {
+      const layer = layers.get(id)
+      if (layer) layer.filter = filter
+      filterCalls.push({ id, filter })
+    }),
+    getFeatureState: vi.fn((target: { id: string }) => featureStates.get(String(target.id))),
     addLayer: vi.fn((layer: Record<string, unknown>) => {
       layers.set(String(layer.id), layer)
     }),
@@ -196,6 +221,8 @@ function createFakeMap(initial = {}) {
     paintCalls,
     featureStates,
     featureStateCalls,
+    filterCalls,
+    images,
     handlers,
     setRenderedFeatures: (features: typeof renderedFeatures) => {
       renderedFeatures = features
@@ -277,18 +304,31 @@ describe('createShuttleStopMarkers map layers', () => {
       properties: { stopId: canonicalStops[0].id, shortName: canonicalStops[0].shortName || canonicalStops[0].longName },
       geometry: { type: 'Point', coordinates: [canonicalStops[0].longitude, canonicalStops[0].latitude] },
     })
-    expect([...map.layers.keys()]).toEqual([BUS_STOP_CIRCLE_LAYER_ID, BUS_STOP_LABEL_LAYER_ID])
+    expect([...map.layers.keys()]).toEqual([
+      BUS_STOP_CIRCLE_LAYER_ID,
+      BUS_STOP_INACTIVE_LABEL_LAYER_ID,
+      BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+      BUS_STOP_OBSTACLE_LAYER_ID,
+    ])
     expect(map.layers.get(BUS_STOP_CIRCLE_LAYER_ID)).toMatchObject({
       type: 'circle',
       source: BUS_STOP_SOURCE_ID,
     })
     expect(map.layers.get(BUS_STOP_CIRCLE_LAYER_ID)?.minzoom).toBeUndefined()
-    expect(map.layers.get(BUS_STOP_LABEL_LAYER_ID)).toMatchObject({
-      type: 'symbol',
-      source: BUS_STOP_SOURCE_ID,
-      layout: BUS_STOP_LABEL_LAYOUT,
+    for (const layerId of [BUS_STOP_INACTIVE_LABEL_LAYER_ID, BUS_STOP_ACTIVE_LABEL_LAYER_ID]) {
+      expect(map.layers.get(layerId)).toMatchObject({
+        type: 'symbol',
+        source: BUS_STOP_SOURCE_ID,
+        layout: BUS_STOP_LABEL_LAYOUT,
+      })
+      expect(map.layers.get(layerId)?.minzoom).toBeUndefined()
+    }
+    // The obstacle sits above both label layers so MapLibre reserves stop circles first.
+    expect(map.layers.get(BUS_STOP_OBSTACLE_LAYER_ID)).toMatchObject(BUS_STOP_OBSTACLE_LAYER)
+    expect(map.images.get(BUS_STOP_OBSTACLE_IMAGE_ID)).toMatchObject({
+      width: BUS_STOP_OBSTACLE_SIZE,
+      height: BUS_STOP_OBSTACLE_SIZE,
     })
-    expect(map.layers.get(BUS_STOP_LABEL_LAYER_ID)?.minzoom).toBeUndefined()
     expect(map.map.on).toHaveBeenCalledTimes(1)
     expect(map.map.on).toHaveBeenCalledWith('click', expect.any(Function))
     expect(map.map.on).not.toHaveBeenCalledWith('zoom', expect.any(Function))
@@ -302,7 +342,7 @@ describe('createShuttleStopMarkers map layers', () => {
     const circle = map.layers.get(BUS_STOP_CIRCLE_LAYER_ID) as {
       paint: Record<string, unknown>
     }
-    const label = map.layers.get(BUS_STOP_LABEL_LAYER_ID) as {
+    const label = map.layers.get(BUS_STOP_ACTIVE_LABEL_LAYER_ID) as {
       layout: Record<string, unknown>
       paint: Record<string, unknown>
     }
@@ -417,6 +457,36 @@ describe('createShuttleStopMarkers map layers', () => {
     adapter.dispose()
   })
 
+  it('keeps selected, Journey and focused stop labels in the higher label layer', () => {
+    const map = createFakeMap()
+    const adapter = createShuttleStopMarkers(map.map, stops)
+    const activeFilter = () => map.layers.get(BUS_STOP_ACTIVE_LABEL_LAYER_ID)?.filter
+    const inactiveFilter = () => map.layers.get(BUS_STOP_INACTIVE_LABEL_LAYER_ID)?.filter
+
+    expect(inactiveFilter()).toBeNull()
+    expect(JSON.stringify(activeFilter())).toBe(JSON.stringify(['in', ['get', 'stopId'], ['literal', []]]))
+
+    adapter.setSelection(['STOP-A'], '#e3cf0e')
+    expect(activeFilter()).toEqual(['in', ['get', 'stopId'], ['literal', ['STOP-A']]])
+    expect(inactiveFilter()).toEqual(['!', ['in', ['get', 'stopId'], ['literal', ['STOP-A']]]])
+
+    // Focusing another stop keeps the selected label in the higher layer too.
+    expect(adapter.openStopPopup('STOP-B')).toBe(true)
+    expect(activeFilter()).toEqual(['in', ['get', 'stopId'], ['literal', ['STOP-A', 'STOP-B']]])
+    const filtersBefore = map.filterCalls.length
+    adapter.setSelection(['STOP-A'], '#e3cf0e')
+    expect(map.filterCalls).toHaveLength(filtersBefore)
+
+    adapter.setSelection(null)
+    adapter.setJourneyStops(new Map([['STOP-B', [{
+      routeId: 'A1',
+      routeName: 'A1',
+      color: '#123456',
+    }]]]))
+    expect(activeFilter()).toEqual(['in', ['get', 'stopId'], ['literal', ['STOP-B']]])
+    adapter.dispose()
+  })
+
   it('creates one popup on click, toggles it, switches stops and never opens for disabled journey stops', () => {
     const map = createFakeMap()
     const onStopSelected = vi.fn(() => false)
@@ -428,6 +498,7 @@ describe('createShuttleStopMarkers map layers', () => {
     expect(onStopSelected).toHaveBeenCalledWith('STOP-A')
     expect(fakeState.popups).toHaveLength(1)
     const popup = fakeState.popups[0]
+    expect(popup.options.closeOnClick).toBe(false)
     expect(popup.isOpen()).toBe(true)
     expect(popup.lngLat).toEqual([103.77, 1.3])
     expect(popup.content?.querySelector('.map-popup-title')?.textContent).toBe('Library')
@@ -474,6 +545,26 @@ describe('createShuttleStopMarkers map layers', () => {
     adapter.dispose()
   })
 
+  it('closes the open popup when a click hits no stop', () => {
+    const map = createFakeMap()
+    const adapter = createShuttleStopMarkers(map.map, stops)
+
+    clickStop(map, 'STOP-A')
+    const popup = fakeState.popups[0]
+    expect(popup.isOpen()).toBe(true)
+
+    map.setRenderedFeatures([])
+    map.fire('click', { point: { x: 10, y: 10 }, originalEvent: { target: null } })
+    expect(popup.isOpen()).toBe(false)
+
+    // A stop made transparent below the zoom threshold is not a stop click either.
+    adapter.openStopPopup('STOP-B')
+    map.setZoom(BUS_STOP_MIN_ZOOM - 1)
+    clickStop(map, 'STOP-A')
+    expect(popup.isOpen()).toBe(false)
+    adapter.dispose()
+  })
+
   it('leaves a stop selection to the owning panel instead of opening a popup', () => {
     const map = createFakeMap()
     const onStopSelected = vi.fn(() => true)
@@ -501,7 +592,13 @@ describe('createShuttleStopMarkers map layers', () => {
     adapter.dispose()
     adapter.dispose()
     expect(map.handlers.get('click')?.size).toBe(onClicks - 1)
-    expect(map.removedLayers).toEqual([BUS_STOP_LABEL_LAYER_ID, BUS_STOP_CIRCLE_LAYER_ID])
+    expect(map.removedLayers).toEqual([
+      BUS_STOP_OBSTACLE_LAYER_ID,
+      BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+      BUS_STOP_INACTIVE_LABEL_LAYER_ID,
+      BUS_STOP_CIRCLE_LAYER_ID,
+    ])
+    expect(map.images.has(BUS_STOP_OBSTACLE_IMAGE_ID)).toBe(false)
     expect(map.removedSources).toEqual([BUS_STOP_SOURCE_ID])
     expect(fakeState.popups[0].remove).toHaveBeenCalledOnce()
   })
@@ -516,7 +613,12 @@ describe('createShuttleStopMarkers map layers', () => {
 
     expect(map.paintCalls).toEqual(expect.arrayContaining([
       expect.objectContaining({
-        id: BUS_STOP_LABEL_LAYER_ID,
+        id: BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+        name: 'text-color',
+        value: expect.anything(),
+      }),
+      expect.objectContaining({
+        id: BUS_STOP_INACTIVE_LABEL_LAYER_ID,
         name: 'text-color',
         value: expect.anything(),
       }),
@@ -538,12 +640,16 @@ describe('createShuttleStopMarkers map layers', () => {
     const map = createFakeMap()
     map.sources.set(BUS_STOP_SOURCE_ID, { type: 'geojson' })
     map.layers.set(BUS_STOP_CIRCLE_LAYER_ID, { id: BUS_STOP_CIRCLE_LAYER_ID })
-    map.layers.set(BUS_STOP_LABEL_LAYER_ID, { id: BUS_STOP_LABEL_LAYER_ID })
+    map.layers.set(BUS_STOP_INACTIVE_LABEL_LAYER_ID, { id: BUS_STOP_INACTIVE_LABEL_LAYER_ID })
+    map.layers.set(BUS_STOP_ACTIVE_LABEL_LAYER_ID, { id: BUS_STOP_ACTIVE_LABEL_LAYER_ID })
+    map.layers.set(BUS_STOP_OBSTACLE_LAYER_ID, { id: BUS_STOP_OBSTACLE_LAYER_ID })
+    map.images.set(BUS_STOP_OBSTACLE_IMAGE_ID, { width: 14, height: 14 })
     const adapter = createShuttleStopMarkers(map.map, stops)
 
     adapter.dispose()
 
     expect(map.removedLayers).toEqual([])
+    expect(map.images.has(BUS_STOP_OBSTACLE_IMAGE_ID)).toBe(true)
     expect(map.removedSources).toEqual([])
   })
 })
@@ -578,6 +684,38 @@ describe('bus-stop helpers', () => {
 
   it('keeps the inactive stop opacity for dimmed labels and stops', () => {
     expect(BUS_STOP_INACTIVE_OPACITY).toBe(0.2)
+  })
+
+  it('splits active label stops from the rest and clears the rest filter when none are active', () => {
+    expect(getBusStopLabelFilters(new Set())).toEqual({
+      active: ['in', ['get', 'stopId'], ['literal', []]],
+      inactive: null,
+    })
+    const active = ['in', ['get', 'stopId'], ['literal', ['STOP-A']]]
+    expect(getBusStopLabelFilters(new Set(['STOP-A']))).toEqual({
+      active,
+      inactive: ['!', active],
+    })
+  })
+
+  it('accepts a stop click only for a rendered, enabled and visible stop', () => {
+    const map = createFakeMap()
+    map.setZoom(BUS_STOP_MIN_ZOOM)
+    const feature = { properties: { stopId: 'STOP-A' } }
+
+    expect(isStopFeatureClickable(map.map, feature)).toBe(false)
+
+    map.featureStates.set('STOP-A', { disabled: true, lowZoomVisible: true })
+    expect(isStopFeatureClickable(map.map, feature)).toBe(false)
+
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: false })
+    expect(isStopFeatureClickable(map.map, feature)).toBe(true)
+
+    map.setZoom(BUS_STOP_MIN_ZOOM - 1)
+    expect(isStopFeatureClickable(map.map, feature)).toBe(false)
+
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: true })
+    expect(isStopFeatureClickable(map.map, feature)).toBe(true)
   })
 })
 

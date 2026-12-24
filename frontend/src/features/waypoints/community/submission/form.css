@@ -614,11 +614,6 @@
   font: 600 var(--font-size-control)/1.3 var(--sans);
 }
 
-.community-waypoint-details-number-field {
-  display: flex;
-  min-width: 0;
-}
-
 .community-waypoint-details-input {
   width: 100%;
   min-width: 0;

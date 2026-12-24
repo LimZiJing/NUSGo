@@ -377,6 +377,24 @@ describe('CommunityWaypointSubmissionForm', () => {
     expect(props.onSubmit).not.toHaveBeenCalled()
   })
 
+  it('rejects a price typed with a comma instead of submitting a different amount', async () => {
+    const user = userEvent.setup()
+    const { props } = renderForm({ waypoint: printingWaypoint })
+
+    const price = await enterNumberInput(
+      user,
+      'Black and white price per page in Singapore dollars',
+      '0,05',
+    )
+    await user.type(screen.getByLabelText(/What needs correcting\?/), 'The price has changed.')
+    await user.click(screen.getByRole('button', { name: 'Send suggestion' }))
+
+    expect(price.value).toBe('0,05')
+    expect(price.getAttribute('aria-invalid')).toBe('true')
+    expect(submissionAlert()?.textContent).toContain('Enter a price with up to 2 decimal places.')
+    expect(props.onSubmit).not.toHaveBeenCalled()
+  })
+
   it.each([true, false])('opens collapsed details and focuses an invalid price (verified details: %s)', async (verified) => {
     const user = userEvent.setup()
     const { props } = renderForm({

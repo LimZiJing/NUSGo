@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { Collapsible } from '@base-ui/react/collapsible'
 import { Field } from '@base-ui/react/field'
 import { Input } from '@base-ui/react/input'
-import { NumberField } from '@base-ui/react/number-field'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import {
@@ -485,9 +484,6 @@ function PriceInput({
   readonly onChange: (value: string) => void
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
-  const trimmedValue = value.trim()
-  const parsedValue = trimmedValue === '' ? null : Number(trimmedValue)
-  const numberValue = parsedValue !== null && Number.isFinite(parsedValue) ? parsedValue : null
   const errorId = `${id}-error`
 
   return (
@@ -495,23 +491,22 @@ function PriceInput({
       <Field.Label className="community-waypoint-details-price-label" htmlFor={id}>{label}</Field.Label>
       <div className="community-waypoint-details-price-input-group">
         <span className="community-waypoint-details-currency" aria-hidden="true">S$</span>
-        <NumberField.Root
+        {/* A plain decimal input keeps the raw text, so a comma price such as 0,05 is rejected
+            instead of being parsed into a different amount. */}
+        <Input
+          ref={inputRef}
           id={id}
           name={name}
-          className="community-waypoint-details-number-field"
-          value={numberValue}
-          min={0}
-          step={0.01}
-          onValueChange={(nextValue) => onChange(nextValue === null ? '' : String(nextValue))}
-        >
-          <NumberField.Input
-            ref={inputRef}
-            className="community-waypoint-details-input"
-            aria-label={`${label} price per page in Singapore dollars`}
-            aria-describedby={error ? errorId : undefined}
-            placeholder=" "
-          />
-        </NumberField.Root>
+          type="text"
+          className="community-waypoint-details-input"
+          value={value}
+          inputMode="decimal"
+          autoComplete="off"
+          aria-label={`${label} price per page in Singapore dollars`}
+          aria-describedby={error ? errorId : undefined}
+          placeholder=" "
+          onChange={(event) => onChange(event.target.value)}
+        />
         {value && <IconButton
           variant="plain"
           className="community-waypoint-details-clear"

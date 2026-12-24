@@ -9,6 +9,8 @@ import type { TransitStop } from '@nusgo/shared/transit/types'
 import {
   BUS_STOP_ACTIVE_LABEL_LAYER_ID,
   BUS_STOP_CIRCLE_LAYER_ID,
+  BUS_STOP_HALO_LAYER_ID,
+  BUS_STOP_SHADOW_LAYER_ID,
   BUS_STOP_INACTIVE_LABEL_LAYER_ID,
   BUS_STOP_INACTIVE_OPACITY,
   BUS_STOP_LABEL_LAYOUT,
@@ -305,6 +307,8 @@ describe('createShuttleStopMarkers map layers', () => {
       geometry: { type: 'Point', coordinates: [canonicalStops[0].longitude, canonicalStops[0].latitude] },
     })
     expect([...map.layers.keys()]).toEqual([
+      BUS_STOP_SHADOW_LAYER_ID,
+      BUS_STOP_HALO_LAYER_ID,
       BUS_STOP_CIRCLE_LAYER_ID,
       BUS_STOP_INACTIVE_LABEL_LAYER_ID,
       BUS_STOP_ACTIVE_LABEL_LAYER_ID,
@@ -347,12 +351,10 @@ describe('createShuttleStopMarkers map layers', () => {
       paint: Record<string, unknown>
     }
 
-    expect(circle.paint['circle-radius']).toBe(6)
+    expect(circle.paint['circle-radius']).toBe(5)
     expect(circle.paint['circle-stroke-width']).toBe(2)
-    expect(JSON.stringify(circle.paint['circle-color'])).toContain('feature-state')
     expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('journeyColor')
-    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('hasSelectedColor')
-    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('#ffffff')
+    expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('selectedColor')
     expect(JSON.stringify(circle.paint['circle-stroke-color'])).toContain('nearby')
     expect(JSON.stringify(circle.paint['circle-opacity'])).toContain('lowZoomVisible')
     expect(JSON.stringify(circle.paint['circle-stroke-opacity'])).toContain('dimmed')
@@ -597,10 +599,28 @@ describe('createShuttleStopMarkers map layers', () => {
       BUS_STOP_ACTIVE_LABEL_LAYER_ID,
       BUS_STOP_INACTIVE_LABEL_LAYER_ID,
       BUS_STOP_CIRCLE_LAYER_ID,
+      BUS_STOP_HALO_LAYER_ID,
+      BUS_STOP_SHADOW_LAYER_ID,
     ])
     expect(map.images.has(BUS_STOP_OBSTACLE_IMAGE_ID)).toBe(false)
     expect(map.removedSources).toEqual([BUS_STOP_SOURCE_ID])
     expect(fakeState.popups[0].remove).toHaveBeenCalledOnce()
+  })
+
+  it('gives every stop a light centre and keeps Journey stops free of the selected outline', () => {
+    const map = createFakeMap()
+    const adapter = createShuttleStopMarkers(map.map, stops)
+    const paintOf = (id: string) => (map.layers.get(id) as { paint: Record<string, unknown> }).paint
+    const journey = ['boolean', ['feature-state', 'journey'], false]
+    const selected = ['boolean', ['feature-state', 'selected'], false]
+    const nearby = ['boolean', ['feature-state', 'nearby'], false]
+
+    expect(paintOf(BUS_STOP_CIRCLE_LAYER_ID)['circle-color'])
+      .toEqual(['case', ['any', journey, selected], '#f1f5f9', '#ffffff'])
+    expect(paintOf(BUS_STOP_HALO_LAYER_ID)['circle-radius']).toEqual(['case', selected, 8, nearby, 10, 0])
+    expect(paintOf(BUS_STOP_HALO_LAYER_ID)['circle-color'])
+      .toEqual(['case', selected, '#ffffff', nearby, '#1d4ed8', 'rgba(0, 0, 0, 0)'])
+    adapter.dispose()
   })
 
   it('recolours the stop layers after a document theme change', () => {
@@ -623,6 +643,11 @@ describe('createShuttleStopMarkers map layers', () => {
         value: expect.anything(),
       }),
       expect.objectContaining({
+        id: BUS_STOP_HALO_LAYER_ID,
+        name: 'circle-color',
+        value: expect.anything(),
+      }),
+      expect.objectContaining({
         id: BUS_STOP_CIRCLE_LAYER_ID,
         name: 'circle-stroke-color',
         value: expect.anything(),
@@ -632,13 +657,14 @@ describe('createShuttleStopMarkers map layers', () => {
     const circlePaint = createBusStopCirclePaint()
     expect(JSON.stringify(labelPaint['text-color'])).toContain('#e2e8f0')
     expect(JSON.stringify(circlePaint['circle-stroke-color'])).toContain('#60a5fa')
-    expect(JSON.stringify(circlePaint['circle-stroke-color'])).toContain('#0b1220')
     adapter.dispose()
   })
 
   it('does not remove a source or layers it does not own', () => {
     const map = createFakeMap()
     map.sources.set(BUS_STOP_SOURCE_ID, { type: 'geojson' })
+    map.layers.set(BUS_STOP_SHADOW_LAYER_ID, { id: BUS_STOP_SHADOW_LAYER_ID })
+    map.layers.set(BUS_STOP_HALO_LAYER_ID, { id: BUS_STOP_HALO_LAYER_ID })
     map.layers.set(BUS_STOP_CIRCLE_LAYER_ID, { id: BUS_STOP_CIRCLE_LAYER_ID })
     map.layers.set(BUS_STOP_INACTIVE_LABEL_LAYER_ID, { id: BUS_STOP_INACTIVE_LABEL_LAYER_ID })
     map.layers.set(BUS_STOP_ACTIVE_LABEL_LAYER_ID, { id: BUS_STOP_ACTIVE_LABEL_LAYER_ID })

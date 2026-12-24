@@ -5,7 +5,6 @@
   --theme-swatch-sakura: #b8798f;
   /* Map meaning stays stable across appearance palettes; themes may override these roles deliberately. */
   --map-marker-neutral: #64748b;
-  --map-stop-halo: #ffffff;
   --map-marker-surface: #fff;
   --map-location-dot: #4285f4;
   --map-stop-selected: #334155;

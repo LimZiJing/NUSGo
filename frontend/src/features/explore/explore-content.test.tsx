@@ -134,8 +134,7 @@ describe('ExploreContent', () => {
 
     const markup = renderPanel(state)
 
-    expect(markup).toContain('aria-label="Bus routes"')
-    expect(markup).toContain('back-button')
+    expect(markup).toMatch(/<div class="recipe-detail-back"><button[^>]*aria-label="Bus routes"[^>]*>.*?<span>Bus routes<\/span><\/button><\/div><div class="recipe-card recipe-detail-card/s)
     expect(markup).toContain('aria-hidden="true"')
     expect(markup).not.toContain('M19 12H5m7-7-7 7 7 7')
     expect(markup).not.toContain('←')

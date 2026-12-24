@@ -62,7 +62,8 @@ describe('StopsContent', () => {
     expect(order.map((label) => contentText.indexOf(label))).toEqual(
       [...order].map((label) => contentText.indexOf(label)).sort((a, b) => a - b),
     )
-    expect(detailCard?.querySelector('.stop-detail-header > .back-button')).toBeTruthy()
+    expect(detailCard?.previousElementSibling?.querySelector('.back-button')?.textContent).toBe('Stops')
+    expect(detailCard?.querySelector('.back-button')).toBeNull()
     expect(detailCard?.querySelector('.stop-detail-header .stop-identity')).toBeTruthy()
     expect(stopHeading.closest('.stop-identity')).toBeTruthy()
     expect(detailCard?.querySelector('.stop-identity-meta.recipe-detail-meta')?.textContent).toContain('Opposite')

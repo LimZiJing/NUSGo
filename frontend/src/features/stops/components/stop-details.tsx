@@ -40,9 +40,11 @@ export function StopDetails({
 
   return (
     <div className="stop-selection" data-testid="stop-detail">
+      <div className="recipe-detail-back">
+        <BackButton showDestination label={backLabel} onClick={onBackToStops} />
+      </div>
       <div className="recipe-card recipe-detail-card stop-detail-card">
         <div className="recipe-detail-header stop-detail-header">
-          <BackButton label={backLabel} onClick={onBackToStops} />
           <div className="stop-identity recipe-detail-identity">
             <div className="recipe-detail-heading">
               <span className="recipe-detail-icon" aria-hidden="true">

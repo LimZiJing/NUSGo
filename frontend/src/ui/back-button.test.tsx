@@ -17,4 +17,17 @@ describe('BackButton', () => {
     expect(button.textContent).toBe('')
     expect(button.querySelector('svg')).not.toBeNull()
   })
+
+  it.each([
+    ['Back to stops', 'Stops'],
+    ['Back to bus routes', 'Bus routes'],
+    ['Find venue', 'Find venue'],
+  ])('shows where "%s" goes and keeps the full accessible name', (label, destination) => {
+    render(<BackButton showDestination label={label} onClick={vi.fn()} />)
+
+    const button = screen.getByRole('button', { name: label })
+    expect(button.textContent).toBe(destination)
+    expect(button.getAttribute('data-variant')).toBe('quiet')
+    expect(button.querySelector('svg')).not.toBeNull()
+  })
 })

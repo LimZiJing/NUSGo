@@ -127,9 +127,13 @@ export function VenueDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
+      {backLabel && onBack && (
+        <div className="recipe-detail-back">
+          <BackButton showDestination label={backLabel} onClick={onBack} />
+        </div>
+      )}
       <div className="recipe-card recipe-detail-card venue-detail-card">
         <div className="recipe-detail-header venue-detail-header">
-          {backLabel && onBack && <BackButton label={backLabel} onClick={onBack} />}
           <div className="venue-detail-identity recipe-detail-identity">
             <div className="recipe-detail-heading">
               <span className="recipe-detail-icon" aria-hidden="true">
@@ -211,9 +215,13 @@ export function BuildingDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
+      {backLabel && onBack && (
+        <div className="recipe-detail-back">
+          <BackButton showDestination label={backLabel} onClick={onBack} />
+        </div>
+      )}
       <div className="recipe-card recipe-detail-card venue-detail-card">
         <div className="recipe-detail-header venue-detail-header">
-          {backLabel && onBack && <BackButton label={backLabel} onClick={onBack} />}
           <div className="venue-detail-identity recipe-detail-identity">
             <div className="recipe-detail-heading">
               <span className="recipe-detail-icon" aria-hidden="true">

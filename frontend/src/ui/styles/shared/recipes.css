@@ -75,24 +75,24 @@
   border-color: var(--detail-card-border);
 }
 
-/* Detail header: back control and the bare icon + title (22px, 20px on phones) share one row on every
-   viewport; meta/subname rows start under the icon column and sit tight below it. */
+/* Detail back row: the labelled back control sits above the detail card, its arrow in line with the
+   card's content (card border plus padding). The negative margin tightens the panel gap to the card. */
+.recipe-detail-back {
+  display: flex;
+  min-width: 0;
+  margin-bottom: -6px;
+  padding-inline-start: calc(var(--space-4) + 1px);
+}
+
+/* Detail header: the bare icon + title (22px, 20px on phones) fill the card's width; meta/subname
+   rows start on the same left edge and sit tight below. */
 .recipe-detail-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  align-items: start;
   min-width: 0;
 }
 
 .recipe-detail-header .recipe-detail-identity {
-  display: contents;
-}
-
-.recipe-detail-header .back-button {
-  grid-column: 1;
-  grid-row: 1;
+  gap: var(--space-1);
 }
 
 .recipe-detail-identity {
@@ -106,12 +106,6 @@
   min-width: 0;
   align-items: flex-start;
   gap: var(--space-2);
-}
-
-.recipe-detail-header .recipe-detail-heading {
-  grid-column: 2;
-  grid-row: 1;
-  margin-top: var(--space-1);
 }
 
 .recipe-detail-icon {
@@ -161,7 +155,6 @@
 }
 
 .recipe-detail-header .recipe-detail-meta {
-  grid-column: 2;
   min-width: 0;
 }
 

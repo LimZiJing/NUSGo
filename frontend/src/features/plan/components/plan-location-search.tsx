@@ -14,7 +14,6 @@ import { BackButton } from '../../../ui/back-button'
 import { Button, IconButton } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon } from '../../../ui/icons'
-import { getPlaceKindTone, getPlaceTone } from '../../../ui/place-tone'
 import { EndpointKindIcon } from './plan-endpoint-display'
 import { getEndpointKindLabel } from './plan-endpoint-labels'
 import type { OriginLocationRequestState } from './plan-trip-card'
@@ -263,9 +262,6 @@ export function PlanLocationSearch({
                 {group.rows.map((result) => {
                   const visibleLabel = getVisibleResultLabel(result)
                   const visibleDetail = getVisibleResultDetail(result)
-                  const tone = result.kind === 'personal-waypoint'
-                    ? getPlaceTone(result.detail)
-                    : getPlaceKindTone(result.kind)
                   return (
                     <Button
                       className="recipe-list-row plan-search-result"
@@ -274,7 +270,7 @@ export function PlanLocationSearch({
                       onClick={() => onSelect(result.endpoint)}
                       ariaLabel={`Set ${roleLabel.toLocaleLowerCase()} to ${getResultIdentityLabel(result)}`}
                     >
-                      <span className="plan-search-result-icon" data-place-tone={tone} aria-hidden="true">
+                      <span className="plan-search-result-icon" aria-hidden="true">
                         <EndpointKindIcon kind={result.endpoint.kind} venue={result.kind === 'room' || result.kind === 'food' ? result.venue : undefined} />
                       </span>
                       <span className="plan-search-result-text">

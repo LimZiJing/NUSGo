@@ -6,7 +6,6 @@ import type { PersonalWaypoint } from '../../../domain/waypoints/personal/person
 import { Button } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { BookmarkIcon, ChevronRightIcon, MapPinIcon } from '../../../ui/icons'
-import { getPlaceTone } from '../../../ui/place-tone'
 
 interface PlanSavedPlacesProps {
   readonly waypoints: readonly PersonalWaypoint[]
@@ -56,7 +55,7 @@ export function PlanSavedPlaces({ waypoints, onSelectDestination }: PlanSavedPla
                 key={category}
                 label={category}
                 className="plan-saved-chip"
-                leading={<span className="plan-saved-chip-dot" data-place-tone={getPlaceTone(category)} aria-hidden="true" />}
+                leading={<span className="plan-saved-chip-dot" aria-hidden="true" />}
                 pressed={activeCategory === category}
                 onClick={() => setCategoryFilter(activeCategory === category ? null : category)}
               />
@@ -65,28 +64,25 @@ export function PlanSavedPlaces({ waypoints, onSelectDestination }: PlanSavedPla
         )}
       </header>
       <div className="plan-saved-card">
-        {visibleItems.map(({ waypoint, endpoint }) => {
-          const tone = getPlaceTone(waypoint.category)
-          return (
-            <Button
-              key={waypoint.id}
-              type="button"
-              className="plan-saved-row"
-              ariaLabel={`Set destination to ${waypoint.name}, ${waypoint.category}`}
-              onClick={() => onSelectDestination(endpoint)}
-            >
-              <span className="plan-saved-pin" data-place-tone={tone} aria-hidden="true">
-                <MapPinIcon />
-              </span>
-              <strong className="plan-saved-name">{waypoint.name}</strong>
-              <span className="plan-saved-tag" data-place-tone={tone}>
-                <span className="plan-saved-dot" aria-hidden="true" />
-                <span>{waypoint.category}</span>
-              </span>
-              <ChevronRightIcon className="plan-saved-chevron" />
-            </Button>
-          )
-        })}
+        {visibleItems.map(({ waypoint, endpoint }) => (
+          <Button
+            key={waypoint.id}
+            type="button"
+            className="plan-saved-row"
+            ariaLabel={`Set destination to ${waypoint.name}, ${waypoint.category}`}
+            onClick={() => onSelectDestination(endpoint)}
+          >
+            <span className="plan-saved-pin" aria-hidden="true">
+              <MapPinIcon />
+            </span>
+            <strong className="plan-saved-name">{waypoint.name}</strong>
+            <span className="plan-saved-tag">
+              <span className="plan-saved-dot" aria-hidden="true" />
+              <span>{waypoint.category}</span>
+            </span>
+            <ChevronRightIcon className="plan-saved-chevron" />
+          </Button>
+        ))}
       </div>
     </section>
   )

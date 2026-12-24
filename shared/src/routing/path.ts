@@ -78,6 +78,8 @@ export interface PathEndpointLocation {
   readonly coordinate: TripCoordinate
 }
 
+export type JourneyNoPathReason = 'bus-not-started' | 'bus-ended' | 'service-hours-unavailable'
+
 export type ApiJourneyPlanningResponse =
   | {
       readonly outcome: 'paths'
@@ -87,6 +89,10 @@ export type ApiJourneyPlanningResponse =
   | {
       readonly outcome: 'no-path'
       readonly message?: string
+      /** Why no Journey could be planned, when the planner knows; lets the UI show a short label. */
+      readonly reason?: JourneyNoPathReason
+      /** Next shuttle service start when it is outside service hours, e.g. "tomorrow at 7:15 AM". */
+      readonly nextStartLabel?: string
     }
 
 export type ApiJourneyPlanningErrorCode = 'invalid_request' | 'not_ready' | 'planning_timeout' | 'provider_unavailable' | 'rate_limited'

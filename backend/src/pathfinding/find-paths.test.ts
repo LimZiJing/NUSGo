@@ -1364,6 +1364,8 @@ describe('findPaths', () => {
     })).rejects.toMatchObject({
       name: 'NoPathAvailableError',
       message: 'bus service has ended for today. It resumes tomorrow at 7:15 AM.',
+      reason: 'bus-ended',
+      nextStartLabel: 'tomorrow at 7:15 AM',
     })
   })
 

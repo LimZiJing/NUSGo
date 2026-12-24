@@ -153,6 +153,7 @@ export type {
   ApiJourneyPlanningResponse,
   ApiJourneyPlanningError,
   ApiJourneyPlanningErrorCode,
+  JourneyNoPathReason,
   PathGeometry,
   PathLeg,
   WalkingPathLeg,
@@ -172,6 +173,7 @@ export {
   getNextShuttleServiceStart,
   evaluateShuttleService,
   describeShuttleServiceUnavailable,
+  getShuttleServiceUnavailableReason,
 } from './transit/service-hours-policy.ts'
 export type {
   ShuttleServiceStatus,

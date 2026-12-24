@@ -7,6 +7,7 @@ import {
   type ShuttleServiceEvaluation,
   type ShuttleServiceWindow,
 } from '@nusgo/shared/transit/service-hours-policy'
+import type { JourneyNoPathReason } from '@nusgo/shared/routing/path'
 import type {
   BusWaitingTimeContext,
   BusWaitingTimeProvider,
@@ -45,9 +46,14 @@ export interface ApplyBusWaitsResult {
 }
 
 export class NoPathAvailableError extends Error {
-  constructor(message: string) {
+  readonly reason: JourneyNoPathReason
+  readonly nextStartLabel: string | null
+
+  constructor(message: string, reason: JourneyNoPathReason, nextStartLabel: string | null = null) {
     super(message)
     this.name = 'NoPathAvailableError'
+    this.reason = reason
+    this.nextStartLabel = nextStartLabel
   }
 }
 

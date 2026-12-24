@@ -5,7 +5,7 @@ import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { BuildingIndex } from './endpoints.ts'
 import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
-import type { ShuttleServiceWindow } from '@nusgo/shared/transit/service-hours-policy'
+import { getShuttleServiceUnavailableReason, type ShuttleServiceWindow } from '@nusgo/shared/transit/service-hours-policy'
 import {
   applyBusWaits,
   describeUnavailableBusService,
@@ -184,7 +184,12 @@ export async function findPaths(
   )
   if (signal.aborted) throw createAbortError()
   if (waitResult.unavailableService && !hasWalkingCandidate(waitResult.search.rankedCandidates)) {
-    throw new NoPathAvailableError(describeUnavailableBusService(waitResult.unavailableService))
+    const evaluation = waitResult.unavailableService
+    throw new NoPathAvailableError(
+      describeUnavailableBusService(evaluation),
+      getShuttleServiceUnavailableReason(evaluation),
+      evaluation.nextStartLabel,
+    )
   }
 
   let geometry

@@ -6,17 +6,26 @@ import { describe, expect, it } from 'vitest'
 const stylesDirectory = dirname(fileURLToPath(import.meta.url))
 const styles = readFileSync(resolve(stylesDirectory, 'plan-content.css'), 'utf8')
 
-describe('mobile Plan panel scrolling styles', () => {
-  it('keeps the panel vertically scrollable and fits the trip card in its scrollport', () => {
+describe('Plan panel layout styles', () => {
+  it('keeps the scroll panel aligned on both sides of the sheet and clears the shared scroll offsets', () => {
     expect(styles).toMatch(
-      /\.navigation-panel\s+\.plan-content-panel\s*{[^}]*overflow-x:\s*clip;[^}]*overflow-y:\s*auto;[^}]*scrollbar-gutter:\s*auto;/s,
+      /\.navigation-panel\s+\.plan-content-panel\s*{[^}]*margin-inline-end:\s*0;[^}]*padding-inline:\s*var\(--space-3\);[^}]*overflow-x:\s*clip;[^}]*overflow-y:\s*auto;[^}]*scrollbar-gutter:\s*auto;/s,
     )
     expect(styles).toMatch(
-      /\.plan-trip-card,\s*\.plan-location-search\s*{[^}]*width:\s*calc\(100%\s*-\s*var\(--space-3\)\);[^}]*margin-inline:\s*var\(--space-3\)\s+0;/s,
+      /\.navigation-column\s+\.plan-content-panel\s*{[^}]*margin-inline-end:\s*0;[^}]*padding-inline:\s*var\(--space-3\);/s,
     )
-    expect(styles).toMatch(
-      /\.navigation-panel\s+\.plan-content-panel\s+\.journey-results\s*{[^}]*width:\s*calc\(100%\s*-\s*var\(--space-3\)\);[^}]*margin-inline-start:\s*var\(--space-3\);[^}]*box-sizing:\s*border-box;/s,
-    )
+    expect(styles).not.toMatch(/width:\s*calc\(100%\s*-\s*var\(--space-3\)\)/)
+    expect(styles).not.toMatch(/margin-inline:\s*var\(--space-3\)\s+0/)
+    expect(styles).not.toMatch(/margin-inline-end:\s*calc\(-1\s*\*\s*var\(--space-2\)\)/)
+  })
+
+  it('styles the saved places block as a header, filter chips and one rounded card', () => {
+    expect(styles).toMatch(/\.plan-saved-chips\s*{[^}]*margin-inline-start:\s*auto;[^}]*overflow-x:\s*auto;/s)
+    expect(styles).toMatch(/\.plan-saved-card\s*{[^}]*max-height:\s*168px;/s)
+    expect(styles).toMatch(/\.plan-saved-card\s*{[^}]*border-radius:\s*var\(--radius-card\);/s)
+    expect(styles).toMatch(/\.plan-saved-card\s*{[^}]*overflow-y:\s*auto;/s)
+    expect(styles).toMatch(/\.button\.plan-saved-row\s*{[^}]*width:\s*100%;[^}]*border:\s*0;[^}]*border-radius:\s*0;/s)
+    expect(styles).toMatch(/\.chip\.plan-saved-chip\s*{[^}]*position:\s*relative;[^}]*min-height:\s*28px;/s)
   })
 
   it('keeps Plan search filter chips compact with a 36px hit area', () => {

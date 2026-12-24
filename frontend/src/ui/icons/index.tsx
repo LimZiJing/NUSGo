@@ -9,6 +9,7 @@ import {
   Bell,
   BellOff,
   BellRing,
+  Bookmark,
   CakeSlice,
   Printer,
   Building2,
@@ -127,6 +128,10 @@ export function BellOffIcon(props: IconProps) {
 
 export function BellRingIcon(props: IconProps) {
   return renderDecorativeIcon(BellRing, props)
+}
+
+export function BookmarkIcon(props: IconProps) {
+  return renderDecorativeIcon(Bookmark, props)
 }
 
 export function ChevronDownIcon(props: IconProps) {

@@ -381,25 +381,45 @@ describe('PlanContent trip card', () => {
     expect(screen.getByText('Could not update your location. Using your earlier position.')).toBeTruthy()
   })
 
-  it('shows up to three saved places in saved order and sets the destination', async () => {
+  it('shows saved places in a filtered card and sets the destination', async () => {
     const user = userEvent.setup()
-    const savedWaypoints: PersonalWaypoint[] = Array.from({ length: 4 }, (_, index) => ({
-      ...personalWaypoints[0],
-      id: `00000000-0000-4000-8000-00000000004${index + 1}`,
-      name: `Saved place ${index + 1}`,
-    }))
+    const savedWaypoints: PersonalWaypoint[] = [
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000041', name: 'Saved place 1', category: 'Study spots' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000042', name: 'Saved place 2', category: 'Study spots' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000043', name: 'Saved place 3', category: 'Food' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000044', name: 'Saved place 4', category: 'Food' },
+    ]
     render(<TripHarness personalWaypoints={savedWaypoints} />)
 
     const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
-    const rows = within(savedPlaces).getAllByRole('button')
-    expect(rows).toHaveLength(3)
-    expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual([
-      'Set destination to Saved place 1, Rest areas',
-      'Set destination to Saved place 2, Rest areas',
-      'Set destination to Saved place 3, Rest areas',
+    expect(within(savedPlaces).getByRole('heading', { name: 'Saved' })).toBeTruthy()
+    const rowButtons = () => within(savedPlaces).getAllByRole('button', { name: /^Set destination to/ })
+    expect(rowButtons()).toHaveLength(4)
+    expect(rowButtons().map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Set destination to Saved place 1, Study spots',
+      'Set destination to Saved place 2, Study spots',
+      'Set destination to Saved place 3, Food',
+      'Set destination to Saved place 4, Food',
     ])
-    await user.click(rows[0])
-    expect(screen.getByRole('button', { name: 'Destination: Saved place 1. Change destination' })).toBeTruthy()
+
+    await user.click(within(savedPlaces).getByRole('button', { name: 'Food' }))
+    expect(rowButtons().map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Set destination to Saved place 3, Food',
+      'Set destination to Saved place 4, Food',
+    ])
+    await user.click(rowButtons()[0])
+    expect(screen.getByRole('button', { name: 'Destination: Saved place 3. Change destination' })).toBeTruthy()
+
+    await user.click(within(savedPlaces).getByRole('button', { name: 'All' }))
+    expect(rowButtons()).toHaveLength(4)
+  })
+
+  it('hides the category filter when every saved place shares one category', () => {
+    render(<TripHarness personalWaypoints={personalWaypoints} />)
+
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    expect(within(savedPlaces).getAllByRole('button', { name: /^Set destination to/ })).toHaveLength(1)
+    expect(within(savedPlaces).queryByRole('group', { name: 'Filter saved places by category' })).toBeNull()
   })
 
   it('hides saved places when none exist or while searching', async () => {

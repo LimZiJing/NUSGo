@@ -16,12 +16,12 @@ describe('overlay theme', () => {
     expect(getDocumentTheme()).toBe('light')
   })
 
-  it('gives dark stop labels light text on a dark halo', () => {
+  it('swaps light and dark between the stop sign plate and its lettering by theme', () => {
     document.documentElement.style.setProperty('--map-basemap-tone', 'light')
     const light = getOverlayPalette()
     document.documentElement.style.setProperty('--map-basemap-tone', 'dark')
     const dark = getOverlayPalette()
-    expect(light.stopText).toBe('#0f172a')
+    expect(light.stopText).toBe('#334155')
     expect(dark.stopText).not.toBe(light.stopText)
     expect(dark.stopHalo).not.toBe(light.stopHalo)
     expect(dark.routeBase).not.toBe(light.routeBase)

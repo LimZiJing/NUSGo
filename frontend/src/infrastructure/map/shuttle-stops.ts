@@ -9,6 +9,11 @@ import {
 } from 'maplibre-gl'
 import type { TransitStop } from '@nusgo/shared/transit/types'
 import { getOverlayPalette, type OverlayPalette } from './overlay-theme'
+import {
+  STOP_LABEL_SIGN_LAYOUT,
+  addStopLabelSignImage,
+  removeStopLabelSignImage,
+} from './stop-label-sign'
 import type { TripEndpoint, TripEndpointRole } from '../../domain/trip/types'
 import { createBusStopPopupContent, type PopupContent } from './popup'
 
@@ -35,8 +40,9 @@ export const BUS_STOP_LAYER_IDS = [
   BUS_STOP_ACTIVE_LABEL_LAYER_ID,
 ] as const
 export const BUS_STOP_LABEL_TEXT_SIZE = 12
-// In ems: 12px from the stop coordinate clears the 7px marker radius by 5px.
-export const BUS_STOP_LABEL_RADIAL_OFFSET = 1
+// In ems. The sign plate reaches about 5px past the text towards the stop, so a
+// smaller offset makes it collide with the obstacle and hides every label.
+export const BUS_STOP_LABEL_RADIAL_OFFSET = 1.4
 export const BUS_STOP_INACTIVE_OPACITY = 0.2
 const BUS_STOP_SHADOW_COLOUR = '#0f172a'
 
@@ -49,8 +55,9 @@ export interface JourneyStopRoute {
 export const BUS_STOP_LABEL_LAYOUT: SymbolLayerSpecification['layout'] = {
   'text-variable-anchor': ['top', 'bottom'],
   'text-radial-offset': BUS_STOP_LABEL_RADIAL_OFFSET,
+  ...STOP_LABEL_SIGN_LAYOUT,
   'text-field': ['get', 'shortName'],
-  'text-font': ['Noto Sans Regular'],
+  'text-font': ['Noto Sans Bold'],
   'text-padding': 2,
   'text-size': BUS_STOP_LABEL_TEXT_SIZE,
   'text-allow-overlap': false,
@@ -236,19 +243,23 @@ export function createBusStopLabelPaint(
   palette: OverlayPalette = getOverlayPalette(),
 ): NonNullable<SymbolLayerSpecification['paint']> {
   return {
-    'text-color': [
+    // Building names are plain dark text on a pale halo. A stop name swaps those two colours: the
+    // text colour fills a sign plate and the halo colour letters it, so the two never look alike.
+    'icon-color': [
       'case',
       ['all', featureFlag('dimmed'), featureFlag('journey')],
       palette.stopTextMuted,
       palette.stopText,
-    ] as NonNullable<SymbolLayerSpecification['paint']>['text-color'],
-    'text-halo-color': [
+    ] as NonNullable<SymbolLayerSpecification['paint']>['icon-color'],
+    'icon-halo-color': [
       'case',
       featureFlag('dimmed'),
       palette.stopHaloFaded,
       palette.stopHalo,
-    ] as NonNullable<SymbolLayerSpecification['paint']>['text-halo-color'],
-    'text-halo-width': 2,
+    ] as NonNullable<SymbolLayerSpecification['paint']>['icon-halo-color'],
+    'icon-halo-width': 1,
+    'icon-opacity': opacityExpression() as NonNullable<SymbolLayerSpecification['paint']>['icon-opacity'],
+    'text-color': palette.stopHalo,
     'text-opacity': opacityExpression() as NonNullable<SymbolLayerSpecification['paint']>['text-opacity'],
   }
 }
@@ -379,6 +390,7 @@ export function createShuttleStopMarkers(
   const ownsInactiveLabelLayer = !map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)
   const ownsActiveLabelLayer = !map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
   const ownsObstacleLayer = !map.getLayer(BUS_STOP_OBSTACLE_LAYER_ID)
+  const ownsSignImage = addStopLabelSignImage(map)
   const ownsObstacleImage = !map.hasImage(BUS_STOP_OBSTACLE_IMAGE_ID)
 
   if (ownsSource) {
@@ -630,16 +642,16 @@ export function createShuttleStopMarkers(
       }
       if (map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)) {
         const paint = createBusStopLabelPaint(nextPalette)
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'icon-color', paint['icon-color'])
+        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'icon-halo-color', paint['icon-halo-color'])
         map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-color', paint['text-color'])
-        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-halo-color', paint['text-halo-color'])
-        map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-halo-width', paint['text-halo-width'])
         map.setPaintProperty(BUS_STOP_ACTIVE_LABEL_LAYER_ID, 'text-opacity', paint['text-opacity'])
       }
       if (map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)) {
         const paint = createBusStopLabelPaint(nextPalette)
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'icon-color', paint['icon-color'])
+        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'icon-halo-color', paint['icon-halo-color'])
         map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-color', paint['text-color'])
-        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-halo-color', paint['text-halo-color'])
-        map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-halo-width', paint['text-halo-width'])
         map.setPaintProperty(BUS_STOP_INACTIVE_LABEL_LAYER_ID, 'text-opacity', paint['text-opacity'])
       }
     },
@@ -655,6 +667,7 @@ export function createShuttleStopMarkers(
       if (ownsObstacleLayer && map.getLayer(BUS_STOP_OBSTACLE_LAYER_ID)) {
         map.removeLayer(BUS_STOP_OBSTACLE_LAYER_ID)
       }
+      if (ownsSignImage) removeStopLabelSignImage(map)
       if (ownsObstacleImage && map.hasImage(BUS_STOP_OBSTACLE_IMAGE_ID)) {
         map.removeImage(BUS_STOP_OBSTACLE_IMAGE_ID)
       }

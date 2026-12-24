@@ -28,6 +28,7 @@ import {
   isBusStopVisible,
   isStopFeatureClickable,
 } from './shuttle-stops'
+import { STOP_LABEL_SIGN_IMAGE_ID } from './stop-label-sign'
 import { createBusStopPopupContent, createPopupCoordinator } from './popup'
 
 const fakeState = vi.hoisted(() => ({
@@ -364,9 +365,9 @@ describe('createShuttleStopMarkers map layers', () => {
     expect(label.layout['text-radial-offset']).toBeGreaterThanOrEqual(1)
     expect(label.layout['text-size']).toBe(12)
     expect(label.layout['text-allow-overlap']).toBe(false)
-    expect(JSON.stringify(label.paint['text-color'])).toContain('dimmed')
-    expect(JSON.stringify(label.paint['text-halo-color'])).toContain('dimmed')
-    expect(label.paint['text-halo-width']).toBe(2)
+    expect(JSON.stringify(label.paint['icon-color'])).toContain('dimmed')
+    expect(JSON.stringify(label.paint['icon-halo-color'])).toContain('dimmed')
+    expect(label.paint['icon-halo-width']).toBe(1)
     expect(JSON.stringify(label.paint['text-opacity'])).toContain('feature-state')
     adapter.dispose()
   })
@@ -603,6 +604,7 @@ describe('createShuttleStopMarkers map layers', () => {
       BUS_STOP_SHADOW_LAYER_ID,
     ])
     expect(map.images.has(BUS_STOP_OBSTACLE_IMAGE_ID)).toBe(false)
+    expect(map.images.has(STOP_LABEL_SIGN_IMAGE_ID)).toBe(false)
     expect(map.removedSources).toEqual([BUS_STOP_SOURCE_ID])
     expect(fakeState.popups[0].remove).toHaveBeenCalledOnce()
   })
@@ -655,7 +657,7 @@ describe('createShuttleStopMarkers map layers', () => {
     ]))
     const labelPaint = createBusStopLabelPaint()
     const circlePaint = createBusStopCirclePaint()
-    expect(JSON.stringify(labelPaint['text-color'])).toContain('#e2e8f0')
+    expect(JSON.stringify(labelPaint['icon-color'])).toContain('#e2e8f0')
     expect(JSON.stringify(circlePaint['circle-stroke-color'])).toContain('#60a5fa')
     adapter.dispose()
   })

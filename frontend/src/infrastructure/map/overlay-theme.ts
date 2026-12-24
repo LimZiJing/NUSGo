@@ -21,7 +21,7 @@ export interface OverlayPalette {
 const LIGHT_PALETTE: OverlayPalette = {
   routeBase: '#64748b',
   routeCasing: '#ffffff',
-  stopText: '#0f172a',
+  stopText: '#334155',
   stopTextMuted: '#64748b',
   stopHalo: '#ffffff',
   stopHaloFaded: 'rgba(255, 255, 255, 0.2)',

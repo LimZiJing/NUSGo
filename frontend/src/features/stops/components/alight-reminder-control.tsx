@@ -61,7 +61,7 @@ function unavailableStatus(
 
 function ReminderError({ message }: { readonly message: string }) {
   return (
-    <p className="stop-reminder-error" role="alert">
+    <p className="recipe-error-banner stop-reminder-error" role="alert">
       {message ? (
         <>
           <TriangleAlertIcon size={16} />
@@ -202,7 +202,7 @@ export function AlightReminderControl({
       {blocked ? (
         <div
           ref={blockedBannerRef}
-          className="stop-reminder--status"
+          className="recipe-error-banner stop-reminder--status"
           role="status"
           tabIndex={-1}
         >

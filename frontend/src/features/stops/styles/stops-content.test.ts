@@ -97,14 +97,16 @@ describe('stop row styles', () => {
   it('sizes the reminder route picker to its content and styles the alert as a full-width banner', () => {
     const popup = rule(styles, '.stop-reminder-options-popup')
     const error = rule(styles, '.stop-reminder-error')
+    const recipes = readFileSync(resolve(stylesDirectory, '../../../ui/styles/shared/recipes.css'), 'utf8')
+    const banner = rule(recipes, '.recipe-error-banner')
 
     expect(popup).toMatch(/width:\s*max-content;/)
     expect(popup).not.toMatch(/min-width:\s*160px/)
     expect(popup).toMatch(/max-width:\s*min\(260px, calc\(100vw - 32px\)\);/)
     expect(styles).not.toMatch(/\.stop-reminder-options-label/)
     expect(error).toMatch(/flex:\s*1 1 100%;/)
-    expect(error).toMatch(/background:\s*var\(--status-error-surface\);/)
-    expect(error).toMatch(/border:\s*1px solid color-mix/)
+    expect(banner).toMatch(/background:\s*var\(--status-error-surface\);/)
+    expect(banner).toMatch(/border:\s*1px solid color-mix/)
   })
 
   it('styles the Opp metadata pill tonal with a 36px hit area and keeps the pressed reminder state', () => {

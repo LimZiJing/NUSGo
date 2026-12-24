@@ -632,25 +632,85 @@ describe('JourneyResults', () => {
     expect(markup).toContain(`>${expected} · `)
   })
 
-  it.each([
-    ['loading', 'Calculating recommended Journey…'],
-    ['no-route', 'No complete estimated Journey is available'],
-    ['failed', 'Journey calculation is unavailable right now'],
-  ] as const)('announces the %s state', (status, message) => {
+  it('announces the loading state without an error banner', () => {
+    const markup = renderExpandedMarkup(
+      <JourneyResults
+        state={{ status: 'loading', path: null, candidates: [], error: null }}
+        venues={venues}
+        networkIndex={networkIndex}
+      />,
+    )
+
+    expect(markup).toContain('Calculating journey…')
+    expect(markup).toContain('role="status"')
+    expect(markup).not.toContain('recipe-error-banner')
+  })
+
+  it('shows a short, terse error banner when the calculation fails', () => {
+    const markup = renderExpandedMarkup(
+      <JourneyResults
+        state={{ status: 'failed', path: null, candidates: [], error: 'Unable to plan journey' }}
+        venues={venues}
+        networkIndex={networkIndex}
+      />,
+    )
+
+    expect(markup).toContain('role="alert"')
+    expect(markup).toContain('recipe-error-banner')
+    expect(markup).toContain("Couldn't calculate journey")
+    expect(markup).toContain('lucide-triangle-alert')
+    expect(markup).not.toContain('Journey calculation is unavailable right now')
+  })
+
+  it('uses a short generic label and keeps the server sentence in the tooltip when no reason is known', () => {
     const markup = renderExpandedMarkup(
       <JourneyResults
         state={{
-          status,
+          status: 'no-route',
           path: null,
           candidates: [],
-          error: status === 'failed' ? 'Unable to plan journey' : null,
+          error: 'No complete estimated Journey is available. Bus options may be excluded when timing data is missing.',
         }}
         venues={venues}
         networkIndex={networkIndex}
       />,
     )
 
-    expect(markup).toContain(message)
-    expect(markup).toContain('role="status"')
+    expect(markup).toContain('role="alert"')
+    expect(markup).toContain('recipe-error-banner')
+    expect(markup).toContain('>No journey found<')
+    expect(markup).not.toContain('>No complete estimated Journey is available')
+    expect(markup).toContain('title="No complete estimated Journey is available')
   })
+
+  it.each([
+    ['bus-not-started', 'tomorrow at 7:15 AM', 'Bus not running yet', 'Starts tomorrow at 7:15 AM'],
+    ['bus-ended', 'tomorrow at 7:15 AM', 'Bus service ended', 'Resumes tomorrow at 7:15 AM'],
+    ['bus-ended', null, 'Bus service ended', null],
+    ['service-hours-unavailable', null, 'Bus hours unavailable', null],
+  ] as const)(
+    'maps the %s reason to a short label and detail',
+    (noPathReason, nextStartLabel, label, detail) => {
+      const markup = renderExpandedMarkup(
+        <JourneyResults
+          state={{
+            status: 'no-route',
+            path: null,
+            candidates: [],
+            error: 'bus service is outside service hours',
+            noPathReason,
+            nextStartLabel,
+          }}
+          venues={venues}
+          networkIndex={networkIndex}
+        />,
+      )
+
+      expect(markup).toContain(`>${label}<`)
+      if (detail) expect(markup).toContain(`>${detail}<`)
+      // The raw server sentence stays in the tooltip, never as visible copy.
+      expect(markup).not.toContain('>bus service is outside service hours<')
+      expect(markup).toContain('title="bus service is outside service hours"')
+    },
+  )
 })

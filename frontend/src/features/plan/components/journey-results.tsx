@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { TransitIndex } from '../../../domain/transit'
 import { formatDuration } from '../../../domain/trip/duration-format'
 import type { Path } from '@nusgo/shared/routing/path'
-import type { ScoredPathCandidate } from '@nusgo/shared/routing/path'
+import type { JourneyNoPathReason, ScoredPathCandidate } from '@nusgo/shared/routing/path'
 import type { BuildingIndex } from '../../../domain/venue/building-index'
 import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { TripRequest } from '../../../domain/trip/types'
-import { BuildingIcon, BusIcon, FootprintsIcon, MapPinIcon, RoomIcon } from '../../../ui/icons'
+import { BuildingIcon, BusIcon, FootprintsIcon, MapPinIcon, RoomIcon, TriangleAlertIcon } from '../../../ui/icons'
 import { VenueIcon } from '../../../ui/venue-icon'
 import { getFoodTypeLabel } from '../../../domain/venue/food'
 import { DisclosureChevron } from '../../../ui/disclosure-chevron'
@@ -30,6 +30,8 @@ export interface JourneyResultsState {
   readonly displayedCandidates?: readonly ScoredPathCandidate[]
   readonly selectedCandidateKey?: string | null
   readonly error: string | null
+  readonly noPathReason?: JourneyNoPathReason | null
+  readonly nextStartLabel?: string | null
 }
 
 interface JourneyResultsProps {
@@ -200,23 +202,58 @@ function getJourneyLegEntries(
   ))
 }
 
+function getNoPathCopy(
+  reason: JourneyNoPathReason | null | undefined,
+  nextStartLabel: string | null | undefined,
+): { readonly label: string; readonly detail: string | null } {
+  if (reason === 'bus-not-started') {
+    return {
+      label: 'Bus not running yet',
+      detail: nextStartLabel ? `Starts ${nextStartLabel}` : null,
+    }
+  }
+  if (reason === 'bus-ended') {
+    return {
+      label: 'Bus service ended',
+      detail: nextStartLabel ? `Resumes ${nextStartLabel}` : null,
+    }
+  }
+  if (reason === 'service-hours-unavailable') {
+    return { label: 'Bus hours unavailable', detail: null }
+  }
+  return { label: 'No journey found', detail: null }
+}
+
+function JourneyErrorBanner({
+  label,
+  detail = null,
+  title,
+}: {
+  readonly label: string
+  readonly detail?: string | null
+  readonly title?: string
+}) {
+  return (
+    <p className="recipe-error-banner journey-error" role="alert" title={title}>
+      <TriangleAlertIcon size={16} aria-hidden="true" />
+      <span className="journey-error-copy">
+        <span className="journey-error-label">{label}</span>
+        {detail && <span className="journey-error-detail">{detail}</span>}
+      </span>
+    </p>
+  )
+}
+
 function renderJourneyStatus(state: JourneyResultsState) {
   if (state.status === 'loading') {
-    return <p className="recipe-status-row journey-status" role="status" aria-live="polite">Calculating recommended Journey…</p>
+    return <p className="recipe-status-row journey-status" role="status" aria-live="polite">Calculating journey…</p>
   }
   if (state.status === 'no-route') {
-    return (
-      <p className="recipe-status-row journey-status" role="status" aria-live="polite">
-        {state.error ?? 'No complete estimated Journey is available. Bus options may be excluded when timing data is missing.'}
-      </p>
-    )
+    const { label, detail } = getNoPathCopy(state.noPathReason, state.nextStartLabel)
+    return <JourneyErrorBanner label={label} detail={detail} title={state.error ?? undefined} />
   }
   if (state.status === 'failed') {
-    return (
-      <p className="recipe-status-row journey-status" role="status" aria-live="polite">
-        Journey calculation is unavailable right now. Please try again later.
-      </p>
-    )
+    return <JourneyErrorBanner label="Couldn't calculate journey" title={state.error ?? undefined} />
   }
   return null
 }
@@ -264,6 +301,8 @@ export function JourneyResults({
       path: null,
       candidates: [],
       error: null,
+      noPathReason: state.noPathReason ?? null,
+      nextStartLabel: state.nextStartLabel ?? null,
     })
   }
   const selectedCandidateKey = selectedKey!

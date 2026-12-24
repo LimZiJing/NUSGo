@@ -349,7 +349,10 @@ describe('PlanContent trip card', () => {
       {...controls}
       originLocationRequest={{ status: 'error', error: 'Location is unavailable. Try again.' }}
     />)
-    expect(screen.getByText('Location is unavailable. Try again.')).toBeTruthy()
+    const locationError = screen.getByRole('alert')
+    expect(locationError.textContent).toContain('Location is unavailable. Try again.')
+    expect(locationError.className).toContain('recipe-error-banner')
+    expect(locationError.querySelector('svg')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry current location' })).toBeTruthy()
 
     rerender(<PlanContent
@@ -688,5 +691,46 @@ describe('Plan view Journey result', () => {
     expect(markup).toContain('Recommended')
     expect(markup).not.toMatch(/\b\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2}\b/)
     expect(markup).toContain('Walk')
+  })
+
+  it('shows a Journey error above saved places and keeps saved first while idle', () => {
+    const tripRequest: TripRequest = {
+      origin: { kind: 'venue', id: 'COM1-0210' },
+      destination: { kind: 'stop', id: 'STOP-A' },
+    }
+    const { rerender } = render(
+      <PlanContent
+        {...noopControls}
+        tripRequest={tripRequest}
+        venues={venues}
+        networkIndex={networkIndex}
+        personalWaypoints={personalWaypoints}
+        path={{
+          status: 'failed',
+          path: null,
+          candidates: [],
+          error: 'Unable to plan journey',
+        }}
+      />,
+    )
+
+    const errorBanner = screen.getByRole('alert')
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    expect(errorBanner.textContent).toContain("Couldn't calculate journey")
+    expect(errorBanner.className).toContain('recipe-error-banner')
+    expect(errorBanner.compareDocumentPosition(savedPlaces) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    rerender(
+      <PlanContent
+        {...noopControls}
+        tripRequest={tripRequest}
+        venues={venues}
+        networkIndex={networkIndex}
+        personalWaypoints={personalWaypoints}
+        path={{ status: 'idle', path: null, candidates: [], error: null }}
+      />,
+    )
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
   })
 })

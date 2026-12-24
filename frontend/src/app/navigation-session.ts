@@ -481,10 +481,14 @@ export function createNavigationSession(
                   displayedCandidates,
                   selectedCandidateKey: recommended.candidateKey,
                   error: null,
+                  noPathReason: null,
+                  nextStartLabel: null,
                 }
               : {
                   ...createJourneyStateWithStatus('no-route'),
                   error: planningResult.outcome === 'no-path' ? planningResult.message ?? null : null,
+                  noPathReason: planningResult.outcome === 'no-path' ? planningResult.reason ?? null : null,
+                  nextStartLabel: planningResult.outcome === 'no-path' ? planningResult.nextStartLabel ?? null : null,
                 },
           })
         })
@@ -503,6 +507,8 @@ export function createNavigationSession(
               displayedCandidates: [],
               selectedCandidateKey: null,
               error: 'Unable to plan journey',
+              noPathReason: null,
+              nextStartLabel: null,
             },
           })
           console.error('Journey planning failed:', error)

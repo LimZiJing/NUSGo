@@ -13,7 +13,7 @@ import type { PersonalWaypoint } from '../../../domain/waypoints/personal/person
 import { BackButton } from '../../../ui/back-button'
 import { Button, IconButton } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
-import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon } from '../../../ui/icons'
+import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon, TriangleAlertIcon } from '../../../ui/icons'
 import { EndpointKindIcon } from './plan-endpoint-display'
 import { getEndpointKindLabel } from './plan-endpoint-labels'
 import type { OriginLocationRequestState } from './plan-trip-card'
@@ -227,8 +227,9 @@ export function PlanLocationSearch({
         {searchStatus}
       </p>
       {role === 'origin' && originLocationRequest.error && (
-        <p className="recipe-status-row plan-trip-location-status" role="status" aria-live="polite">
-          {originLocationRequest.error}
+        <p className="recipe-error-banner plan-trip-location-status" role="alert">
+          <TriangleAlertIcon size={16} aria-hidden="true" />
+          <span>{originLocationRequest.error}</span>
         </p>
       )}
       {otherEndpointLabel && (

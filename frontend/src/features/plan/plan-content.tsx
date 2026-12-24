@@ -133,10 +133,6 @@ export function PlanContent({
         {!searchRole && (
           // On the mobile sheet only this region scrolls, so the trip card stays put above it.
           <div className="plan-results">
-            <PlanSavedPlaces
-              waypoints={personalWaypoints}
-              onSelectDestination={(endpoint) => form.onSelectEndpoint('destination', endpoint)}
-            />
             {form.validationMessage && (
               <div className="plan-content-footer">
                 <p className="recipe-status-row plan-validation" role="status" aria-live="polite" aria-atomic="true">
@@ -158,6 +154,10 @@ export function PlanContent({
               tripRequest={tripRequest}
               onSelectCandidate={onSelectJourneyOption}
               onFitSelected={onFitSelectedJourney}
+            />
+            <PlanSavedPlaces
+              waypoints={personalWaypoints}
+              onSelectDestination={(endpoint) => form.onSelectEndpoint('destination', endpoint)}
             />
           </div>
         )}

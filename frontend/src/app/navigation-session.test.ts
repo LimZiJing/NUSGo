@@ -312,6 +312,8 @@ describe('navigation session', () => {
         displayedCandidates: [],
         selectedCandidateKey: null,
         error: null,
+        noPathReason: null,
+        nextStartLabel: null,
       },
       location: { status: 'disabled', latestFix: null },
       originLocationRequest: { status: 'idle', error: null },
@@ -501,6 +503,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
 
     session.searchPaths()
@@ -511,6 +515,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     const path = createPath({ kind: 'stop', id: 'STOP-A' })
     planning.resolve(createPlanningResult(path))
@@ -672,6 +678,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     expect(dependencies.map.setJourneyOptions).toHaveBeenLastCalledWith([], null)
     expect(pathfinder).toHaveBeenCalledOnce()
@@ -697,6 +705,32 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: 'Unable to plan journey',
+      noPathReason: null,
+      nextStartLabel: null,
+    })
+  })
+
+  it('publishes the no-path reason and next start label for a no-route result', async () => {
+    const pathfinder = vi.fn(async () => ({
+      outcome: 'no-path' as const,
+      message: 'bus service has ended for today. It resumes tomorrow at 7:15 AM.',
+      reason: 'bus-ended' as const,
+      nextStartLabel: 'tomorrow at 7:15 AM',
+    }))
+    const dependencies = createDependencies({ pathfinder })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.setTripEndpoint('origin', { kind: 'venue', id: 'COM1' })
+    session.setTripEndpoint('destination', { kind: 'stop', id: 'STOP-A' })
+    session.searchPaths()
+    await waitForState(session, (state) => state.path.status === 'no-route')
+
+    expect(session.getState().path).toMatchObject({
+      status: 'no-route',
+      error: 'bus service has ended for today. It resumes tomorrow at 7:15 AM.',
+      noPathReason: 'bus-ended',
+      nextStartLabel: 'tomorrow at 7:15 AM',
     })
   })
 
@@ -736,6 +770,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     expect(dependencies.map.setJourneyOptions).toHaveBeenLastCalledWith([], null)
   })

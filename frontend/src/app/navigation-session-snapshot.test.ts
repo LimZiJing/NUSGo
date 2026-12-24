@@ -47,6 +47,8 @@ function makeJourneyState(paths: readonly Path[]): JourneyState {
     ),
     selectedCandidateKey: candidates[0]?.candidateKey ?? null,
     error: null,
+    noPathReason: null,
+    nextStartLabel: null,
   }
 }
 

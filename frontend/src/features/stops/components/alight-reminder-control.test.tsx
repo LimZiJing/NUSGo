@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ReminderState } from '../../../domain/push/push-notifications'
@@ -159,8 +159,81 @@ describe('AlightReminderControl', () => {
     expect(screen.getByText('Notifications blocked')).toBeTruthy()
     expect(screen.getByText('Allow notifications in browser settings.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Remind me/ })).toBeNull()
-    expect(screen.queryByRole('alert')).toBeNull()
+    // The persistent alert announces the failed change beside the blocked banner.
+    expect(screen.getByRole('alert').textContent).toBe('Notifications blocked — no reminder saved.')
     expect(document.querySelector('.stop-reminder--status .stop-reminder-error')).toBeNull()
+  })
+
+  it('keeps focus on the same bell after choosing a route chip enables the reminder', async () => {
+    const user = userEvent.setup()
+    const enable = vi.fn()
+    const { rerender } = renderControl(reminderState({ enable }))
+    const button = screen.getByRole('button', { name: 'Remind me: choose a route' })
+
+    await user.click(button)
+    await user.click(screen.getByRole('button', { name: 'Remind me for route A1' }))
+    expect(enable).toHaveBeenCalledExactlyOnceWith('A1', 120)
+    expect(document.activeElement).toBe(button)
+
+    rerender(
+      <AlightReminderControl
+        stopId="COM3"
+        routes={routes}
+        reminder={reminderState({
+          enable,
+          permission: 'granted',
+          watchedRouteId: 'A1',
+          watchedLeadTimeSeconds: 120,
+        })}
+      />,
+    )
+    const activeButton = screen.getByRole('button', { name: 'Stop reminder for route A1' })
+    expect(activeButton).toBe(button)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('keeps the alert region mounted and focuses the blocked banner when permission is refused', async () => {
+    const user = userEvent.setup()
+    const enable = vi.fn()
+    const { rerender } = renderControl(reminderState({ enable }))
+    const alert = screen.getByRole('alert')
+    expect(alert.textContent).toBe('')
+
+    await user.click(screen.getByRole('button', { name: 'Remind me: choose a route' }))
+    await user.click(screen.getByRole('button', { name: 'Remind me for route A1' }))
+    rerender(
+      <AlightReminderControl
+        stopId="COM3"
+        routes={routes}
+        reminder={reminderState({
+          enable,
+          permission: 'denied',
+          errorMessage: 'Notifications blocked — no reminder saved.',
+        })}
+      />,
+    )
+
+    expect(screen.getByText('Notifications blocked')).toBeTruthy()
+    expect(screen.getByRole('alert')).toBe(alert)
+    expect(alert.textContent).toBe('Notifications blocked — no reminder saved.')
+    const banner = document.querySelector<HTMLElement>('.stop-reminder--status')
+    expect(banner).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(banner))
+  })
+
+  it('keeps the bell focusable but inert while a change is in flight', async () => {
+    const user = userEvent.setup()
+    const enable = vi.fn()
+    renderControl(reminderState({ enable, busy: true }))
+
+    const button = screen.getByRole('button', { name: 'Remind me: choose a route' })
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect((button as HTMLButtonElement).disabled).toBe(false)
+    button.focus()
+    await user.keyboard('{Enter}')
+
+    expect(enable).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(button)
   })
 
   it('shows a short unavailable status when reminders are unsupported', () => {

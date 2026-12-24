@@ -1,5 +1,5 @@
 import { Popover } from '@base-ui/react/popover'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import { DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS } from '@nusgo/shared/push/reminders'
 import { Button } from '../../../ui/button'
@@ -88,8 +88,20 @@ export function AlightReminderControl({
   // One entry per route: a stop can list the same route as both live and scheduled.
   const options = [...new Map(routes.map((route) => [route.routeId, route])).values()]
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const blockedBannerRef = useRef<HTMLDivElement>(null)
 
   const blocked = unavailableStatus(reminder.availability, reminder.permission)
+  const wasBlockedRef = useRef(blocked !== null)
+  useEffect(() => {
+    const wasBlocked = wasBlockedRef.current
+    wasBlockedRef.current = blocked !== null
+    if (blocked === null || wasBlocked) return
+    // A refusal replaces the focused bell with this banner; keep keyboard users on what replaced it.
+    if (document.activeElement === null || document.activeElement === document.body) {
+      blockedBannerRef.current?.focus()
+    }
+  }, [blocked])
   const watchedRouteId = reminder.watchedRouteId
   const canToggle = blocked === null && (watchedRouteId !== null || options.length > 0)
   const detailId = `stop-reminder-description-${stopId}`
@@ -99,52 +111,58 @@ export function AlightReminderControl({
   const description = watchedRouteId
     ? `Reminding for route ${watchedRouteId}. One alert, ${describeLeadTime(effectiveLeadTime)} before arrival.`
     : `One alert, ${describeLeadTime(effectiveLeadTime)} before arrival.`
-
-  if (blocked) {
-    return (
-      <div className="stop-reminder stop-reminder--status" role="status">
-        <span className="stop-reminder-status-icon" aria-hidden="true">{blocked.icon}</span>
-        <div className="stop-reminder-status-copy">
-          <p className="stop-reminder-status-label">{blocked.label}</p>
-          <p className={blocked.showDetail ? 'stop-reminder-status-detail' : 'visually-hidden'}>
-            {blocked.detail}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!canToggle) return null
-
   const routeId = options[0]?.routeId ?? ''
   const multiRoute = options.length > 1
+  const pickerAvailable = multiRoute && !watchedRouteId
+  const pickerOpen = optionsOpen && pickerAvailable
+  // Busy and missing-route states announce unavailability but keep the same button element in place,
+  // so focus is never dropped by a swapped control.
+  const interactionDisabled = reminder.busy || (!watchedRouteId && routeId === '')
   const buttonLabel = reminder.busy ? 'Working' : watchedRouteId ? `Reminding · ${watchedRouteId}` : 'Remind me'
   const buttonAriaLabel = watchedRouteId
     ? `Stop reminder for route ${watchedRouteId}`
     : multiRoute ? 'Remind me: choose a route' : `Remind me before route ${routeId} arrives`
   const buttonIcon = watchedRouteId ? <BellRingIcon size={16} /> : <BellIcon size={16} />
 
-  const reminderAction = multiRoute && !watchedRouteId ? (
-    <Popover.Root open={optionsOpen} onOpenChange={setOptionsOpen}>
+  const handleActionClick = (event: MouseEvent<HTMLButtonElement>): void => {
+    if (interactionDisabled) {
+      event.preventDefault()
+      return
+    }
+    if (pickerAvailable) return
+    if (watchedRouteId) reminder.disable()
+    else reminder.enable(routeId, leadTimeSeconds)
+  }
+
+  const reminderAction = (
+    <Popover.Root
+      open={pickerOpen}
+      onOpenChange={(open) => {
+        if (!pickerAvailable || interactionDisabled) return
+        setOptionsOpen(open)
+      }}
+    >
       <Popover.Trigger
         render={(
           <Button
+            ref={buttonRef}
             className="stop-reminder-action"
             label={buttonLabel}
             ariaLabel={buttonAriaLabel}
             title={description}
             variant="secondary"
             icon={buttonIcon}
-            disabled={reminder.busy || routeId === ''}
+            ariaDisabled={interactionDisabled}
             busy={reminder.busy}
+            pressed={watchedRouteId !== null}
             ariaDescribedBy={detailId}
-            expanded={optionsOpen}
-            controls={`stop-reminder-options-${stopId}`}
-            onClick={() => undefined}
+            expanded={pickerAvailable ? pickerOpen : undefined}
+            controls={pickerAvailable ? `stop-reminder-options-${stopId}` : undefined}
+            onClick={handleActionClick}
           />
         )}
       />
-      {optionsOpen && (
+      {pickerOpen && (
         <Popover.Portal>
           <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
             <Popover.Popup
@@ -164,6 +182,8 @@ export function AlightReminderControl({
                     onClick={() => {
                       setOptionsOpen(false)
                       reminder.enable(route.routeId, leadTimeSeconds)
+                      // The chip unmounts with the picker; keep focus on the bell that opened it.
+                      buttonRef.current?.focus()
                     }}
                   />
                 ))}
@@ -173,27 +193,35 @@ export function AlightReminderControl({
         </Popover.Portal>
       )}
     </Popover.Root>
-  ) : (
-    <Button
-      className="stop-reminder-action"
-      label={buttonLabel}
-      ariaLabel={buttonAriaLabel}
-      title={description}
-      variant="secondary"
-      icon={buttonIcon}
-      disabled={reminder.busy || (!watchedRouteId && routeId === '')}
-      busy={reminder.busy}
-      pressed={watchedRouteId !== null}
-      ariaDescribedBy={detailId}
-      onClick={watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
-    />
   )
+
+  if (!blocked && !canToggle) return null
 
   return (
     <div className="stop-reminder">
-      <div className="stop-reminder-row recipe-detail-action-slot">{reminderAction}</div>
-      <span id={detailId} className="visually-hidden">{description}</span>
-      {/* The live region is always mounted and starts empty so a failed change is announced. */}
+      {blocked ? (
+        <div
+          ref={blockedBannerRef}
+          className="stop-reminder--status"
+          role="status"
+          tabIndex={-1}
+        >
+          <span className="stop-reminder-status-icon" aria-hidden="true">{blocked.icon}</span>
+          <div className="stop-reminder-status-copy">
+            <p className="stop-reminder-status-label">{blocked.label}</p>
+            <p className={blocked.showDetail ? 'stop-reminder-status-detail' : 'visually-hidden'}>
+              {blocked.detail}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="stop-reminder-row recipe-detail-action-slot">{reminderAction}</div>
+          <span id={detailId} className="visually-hidden">{description}</span>
+        </>
+      )}
+      {/* The live region stays mounted in both branches, starting empty, so a failed change that
+          flips capability to blocked is still announced instead of mounting a filled alert late. */}
       <ReminderError message={reminder.errorMessage} />
     </div>
   )

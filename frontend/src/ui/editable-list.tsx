@@ -49,17 +49,22 @@ interface KeyboardReorderState {
   readonly itemId: string
   readonly startIndex: number
   readonly currentIndex: number
+  /** Item ids at pickup time, so a changed order drops the unfinished move. */
+  readonly orderKey: string
+}
+
+function getItemsOrderKey(items: readonly EditableListItem[]): string {
+  return items.map(({ id }) => id).join('\u0000')
 }
 
 interface EditableListRowProps {
   readonly item: EditableListItem
-  readonly index: number
   readonly editing: boolean
   readonly canReorder: boolean
   readonly keyboardReorderActive: boolean
   readonly keyboardReordering: boolean
   readonly instructionsId: string
-  readonly onHandleKeyDown: (itemId: string, index: number, event: KeyboardEvent<HTMLButtonElement>) => void
+  readonly onHandleKeyDown: (itemId: string, event: KeyboardEvent<HTMLButtonElement>) => void
   readonly registerHandleRef: (itemId: string, element: HTMLButtonElement | null) => void
   readonly onRemove: (itemId: string) => void
   readonly rowRef?: Ref<HTMLLIElement>
@@ -69,7 +74,6 @@ interface EditableListRowProps {
 
 function EditableListRow({
   item,
-  index,
   editing,
   canReorder,
   keyboardReorderActive,
@@ -109,7 +113,7 @@ function EditableListRow({
             icon={<GripVerticalIcon />}
             variant="quiet"
             onClick={() => undefined}
-            onKeyDown={(event) => onHandleKeyDown(item.id, index, event)}
+            onKeyDown={(event) => onHandleKeyDown(item.id, event)}
             ariaDescribedBy={instructionsId}
             ariaKeyShortcuts="Space Enter ArrowUp ArrowDown Escape"
             disabled={handleDisabled}
@@ -137,17 +141,14 @@ function EditableListRow({
 }
 
 function SortableEditableListRow({
-  item,
   index,
   ...props
-}: EditableListRowProps) {
-  const { ref, handleRef, isDragging } = useSortable({ id: item.id, index })
+}: EditableListRowProps & { readonly index: number }) {
+  const { ref, handleRef, isDragging } = useSortable({ id: props.item.id, index })
 
   return (
     <EditableListRow
       {...props}
-      item={item}
-      index={index}
       rowRef={ref}
       sortableHandleRef={handleRef}
       isDragging={isDragging}
@@ -172,9 +173,21 @@ export function EditableList({
 }: EditableListProps) {
   const instructionsId = useId()
   const [keyboardReorder, setKeyboardReorder] = useState<KeyboardReorderState | null>(null)
+  const [dragging, setDragging] = useState(false)
   const handleRefs = useRef(new Map<string, HTMLButtonElement>())
   const pendingReorderFocusRef = useRef<string | null>(null)
   const reorderEnabled = editing && (canReorder ?? items.length > 1)
+  const orderKey = getItemsOrderKey(items)
+  const activeKeyboardReorder = keyboardReorder
+    && reorderEnabled
+    && keyboardReorder.orderKey === orderKey
+    && keyboardReorder.startIndex >= 0
+    && keyboardReorder.currentIndex >= 0
+    && keyboardReorder.startIndex < items.length
+    && keyboardReorder.currentIndex < items.length
+    && items.some(({ id }) => id === keyboardReorder.itemId)
+    ? keyboardReorder
+    : null
 
   useLayoutEffect(() => {
     const itemId = pendingReorderFocusRef.current
@@ -190,26 +203,26 @@ export function EditableList({
 
   const handleReorderKeyDown = (
     itemId: string,
-    index: number,
     event: KeyboardEvent<HTMLButtonElement>,
   ): void => {
     if (!reorderEnabled) return
-    const item = items.find(({ id }) => id === itemId)
-    if (!item) return
+    const startIndex = items.findIndex(({ id }) => id === itemId)
+    const item = items[startIndex]
+    if (!item || startIndex < 0) return
     const isSpaceKey = event.key === ' ' || event.key === 'Space' || event.code === 'Space'
 
-    if (keyboardReorder) {
-      if (keyboardReorder.itemId !== itemId) return
+    if (activeKeyboardReorder) {
+      if (activeKeyboardReorder.itemId !== itemId) return
 
       if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
         event.preventDefault()
         const direction = event.key === 'ArrowUp' ? -1 : 1
-        const currentIndex = Math.max(0, Math.min(items.length - 1, keyboardReorder.currentIndex + direction))
-        if (currentIndex === keyboardReorder.currentIndex) {
+        const currentIndex = Math.max(0, Math.min(items.length - 1, activeKeyboardReorder.currentIndex + direction))
+        if (currentIndex === activeKeyboardReorder.currentIndex) {
           onAnnounce?.(`${item.title} is at position ${currentIndex + 1} of ${items.length}.`)
           return
         }
-        setKeyboardReorder({ ...keyboardReorder, currentIndex })
+        setKeyboardReorder({ ...activeKeyboardReorder, currentIndex })
         onAnnounce?.(`${item.title}, position ${currentIndex + 1} of ${items.length}.`)
         return
       }
@@ -223,9 +236,9 @@ export function EditableList({
 
       if (isSpaceKey || event.key === 'Enter') {
         event.preventDefault()
-        const targetIndex = keyboardReorder.currentIndex
+        const targetIndex = activeKeyboardReorder.currentIndex
         setKeyboardReorder(null)
-        if (targetIndex === keyboardReorder.startIndex) {
+        if (targetIndex === activeKeyboardReorder.startIndex) {
           onAnnounce?.(`${item.title} remains at position ${targetIndex + 1} of ${items.length}.`)
           return
         }
@@ -241,12 +254,12 @@ export function EditableList({
 
     if (!isSpaceKey && event.key !== 'Enter') return
     event.preventDefault()
-    setKeyboardReorder({ itemId, startIndex: index, currentIndex: index })
-    onAnnounce?.(`Picked up ${item.title}, position ${index + 1} of ${items.length}. Use the arrow keys to move it. Press Enter or Space to save, or Escape to cancel.`)
+    setKeyboardReorder({ itemId, startIndex, currentIndex: startIndex, orderKey })
+    onAnnounce?.(`Picked up ${item.title}, position ${startIndex + 1} of ${items.length}. Use the arrow keys to move it. Press Enter or Space to save, or Escape to cancel.`)
   }
 
-  const previewItems = keyboardReorder
-    ? arrayMove([...items], keyboardReorder.startIndex, keyboardReorder.currentIndex)
+  const previewItems = activeKeyboardReorder
+    ? arrayMove([...items], activeKeyboardReorder.startIndex, activeKeyboardReorder.currentIndex)
     : items
 
   const handleDragEnd = (event: DragEndEvent): void => {
@@ -284,28 +297,39 @@ export function EditableList({
     onAnnounce?.(`${item.title} moved to position ${targetIndex + 1} of ${items.length}.`)
   }
 
+  const ownsEscape = activeKeyboardReorder !== null || (dragging && reorderEnabled)
+
+  // Drop a pickup whose item vanished or whose list left edit mode, so it can't crash or linger.
+  // Adjusting state during render is React's documented reset-on-prop-change pattern.
+  const [resetGuard, setResetGuard] = useState({ orderKey, reorderEnabled })
+  if (resetGuard.orderKey !== orderKey || resetGuard.reorderEnabled !== reorderEnabled) {
+    setResetGuard({ orderKey, reorderEnabled })
+    if (keyboardReorder !== null) setKeyboardReorder(null)
+    if (dragging && !reorderEnabled) setDragging(false)
+  }
+
   const list = (
     <ul
       className={joinClassNames('editable-list', className)}
       tabIndex={listTabIndex}
       data-editing={editing ? 'true' : 'false'}
+      data-owns-escape={ownsEscape ? 'true' : undefined}
       aria-label={ariaLabel}
     >
       {previewItems.map((item, index) => {
         const rowProps = {
           item,
-          index,
           editing,
           canReorder: reorderEnabled,
-          keyboardReorderActive: Boolean(keyboardReorder && keyboardReorder.itemId !== item.id),
-          keyboardReordering: keyboardReorder?.itemId === item.id,
+          keyboardReorderActive: Boolean(activeKeyboardReorder && activeKeyboardReorder.itemId !== item.id),
+          keyboardReordering: activeKeyboardReorder?.itemId === item.id,
           instructionsId,
           onHandleKeyDown: handleReorderKeyDown,
           registerHandleRef,
           onRemove,
         }
         return reorderEnabled
-          ? <SortableEditableListRow key={item.id} {...rowProps} />
+          ? <SortableEditableListRow key={item.id} index={index} {...rowProps} />
           : <EditableListRow key={item.id} {...rowProps} />
       })}
     </ul>
@@ -319,7 +343,18 @@ export function EditableList({
         </p>
       )}
       {reorderEnabled
-        ? <DragDropProvider sensors={[PointerSensor]} onDragEnd={handleDragEnd}>{list}</DragDropProvider>
+        ? (
+            <DragDropProvider
+              sensors={[PointerSensor]}
+              onDragStart={() => setDragging(true)}
+              onDragEnd={(event) => {
+                setDragging(false)
+                handleDragEnd(event)
+              }}
+            >
+              {list}
+            </DragDropProvider>
+          )
         : list}
     </>
   )

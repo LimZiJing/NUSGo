@@ -138,7 +138,7 @@ function SettingsSearchResults({
           onClick={() => onSelect(section.id)}
         >
           <span className="settings-search-result-row">
-            <span className="settings-search-result-icon" aria-hidden="true">{section.icon}</span>
+            <span className="settings-search-result-icon menu-icon-tile" aria-hidden="true">{section.icon}</span>
             <span className="settings-search-result-label">{section.label}</span>
             <ChevronRightIcon className="settings-search-result-chevron" size={16} aria-hidden="true" />
           </span>

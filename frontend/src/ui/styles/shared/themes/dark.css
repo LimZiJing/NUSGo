@@ -21,7 +21,8 @@
     --accent-selected: color-mix(in srgb, var(--accent) 26%, var(--surface-control));
     --surface-control-hover: color-mix(in srgb, var(--text-primary) 11%, var(--surface-control));
     --surface-warning: #3d3020;
-    --surface-segmented-control: #25324a;
+    --surface-segmented-control: #181a22;
+    --surface-segmented-control-active: #323646;
     --surface-card: #2a2c37;
     --surface-handle: #94a3b8;
     --surface-journey-step: #64748b;

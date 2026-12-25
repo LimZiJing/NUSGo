@@ -22,6 +22,7 @@
   --surface-control-hover: color-mix(in srgb, var(--text-primary) 11%, var(--surface-control));
   --surface-warning: #fff7ed;
   --surface-segmented-control: #dfe5ee;
+  --surface-segmented-control-active: var(--surface-raised);
   --surface-card: #fff;
   --surface-handle: #94a3b8;
   --surface-journey-step: #475569;

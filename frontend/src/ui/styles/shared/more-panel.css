@@ -57,6 +57,8 @@
 }
 
 .more-panel-content-scroll {
+  position: relative;
+  z-index: 1;
   min-height: 0;
   flex: 1 1 auto;
   margin-inline-end: calc(-1 * var(--space-1));

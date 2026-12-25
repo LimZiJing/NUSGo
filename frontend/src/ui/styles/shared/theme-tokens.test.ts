@@ -209,9 +209,12 @@ describe('control token contrast', () => {
   it.each(catalogThemes)('keeps accent text and icons readable where they mark place, state and actions in the $id theme', ({ id: themeName, path }) => {
     const styles = readStyleFile(path)
     const checks = [
-      // Current tab and distance pill text on the soft fill; selected segment on the raised fill.
+      // Current tab and distance pill text on the soft fill; selected segment on its active fill.
       ['--accent-hover', '--accent-soft', 4.5],
       ['--accent-hover', '--surface-raised', 4.5],
+      ['--accent-hover', '--surface-segmented-control-active', 4.5],
+      ['--text-secondary', '--surface-segmented-control', 4.5],
+      ['--text-primary', '--surface-muted', 4.5],
       // Icons (WCAG 1.4.11): tiles, list rows, back, and the Opposite and Remind me buttons.
       ['--accent', '--accent-soft', 3],
       ['--accent', '--surface-card', 3],

@@ -75,12 +75,14 @@
 .select-list {
   position: fixed;
   z-index: 30;
+  display: grid;
+  gap: 2px;
   box-sizing: border-box;
   margin: 0;
   padding: var(--space-1);
   overflow-y: auto;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-panel);
   color: var(--text-primary);
   background: var(--surface-overlay-strong);
   box-shadow: var(--glass-edge), var(--shadow-lg);
@@ -96,7 +98,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-panel);
+  border-radius: calc(var(--radius-panel) - var(--space-1));
   font: 500 var(--font-size-control)/1.3 var(--sans);
   text-align: left;
   cursor: pointer;

@@ -87,6 +87,7 @@
 
 /* The chevron's visual centre sits right of its box centre. */
 .panel-header .button.back-button svg {
+  color: var(--accent);
   transform: translateX(-1px);
 }
 

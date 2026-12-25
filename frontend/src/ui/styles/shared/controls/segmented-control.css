@@ -28,7 +28,7 @@
 }
 
 .segmented-control-option[aria-pressed='true'] {
-  color: var(--text-contrast);
+  color: var(--accent-hover);
 }
 
 .segmented-control-option[aria-pressed='true']::before {

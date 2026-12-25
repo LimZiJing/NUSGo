@@ -163,11 +163,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.community-waypoint-category-option > svg {
-  flex: 0 0 auto;
-  color: var(--text-secondary);
-}
-
 .community-waypoint-category-option-label {
   min-width: 0;
   flex: 1 1 auto;
@@ -193,8 +188,9 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-.community-waypoint-category-option:has(.community-waypoint-category-radio[data-checked]) > svg {
-  color: var(--accent);
+.community-waypoint-category-option:has(.community-waypoint-category-radio[data-checked]) .community-waypoint-category-option-icon {
+  color: var(--accent-contrast);
+  background: var(--accent);
 }
 
 .community-waypoint-category-option:has(.community-waypoint-category-radio:focus-visible) {

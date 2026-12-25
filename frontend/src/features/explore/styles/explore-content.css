@@ -93,6 +93,11 @@
   flex-basis: 14px;
 }
 
+/* The selected chip is filled with the accent, so its icon takes the text colour. */
+.chip.explore-content-shortcut[data-selected='true'] .location-identity-icon {
+  color: inherit;
+}
+
 .explore-content-search-row input {
   min-width: 0;
   flex: 1;
@@ -188,7 +193,7 @@
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
-  color: var(--text-secondary);
+  color: var(--accent);
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;

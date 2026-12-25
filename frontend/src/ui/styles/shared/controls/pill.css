@@ -13,6 +13,11 @@
   background: var(--surface-muted);
 }
 
+.pill[data-tone='accent'] {
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+
 .pill[data-tone='success'] {
   border: 1px solid var(--border-success);
   color: var(--status-success);

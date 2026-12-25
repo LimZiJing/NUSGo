@@ -101,7 +101,9 @@ function CategoryField({
                 value={value}
                 className="community-waypoint-category-radio"
               />
-              <CommunityWaypointCategoryIcon category={value} size={20} />
+              <span className="community-waypoint-category-option-icon menu-icon-tile" aria-hidden="true">
+                <CommunityWaypointCategoryIcon category={value} size={20} />
+              </span>
               <span className="community-waypoint-category-option-label">{label}</span>
             </label>
           ))}
@@ -128,7 +130,9 @@ function CategoryField({
               value={value}
               className="community-waypoint-category-radio"
             />
-            <CommunityWaypointCategoryIcon category={value} size={23} />
+            <span className="community-waypoint-category-option-icon menu-icon-tile" aria-hidden="true">
+              <CommunityWaypointCategoryIcon category={value} size={20} />
+            </span>
             <span className="community-waypoint-category-option-label">{label}</span>
           </label>
         ))}

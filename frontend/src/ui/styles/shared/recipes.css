@@ -31,6 +31,10 @@
   font: 600 var(--font-size-lg)/1.3 var(--sans);
 }
 
+.recipe-section-heading svg {
+  color: var(--accent);
+}
+
 /* Chip row: 8px gap between chips. Layout (scroll or wrap) stays with the feature. */
 .recipe-chip-row {
   gap: var(--space-2);
@@ -123,7 +127,13 @@
   background: var(--detail-secondary-bg);
 }
 
-.recipe-detail-actions .button[data-variant='secondary'] svg {
+.recipe-detail-actions .button[data-variant='secondary'] svg,
+.recipe-detail-actions .recipe-detail-action svg {
+  color: var(--accent);
+}
+
+.recipe-detail-actions .button[data-variant='secondary']:disabled svg,
+.recipe-detail-actions .recipe-detail-action[aria-disabled='true'] svg {
   color: inherit;
 }
 

@@ -27,7 +27,8 @@
 }
 
 .main-navigation .navigation-tab[aria-current='page'] {
-  color: var(--text-contrast);
+  /* Text on the soft fill uses the deeper accent, which reaches 4.5:1 in every theme. */
+  color: var(--accent-hover);
   background: var(--accent-soft);
   font-weight: 600;
 }

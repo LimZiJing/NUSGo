@@ -1,4 +1,11 @@
+/* Round accent tile behind a decorative icon: what a menu row, setting or category is. */
 .menu-icon-tile {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 50%;
   color: var(--accent);
   background: var(--accent-soft);
 }

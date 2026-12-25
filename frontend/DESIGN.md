@@ -30,7 +30,7 @@ The same control and status language carries across all five themes. Soft shadow
 The interface offers five named themes that share semantic accent, surface, text, border, and status roles. System preference resolves to Light or Dark. The frontmatter records the theme accent values; shared components use semantic CSS variables so the selected theme remains in control.
 
 ### Primary
-The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Accent color marks primary actions, focus, and selected generic chips.
+The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Accent color marks primary actions, focus and selected generic chips, and also where you are (current tab and segment), what you can tap (back chevron, secondary action icons) and what kind of place a row is (list icons and round icon tiles).
 
 ### Secondary
 The NUS theme’s blue and orange pair belongs to that theme. Official bus-route colors remain separate from the theme palette and appear on the selected route.
@@ -99,7 +99,7 @@ Loading placeholders live in `frontend/src/ui/skeleton.tsx` and `frontend/src/ui
 Search fields use a leading search icon, a themed surface, and a visible focus treatment. Keep the text flexible and reserve room for the clear action. Select menus float above surrounding content and follow the trigger as the page scrolls.
 
 ### Navigation
-Explore, Stops, and Plan use a three-item icon-and-label navigation. The selected tab receives a soft accent surface and stronger text. Desktop navigation sits above the persistent workflow panel; mobile navigation is a centered pill along the lower edge.
+Explore, Stops, and Plan use a three-item icon-and-label navigation. The selected tab receives a soft accent surface with accent text. Desktop navigation sits above the persistent workflow panel; mobile navigation is a centered pill along the lower edge.
 
 ### Mobile Sheet
 Mobile sheets overlay the shared map and move between collapsed, partial, and full positions. Preserve independent state per tab, keep the bottom tab bar visible at collapsed and partial detents and hidden while a sheet is full (collapse the sheet to switch tabs), and allow the sheet content to scroll independently.

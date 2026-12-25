@@ -111,7 +111,7 @@
     width: 16px;
     height: 16px;
     flex: 0 0 16px;
-    color: var(--text-secondary);
+    color: var(--accent);
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -294,7 +294,7 @@
   .stops-content .stop-opposite-button svg {
     width: 16px;
     height: 16px;
-    color: inherit;
+    color: var(--accent);
   }
 
   @media (hover: hover) {

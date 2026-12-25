@@ -1,6 +1,6 @@
 import { joinClassNames } from './class-names'
 
-export type PillTone = 'neutral' | 'success' | 'error'
+export type PillTone = 'neutral' | 'accent' | 'success' | 'error'
 
 interface PillProps {
   readonly label: string

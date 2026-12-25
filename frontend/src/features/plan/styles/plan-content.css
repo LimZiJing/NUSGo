@@ -992,8 +992,8 @@
   height: 32px;
   flex: 0 0 32px;
   place-items: center;
-  border-radius: var(--radius-control);
-  background: var(--surface-muted);
+  border-radius: 50%;
+  background: var(--accent-soft);
 }
 
 .plan-search-result-text {

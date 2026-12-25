@@ -12,11 +12,11 @@ This is the specification for NUSGo buttons, chips, and pills. Vocabulary is def
 | `PanelHeader` | The header of every page inside a panel | A round back control, a centred 17px title and an optional trailing `action`, with an optional `subtitle` line and a centred `meta` row below. It sticks to the top while the page scrolls. Long names wrap and stay centred while the controls stay level with the first line. Pass `headingRef` when opening the page moves focus to its title, and `headingLabel` when the title needs a fuller accessible name. |
 | `MenuItem` | A row inside a menu or popover | Ghost row: full width, left-aligned, tinted on hover and focus, no border. |
 | `Chip` | An interactive, selectable choice | Toggles announce state through `aria-pressed`. Optional `leading` adds a decorative icon, hidden from assistive technology so the `label` stays the accessible name. `RouteChip` is a route-specific wrapper that supplies the official route colour as the chip tone. Explore's venue-kind shortcuts use the 10px `--radius-control` corners; other chips stay capsule-shaped with `--radius-pill`. |
-| `Pill` | A non-interactive status label | Tones `neutral` and `success`, optional leading dot. `InfoPill` is built on it. |
+| `Pill` | A non-interactive status label | Tones `neutral`, `accent` (such as the distance to a stop), `success` and `error`, optional leading dot. `InfoPill` is built on it. |
 | `StatusIcon` | A compact icon in place of a text status | Muted glyph with `role="img"`, `aria-label` and `title`; tones `muted`, `warning`, `error`. Arrival status lines pair it with a visually hidden phrase in the live region. |
 | `Select` | Choosing one value from a short list, such as a building | Labelled dropdown with a `listbox`. See [Select](#select). |
 
-`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton`. Back and a trailing icon toggle such as the favourite star share the raised round look (`.panel-header-button`: `--surface-card` fill, 1px `--border-card` border, soft shadow). Navigation is neutral chrome, not an accent action. The focus ring is inset so the scroll container around the header never clips it. Do not build a separate header or place a back button in a card, a field or a row of its own; use `PanelHeader`.
+`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton`. Back and a trailing icon toggle such as the favourite star share the raised round look (`.panel-header-button`: `--surface-card` fill, 1px `--border-card` border, soft shadow). The back chevron takes `--accent` because it can be tapped; the button around it stays neutral. The focus ring is inset so the scroll container around the header never clips it. Do not build a separate header or place a back button in a card, a field or a row of its own; use `PanelHeader`.
 
 `SearchField` owns the shared search-input icon and optional clear control. Pass `onClear` (and optionally `clearLabel`, default `"Clear search"`) to render a plain `IconButton` with `CloseIcon` whenever the field has a value; activating it clears the value and returns focus to the input.
 
@@ -32,6 +32,16 @@ Props are platform-neutral. `className` is for layout. Shared variants and token
 `Chip` is pill-shaped: unselected it uses the secondary look (`--surface-control`, primary text, `--control-border`); selected it is a solid accent fill with inverse text. Plan filter chips (search and saved places) use the compact visual height with a 36px hit area and local tokens. `Pill` uses `--surface-muted` with `--text-muted` at 12px, weight 500, and no border; its `success` tone keeps the success tokens. `RouteChip` stays route-coloured.
 
 A `leading` icon is decorative: it renders inside an `aria-hidden` span and never contributes to the chip's accessible name, so an icon cannot rename a chip for a screen reader. Selected chips render their icon in `--text-inverse` alongside the fill, so an icon never carries state on its own either. Do not use `leading` for meaning that the label does not already state.
+
+### Accent colour
+
+The theme accent marks three things: where you are, what you can tap and what kind of place a row is. Route colours, arrival times, load levels, favourite stars and the start and destination pins carry their own meaning and never take the accent.
+
+- **Where you are**: the current tab (`--accent-hover` on `--accent-soft`) and the selected segment (`--accent-hover` on `--surface-raised`).
+- **What you can tap**: the back chevron, the icons of **Opposite**, **Remind me** and the other secondary detail actions, and ghost labels.
+- **What kind of place it is**: bus stop, room, food and building icons in lists (`.location-identity-icon`), section heading icons, and `.menu-icon-tile`, a round 34px `--accent-soft` tile used by More, Settings, the waypoint categories and push notifications.
+
+Text on `--accent-soft` uses `--accent-hover`; `--accent` is only for icons there, because it falls below 4.5:1 in the NUS and Sakura themes. Map buttons keep neutral icons so they stay readable over the map.
 
 ### Sizes
 
@@ -73,7 +83,7 @@ Defined in `frontend/src/ui/styles/shared/tokens.css`; theme-dependent colours c
 
 ### Contrast checks
 
-`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--primary-action-fg` on `--primary-action-bg`, `--primary-action-bg` on `--surface`, `--accent` on `--surface`, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
+`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--primary-action-fg` on `--primary-action-bg`, `--primary-action-bg` on `--surface`, `--accent` on `--surface`, accent text and icons on the soft, card, control and detail fills, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
 
 `--focus-ring` is the existing per-theme colour used by older controls and is unchanged. The mobile sheet handle keeps its own focus tint; that is a documented exception.
 

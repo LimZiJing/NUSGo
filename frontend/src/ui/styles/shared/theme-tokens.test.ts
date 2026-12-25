@@ -206,6 +206,30 @@ describe('control token contrast', () => {
     }
   })
 
+  it.each(catalogThemes)('keeps accent text and icons readable where they mark place, state and actions in the $id theme', ({ id: themeName, path }) => {
+    const styles = readStyleFile(path)
+    const checks = [
+      // Current tab and distance pill text on the soft fill; selected segment on the raised fill.
+      ['--accent-hover', '--accent-soft', 4.5],
+      ['--accent-hover', '--surface-raised', 4.5],
+      // Icons (WCAG 1.4.11): tiles, list rows, back, and the Opposite and Remind me buttons.
+      ['--accent', '--accent-soft', 3],
+      ['--accent', '--surface-card', 3],
+      ['--accent', '--surface-control', 3],
+      ['--accent', '--detail-opp-bg', 3],
+      ['--accent', '--detail-secondary-bg', 3],
+      ['--accent', '--detail-secondary-hover', 3],
+      // Icon of a chosen category on the solid tile.
+      ['--accent-contrast', '--accent', 3],
+    ] as const
+
+    for (const [foreground, background, minimum] of checks) {
+      const ratio = contrastRatio(resolveColour(styles, foreground), resolveColour(styles, background))
+
+      expect(ratio, `${themeName}: ${foreground} on ${background}`).toBeGreaterThanOrEqual(minimum)
+    }
+  })
+
   it.each(catalogThemes)('defines --control-border in the $id theme', ({ path }) => {
     expect(readCustomPropertyNames(readStyleFile(path))).toContain('--control-border')
   })

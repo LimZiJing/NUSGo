@@ -127,6 +127,8 @@ export function ExploreContent({
   const explorePanelAnnouncement = getExplorePanelAnnouncement(state, selectedBuilding?.name, communityMode)
   const explorePanelStatus = status?.kind === 'success' ? null : status ?? null
   const showVenueSearch = !communityMode && (state.mode === 'neutral' || state.mode === 'venue-search')
+  // An open waypoint has its own header, like an open room or building.
+  const showsDetail = communityMode ? Boolean(community?.selectedWaypointLabel) : state.mode === 'venue-detail'
   const showExploreSegments = showVenueSearch || state.mode === 'bus-routes' || communityMode
   const contentMode = communityMode ? 'community' : state.mode
   const contentClassName = `explore-content explore-content-${contentMode}${
@@ -139,7 +141,7 @@ export function ExploreContent({
         className="explore-content-focus-scope"
         onFocusCapture={onFocusCapture}
       >
-        {!communityMode && state.mode === 'venue-detail' ? (
+        {showsDetail ? (
           <h2
             id="explore-content-heading"
             ref={panelHeadingRef}

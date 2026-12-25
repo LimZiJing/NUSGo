@@ -133,8 +133,7 @@ describe('stop row styles', () => {
   it('shows the stop code as plain text beside a compact solid LIVE badge', () => {
     const code = rule(styles, '.stops-content .stop-id')
     const live = rule(styles, ".stops-content .stop-identity-status[data-tone='success']")
-    const star = rule(styles, '.stop-favorite')
-    const starIcon = rule(styles, '.stops-content .stop-detail-card .stop-favorite svg')
+    const star = rule(styles, '.panel-header .button.stop-favorite')
 
     expect(code).toMatch(/display:\s*inline-flex;/)
     expect(code).toMatch(/min-height:\s*28px;/)
@@ -145,11 +144,7 @@ describe('stop row styles', () => {
     expect(live).toMatch(/border:\s*0;/)
     expect(live).toMatch(/color:\s*var\(--detail-live-fg\);/)
     expect(live).toMatch(/background:\s*var\(--detail-live-bg\);/)
-    expect(star).toMatch(/margin-top:\s*calc\(\(28px - var\(--control-height-sm\)\) \/ 2\);/)
-    expect(star).toMatch(/margin-inline-end:\s*calc\(-1 \* \(\(var\(--control-height-sm\) - 22px\) \/ 2 \+ 0\.917px\)\);/)
-    expect(starIcon).toMatch(/width:\s*22px;/)
-    expect(starIcon).toMatch(/height:\s*22px;/)
-    expect(starIcon).toMatch(/stroke-width:\s*2;/)
+    expect(star).toMatch(/color:\s*var\(--text-favorite\);/)
   })
 
   it('leaves the merged detail header to the shared recipe at every viewport', () => {

@@ -10,9 +10,8 @@ import { Select } from '../../../ui/select'
 import type { BuildingEntry, BuildingIndex } from '../../../domain/venue/building-index'
 import type { Venue } from '@nusgo/shared/venue/types'
 import { BuildingIcon, BusIcon, ChevronRightIcon } from '../../../ui/icons'
-import { BackButton } from '../../../ui/back-button'
+import { PanelHeader } from '../../../ui/panel-header'
 import { Button } from '../../../ui/button'
-import { VenueIcon } from '../../../ui/venue-icon'
 
 interface VenueDetailsProps {
   readonly venue: VenueSearchResult
@@ -127,37 +126,23 @@ export function VenueDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      {backLabel && onBack && (
-        <div className="recipe-detail-back">
-          <BackButton showDestination label={backLabel} onClick={onBack} />
-        </div>
-      )}
-      <div className="recipe-card recipe-detail-card venue-detail-card">
-        <div className="recipe-detail-header venue-detail-header">
-          <div className="venue-detail-identity recipe-detail-identity">
-            <div className="recipe-detail-heading">
-              <span className="recipe-detail-icon" aria-hidden="true">
-                <VenueIcon venue={venue.venue} />
-              </span>
-              <h3
-                id="explore-venue-detail-heading"
-                className="venue-detail-title recipe-detail-title"
-                ref={headingRef}
-                tabIndex={-1}
-                aria-label={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
-              >
-                {presentation.title}
-              </h3>
-            </div>
-            <p className="venue-detail-name recipe-detail-subname recipe-detail-meta">{presentation.detail}</p>
-            {floorAndBuilding && (
-              <p className="venue-detail-location recipe-detail-meta">
-                <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
-                <span>{floorAndBuilding}</span>
-              </p>
-            )}
-          </div>
-        </div>
+      <PanelHeader
+        headingLevel={3}
+        headingId="explore-venue-detail-heading"
+        headingRef={headingRef}
+        title={presentation.title}
+        headingLabel={isFood ? `${presentation.title}, ${presentation.detail}` : `${venue.code}, room`}
+        subtitle={presentation.detail}
+        backLabel={backLabel}
+        onBack={onBack}
+        meta={floorAndBuilding && (
+          <p className="venue-detail-location">
+            <BuildingIcon className="venue-detail-icon venue-detail-building-icon" />
+            <span>{floorAndBuilding}</span>
+          </p>
+        )}
+      />
+      <div className="recipe-detail-body">
         <div className="venue-detail-actions recipe-detail-actions">
           <NavigateButton
             disabled={!hasCoordinates}
@@ -215,31 +200,17 @@ export function BuildingDetails({
       id="explore-content-panel"
       className="navigation-panel-content navigation-panel-scroll-content explore-content-panel explore-content-detail"
     >
-      {backLabel && onBack && (
-        <div className="recipe-detail-back">
-          <BackButton showDestination label={backLabel} onClick={onBack} />
-        </div>
-      )}
-      <div className="recipe-card recipe-detail-card venue-detail-card">
-        <div className="recipe-detail-header venue-detail-header">
-          <div className="venue-detail-identity recipe-detail-identity">
-            <div className="recipe-detail-heading">
-              <span className="recipe-detail-icon" aria-hidden="true">
-                <BuildingIcon className="location-identity-icon location-identity-icon--building" />
-              </span>
-              <h3
-                id="explore-venue-detail-heading"
-                className="venue-detail-title recipe-detail-title"
-                ref={headingRef}
-                tabIndex={-1}
-                aria-label={`${building.name}, building`}
-              >
-                {building.name}
-              </h3>
-            </div>
-            {sharedAddress && <p className="venue-detail-name recipe-detail-subname recipe-detail-meta">{sharedAddress}</p>}
-          </div>
-        </div>
+      <PanelHeader
+        headingLevel={3}
+        headingId="explore-venue-detail-heading"
+        headingRef={headingRef}
+        title={building.name}
+        headingLabel={`${building.name}, building`}
+        subtitle={sharedAddress}
+        backLabel={backLabel}
+        onBack={onBack}
+      />
+      <div className="recipe-detail-body">
         {!hasChips && buildings.length > 1 && sharedAddress && (
           <p className="recipe-status-row venue-building-parts-note">{`${buildings.length} buildings, each marked on the map.`}</p>
         )}

@@ -247,7 +247,6 @@ describe('control token contrast', () => {
     const tokens = readCustomPropertyNames(styles)
 
     expect(tokens).toEqual(expect.arrayContaining([
-      '--detail-card-border',
       '--detail-live-bg',
       '--detail-live-fg',
       '--detail-opp-bg',

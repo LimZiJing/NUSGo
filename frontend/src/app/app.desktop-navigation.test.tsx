@@ -508,6 +508,9 @@ describe('desktop shared navigation shell', () => {
 
     act(() => onSelect?.(waypoint.id, trigger))
     await screen.findByRole('heading', { name: waypoint.displayLabel })
+    // An open waypoint has its own header, so the Explore tabs return after Back.
+    expect(screen.queryByRole('button', { name: 'Bus routes' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Community Waypoints' }))
     await user.click(screen.getByRole('button', { name: 'Bus routes' }))
     await user.click(screen.getByRole('button', { name: 'Community' }))
     expect(screen.getByRole('group', { name: 'Categories' })).toBeTruthy()

@@ -108,7 +108,7 @@ describe('ExploreContent', () => {
 
     expect(markup).toContain('id="explore-venue-detail-heading"')
     expect(markup).toContain('>COM1-0210</h3>')
-    expect(markup).toContain('<p class="venue-detail-name recipe-detail-subname recipe-detail-meta">Computing 1, Level 2</p>')
+    expect(markup).toContain('<p class="panel-header-subtitle">Computing 1, Level 2</p>')
     expect(markup).toContain('Floor 2 · Computing 1')
     expect(markup).not.toContain('venue-detail-coordinates')
     expect(markup).not.toContain('1.300000, 103.770000')
@@ -134,7 +134,8 @@ describe('ExploreContent', () => {
 
     const markup = renderPanel(state)
 
-    expect(markup).toMatch(/<div class="recipe-detail-back"><button[^>]*aria-label="Bus routes"[^>]*>.*?<span>Bus routes<\/span><\/button><\/div><div class="recipe-card recipe-detail-card/s)
+    expect(markup).toMatch(/<header class="panel-header"><div class="panel-header-side"><button[^>]*aria-label="Bus routes"/)
+    expect(markup).not.toContain('<span>Bus routes</span>')
     expect(markup).toContain('aria-hidden="true"')
     expect(markup).not.toContain('M19 12H5m7-7-7 7 7 7')
     expect(markup).not.toContain('←')

@@ -839,14 +839,10 @@
   align-items: center;
   gap: var(--space-1);
   min-height: 48px;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-1) 0 var(--space-3);
   border: 1.5px solid var(--accent);
   border-radius: var(--radius-card);
   background: var(--surface-raised);
-}
-
-.plan-search-bar .back-button {
-  margin-inline-start: 0;
 }
 
 .plan-search-bar-icon {
@@ -938,6 +934,11 @@
   .chip.plan-search-chip:active:not(:disabled) {
     transform: none;
   }
+}
+
+/* The search page has no outer card, so its header lines up with every other panel header. */
+.plan-content .plan-content-panel:has(> .plan-location-search) {
+  padding-inline: 0;
 }
 
 /* The bar and chips stay put while the sheet's single scroll area moves the results. */

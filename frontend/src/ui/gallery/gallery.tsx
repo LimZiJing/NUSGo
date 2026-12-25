@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { getRouteContrastTextColor } from '../../domain/transit/route-color'
-import { BackButton } from '../back-button'
+import { PanelHeader } from '../panel-header'
 import { GALLERY_THEMES } from '../themes/catalog'
 import type { Theme } from '../theme'
 import { Button, IconButton, type ButtonVariant, type ControlSize, type IconButtonVariant } from '../button'
@@ -106,7 +106,7 @@ export function GalleryPanel({ theme }: { readonly theme: Theme }) {
             <div key={state}>
               <span className="gallery-heading">{state}</span>
               <Sample state={state}>
-                <BackButton label="Back to previous view" title="Back" onClick={noop} />
+                <PanelHeader title="Panel title" backLabel="Back to previous view" backTitle="Back" onBack={noop} />
               </Sample>
             </div>
           ))}

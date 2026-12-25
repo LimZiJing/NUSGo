@@ -39,7 +39,7 @@ describe('Explore search styles', () => {
     expect(styles).not.toMatch(/\.venue-detail-actions \.navigate-button\s*{/)
     expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action\s*{[^}]*border:\s*1px solid var\(--detail-secondary-border\);[^}]*border-radius:\s*var\(--radius-pill\);[^}]*color:\s*var\(--detail-secondary-fg\);[^}]*background:\s*var\(--detail-secondary-bg\);/s)
     expect(styles).toMatch(/\.explore-content-detail \.venue-detail-action:not\(\[aria-disabled='true'\]\):hover\s*{[^}]*background-color:\s*var\(--detail-secondary-hover\);/s)
-    expect(styles).toMatch(/\.recipe-detail-card \.venue-detail-icon\s*{[^}]*stroke-width:\s*2;/s)
+    expect(styles).toMatch(/\.panel-header \.venue-detail-icon\s*{[^}]*stroke-width:\s*2;/s)
     expect(styles).toMatch(/\.venue-detail-actions \.venue-building-picker\s*{[^}]*grid-column:\s*1 \/ -1;[^}]*width:\s*100%;/s)
     expect(styles).toMatch(/\.venue-detail-actions \.navigate-button:has\(\+ \.venue-building-picker\)\s*{[^}]*grid-column:\s*1 \/ -1;/s)
     expect(styles).not.toMatch(/\.venue-building-picker \.select-trigger/)

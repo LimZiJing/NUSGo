@@ -124,7 +124,9 @@
   white-space: nowrap;
 }
 
+/* The code starts under the name, not under the icon. */
 .explore-bus-route-list-stop-text small {
+  padding-left: calc(14px + var(--space-1));
   color: var(--text-muted);
   font-size: var(--font-size-xs);
 }

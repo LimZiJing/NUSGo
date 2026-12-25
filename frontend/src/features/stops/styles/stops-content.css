@@ -256,26 +256,10 @@
   }
 
   .stop-selection {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-3);
     text-align: left;
-  }
-
-  .stop-selection-name {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .stop-identity {
-    min-width: 0;
-  }
-
-  .stop-identity-meta {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-2);
   }
 
   .stops-content .stop-id {
@@ -353,18 +337,8 @@
     background: var(--detail-live-fg);
   }
 
-  .stop-favorite {
-    flex: 0 0 auto;
-    margin-top: calc((28px - var(--control-height-sm)) / 2);
-    margin-inline-end: calc(-1 * ((var(--control-height-sm) - 22px) / 2 + 0.917px));
-  }
-
-  .stops-content .stop-detail-card .stop-favorite svg {
-    flex: 0 0 22px;
-    width: 22px;
-    height: 22px;
+  .panel-header .button.stop-favorite {
     color: var(--text-favorite);
-    stroke-width: 2;
   }
 
   .stop-actions {

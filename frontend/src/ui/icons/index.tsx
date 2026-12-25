@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
-  ArrowLeft,
   Armchair,
   Bell,
   BellOff,
@@ -88,10 +87,6 @@ export function ArrowRightIcon(props: IconProps) {
 
 export function ArrowUpRightIcon(props: IconProps) {
   return renderDecorativeIcon(ArrowUpRight, props)
-}
-
-export function ArrowLeftIcon(props: IconProps) {
-  return renderDecorativeIcon(ArrowLeft, props)
 }
 
 export function ArrowLeftRightIcon(props: IconProps) {

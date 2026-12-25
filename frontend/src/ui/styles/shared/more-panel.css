@@ -38,25 +38,8 @@
 }
 
 .more-panel-header {
-  display: flex;
-  box-sizing: border-box;
-  min-height: 55px;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--space-2);
-  /* No inline padding: the desktop panel already insets content by its own padding, and the
-     back button's optical offset lands its arrow on the same left edge as the body content. */
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.more-panel-header h2 {
-  min-width: 0;
-  flex: 1 1 auto;
-  margin: 0;
-  color: var(--text-heading);
-  font: 650 var(--font-size-lg)/1.2 var(--sans);
-  text-align: left;
+  /* No inline padding: the desktop panel already insets content by its own padding. */
+  padding-block: var(--space-1) var(--space-2);
 }
 
 .more-panel-header-actions {

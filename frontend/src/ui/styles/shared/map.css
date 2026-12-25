@@ -84,7 +84,7 @@
 }
 
 .button.map-navigation-control-button {
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   border-color: var(--border-control);
   background: var(--surface-overlay);
   -webkit-backdrop-filter: var(--blur-overlay);
@@ -190,7 +190,7 @@
   place-items: center;
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-overlay);
   -webkit-backdrop-filter: var(--blur-overlay);

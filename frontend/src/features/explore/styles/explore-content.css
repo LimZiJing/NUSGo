@@ -98,7 +98,7 @@
   flex: 1;
   padding: 8px 46px 8px 40px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-raised);
   font: inherit;

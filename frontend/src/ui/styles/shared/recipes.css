@@ -1,6 +1,6 @@
 /* Shared surface recipes for Explore, Stops, Plan and More. See frontend/DESIGN.md. */
 
-/* Card: card surface, 1px card border and the 10px card radius. Outer padding stays with the
+/* Card: card surface, 1px card border and the 22px card radius. Outer padding stays with the
    feature so compact cards keep their row-owned spacing and existing height. */
 .recipe-card {
   box-sizing: border-box;

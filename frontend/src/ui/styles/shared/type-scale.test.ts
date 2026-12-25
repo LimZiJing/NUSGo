@@ -61,7 +61,7 @@ describe('type scale', () => {
       [...tokens.matchAll(/--radius-([a-z-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]),
     )
 
-    expect(radii).toEqual({ panel: '6px', control: '10px', md: '8px', card: '10px', pill: '999px' })
+    expect(radii).toEqual({ panel: '16px', control: '22px', md: '19px', card: '22px', pill: '999px' })
   })
 
   it('uses only the collapsed radius tokens in stylesheets', () => {

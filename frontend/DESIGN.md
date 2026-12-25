@@ -71,7 +71,7 @@ Depth is soft and structural. The desktop navigation column, bottom tab pill, fl
 
 ## Shapes
 
-The form language uses small rounded corners for search fields, rounded rectangles for buttons and cards, and capsule shapes for chips, status pills, and navigation. The [type, radius and spacing scales](../docs/ui/scales.md) are authoritative for corner roles. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
+The form language is round: buttons, search fields, chips, status pills and navigation are full capsules or circles, and cards, menus and text areas are boxes with 22px corners. The [type, radius and spacing scales](../docs/ui/scales.md) are authoritative for corner roles. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
 
 ## Components
 

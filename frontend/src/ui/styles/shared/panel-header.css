@@ -96,13 +96,14 @@
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
+/* Accent and favourite icons keep 3:1 on the soft fill; the neutral hover fill is too dark for them. */
 .panel-header .button.panel-header-button:active:not(:disabled) {
-  background: var(--surface-control-hover);
+  background: var(--accent-soft);
 }
 
 @media (hover: hover) {
   .panel-header .button.panel-header-button:not(:disabled):hover {
-    background: var(--surface-control-hover);
+    background: var(--accent-soft);
   }
 }
 

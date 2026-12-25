@@ -21,7 +21,7 @@ Use `var(--sans)` for all text (`font: 600 14px/1.2 var(--sans)`). Do not write 
 - **12px is the minimum.** Nothing is set below 12px. This is a product decision for legibility on small screens; WCAG 2.2 has no minimum text size (it requires text to resize to 200%, SC 1.4.4).
 - **24px is the maximum.** No product screen uses a display size above `--font-size-3xl`; a future display size becomes a token first. `type-scale.test.ts` fails on any literal `font` or `font-size` outside `tokens.css`.
 - `--font-size-control`, `--font-size-control-lg` and `--font-size-label` are aliases for `md`, `lg` and `xs`, kept so the interface controls keep their names.
-- `--font-size-detail-title` (22px) is the semantic step between `2xl` and `3xl` used by stop/venue/building detail titles so long names stay on one line in the compact card.
+- `--font-size-panel-title` is the semantic size of every panel header title, so long names wrap cleanly beside the round header controls.
 - Line height stays with the rule (`font: 600 14px/1.2 ...`); there is no line-height scale.
 
 ## Radius

@@ -201,6 +201,14 @@
   stroke-width: 1.75;
 }
 
+/* The neutral hover fill needs the deeper accent to keep the icon at 3:1. */
+@media (hover: hover) {
+  .chip:not(:disabled):not([aria-pressed='true']):hover .location-identity-icon,
+  .button:not(:disabled):not([aria-pressed='true']):hover .location-identity-icon {
+    color: var(--accent-hover);
+  }
+}
+
 .venue-detail-location {
   display: flex;
   align-items: center;

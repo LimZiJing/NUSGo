@@ -216,6 +216,8 @@ describe('control token contrast', () => {
       ['--accent', '--accent-soft', 3],
       ['--accent', '--surface-card', 3],
       ['--accent', '--surface-control', 3],
+      // List and shortcut icons switch to the deeper accent on the neutral hover fill.
+      ['--accent-hover', '--surface-control-hover', 3],
       ['--accent', '--detail-opp-bg', 3],
       ['--accent', '--detail-secondary-bg', 3],
       ['--accent', '--detail-secondary-hover', 3],

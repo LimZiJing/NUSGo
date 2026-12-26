@@ -106,6 +106,84 @@ describe('runtime asset caching', () => {
   })
 })
 
+function basemapWorker(
+  cached: Response | undefined,
+  fetch = vi.fn(async () => new Response('tile')),
+  keys: Request[] = [],
+) {
+  const handlers = new Map<string, (event: unknown) => void>()
+  const cache = {
+    match: vi.fn(async () => cached),
+    put: vi.fn(async () => undefined),
+    keys: vi.fn(async () => keys),
+    delete: vi.fn(async () => true),
+  }
+  runInNewContext(readFileSync(new URL('./service-worker.js', import.meta.url), 'utf8'), {
+    __NUSGO_PWA_CACHE_NAME__: 'nusgo-pwa-test',
+    __NUSGO_PWA_PRECACHE_URLS__: [],
+    self: {
+      location: { origin: 'https://nusgo.test' },
+      registration: { scope: 'https://nusgo.test/pwa/' },
+      addEventListener: (name: string, handler: (event: unknown) => void) => handlers.set(name, handler),
+    },
+    caches: { open: async () => cache }, fetch, URL, Response, console: { warn: vi.fn() },
+  })
+  function tile(url = 'https://tiles.openfreemap.org/planet/20261214_190122_pt/15/1/2.pbf') {
+    let response: Promise<Response> | undefined
+    const pending: Promise<unknown>[] = []
+    handlers.get('fetch')?.({
+      request: { url, method: 'GET', destination: '' },
+      respondWith: (value: Promise<Response>) => { response = value },
+      waitUntil: (value: Promise<unknown>) => { pending.push(value) },
+    })
+    return { response: response as Promise<Response>, pending }
+  }
+  return { tile, fetch, cache }
+}
+
+describe('basemap caching', () => {
+  it('serves a stored basemap tile at once and refreshes it in the background', async () => {
+    const cachedTile = new Response('stored tile')
+    const freshTile = new Response('fresh tile')
+    const runtime = basemapWorker(cachedTile, vi.fn(async () => freshTile))
+
+    const { response, pending } = runtime.tile()
+
+    expect(await response).toBe(cachedTile)
+    expect(runtime.fetch).toHaveBeenCalledOnce()
+    await Promise.all(pending)
+    expect(runtime.cache.put).toHaveBeenCalledOnce()
+  })
+
+  it('stores a basemap tile that is not cached yet', async () => {
+    const tile = new Response('fresh tile')
+    const runtime = basemapWorker(undefined, vi.fn(async () => tile))
+
+    const { response } = runtime.tile()
+
+    expect(await response).toBe(tile)
+    expect(runtime.cache.put).toHaveBeenCalledOnce()
+  })
+
+  it('returns an offline response when an uncached basemap tile cannot be downloaded', async () => {
+    const runtime = basemapWorker(undefined, vi.fn().mockRejectedValue(new Error('offline')))
+    const { response } = runtime.tile()
+    expect((await response).status).toBe(504)
+  })
+
+  it('drops the oldest basemap entries beyond the cache limit', async () => {
+    const keys = Array.from({ length: 501 }, (_value, index) => (
+      { url: `https://tiles.openfreemap.org/tile-${index}` } as Request
+    ))
+    const runtime = basemapWorker(undefined, vi.fn(async () => new Response('tile')), keys)
+
+    await runtime.tile().response
+
+    expect(runtime.cache.delete).toHaveBeenCalledOnce()
+    expect(runtime.cache.delete).toHaveBeenCalledWith(keys[0])
+  })
+})
+
 function pushWorker() {
   const handlers = new Map<string, (event: unknown) => void>()
   const shown: Array<{ title: string; options: Record<string, unknown> }> = []

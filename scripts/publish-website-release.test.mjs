@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { publishWebsiteRelease } from './publish-website-release.mjs'
 
 const sha = 'a'.repeat(40)
-process.env.GITHUB_REPOSITORY = 'LimZiJing/NUSGo'
+process.env.GITHUB_REPOSITORY = 'lzjj05/NUSGo'
 const releaseId = '2026-11-04.1'
 const notes = { id: releaseId, title: 'A useful release', sections: { Added: ['A new feature.'], Improved: [], Fixed: [] } }
 const run = {
@@ -15,7 +15,7 @@ const run = {
   conclusion: 'success',
   event: 'workflow_dispatch',
   head_sha: sha,
-  head_repository: { full_name: 'LimZiJing/NUSGo' },
+  head_repository: { full_name: 'lzjj05/NUSGo' },
 }
 const deployedAt = '2026-11-04T12:34:56Z'
 

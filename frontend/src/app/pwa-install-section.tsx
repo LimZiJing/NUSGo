@@ -29,7 +29,7 @@ export function PwaInstallSection() {
   return <div className="pwa-install-section">
     <button
       type="button"
-      className="more-menu-row"
+      className="recipe-card recipe-list-row more-menu-row"
       aria-label="Download NUSGo"
       aria-describedby={descriptionId}
       aria-expanded={prompt ? undefined : showInstructions}

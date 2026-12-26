@@ -1,4 +1,5 @@
 import { exploreReducer, type ExploreAction, type ExploreState } from '../features/explore/state/explore-state'
+import type { ExploreSearchKind } from '../domain/venue/explore-search'
 import type { VenueSearchResult } from '../domain/venue/search'
 import type { BuildingIndex } from '../domain/venue/building-index'
 import type { MapBuildingSelection } from './contracts/map'
@@ -70,6 +71,13 @@ export function createNavigationSessionPanelTransitions(
       host.enqueue(() => {
         if (host.isDisposed()) return
         updatePanel({ type: 'set-query', query })
+      })
+    },
+
+    setExploreKind(kind: ExploreSearchKind | null): void {
+      host.enqueue(() => {
+        if (host.isDisposed()) return
+        updatePanel({ type: 'set-kind', kind })
       })
     },
 
@@ -153,6 +161,16 @@ export function createNavigationSessionPanelTransitions(
       host.enqueue(() => {
         if (host.isDisposed()) return
         updatePanel({ type: 'close-to-root' })
+      })
+    },
+
+    /** Drops a venue or building detail selection, as a map click on empty space does. */
+    clearVenueSelection(): void {
+      host.enqueue(() => {
+        if (host.isDisposed()) return
+        if (host.getExploreState().mode !== 'venue-detail') return
+        host.clearVenue()
+        updatePanel({ type: 'map-click' })
       })
     },
 

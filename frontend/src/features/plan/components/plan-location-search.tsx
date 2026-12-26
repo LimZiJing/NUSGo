@@ -13,7 +13,7 @@ import type { PersonalWaypoint } from '../../../domain/waypoints/personal/person
 import { BackButton } from '../../../ui/back-button'
 import { Button, IconButton } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
-import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon } from '../../../ui/icons'
+import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon, TriangleAlertIcon } from '../../../ui/icons'
 import { EndpointKindIcon } from './plan-endpoint-display'
 import { getEndpointKindLabel } from './plan-endpoint-labels'
 import type { OriginLocationRequestState } from './plan-trip-card'
@@ -184,7 +184,6 @@ export function PlanLocationSearch({
       <div className="plan-search-header">
       <div className="plan-search-bar">
         <BackButton
-          mode="header"
           label={`Back from ${roleLabel.toLocaleLowerCase()} search`}
           onClick={onBack}
         />
@@ -228,8 +227,9 @@ export function PlanLocationSearch({
         {searchStatus}
       </p>
       {role === 'origin' && originLocationRequest.error && (
-        <p className="plan-trip-location-status" role="status" aria-live="polite">
-          {originLocationRequest.error}
+        <p className="recipe-error-banner plan-trip-location-status" role="alert">
+          <TriangleAlertIcon size={16} aria-hidden="true" />
+          <span>{originLocationRequest.error}</span>
         </p>
       )}
       {otherEndpointLabel && (
@@ -241,7 +241,7 @@ export function PlanLocationSearch({
         </p>
       )}
 
-      <div className="plan-search-filters" role="group" aria-label="Filter results">
+      <div className="recipe-chip-row plan-search-filters" role="group" aria-label="Filter results">
         {FILTERS.map(({ id, label }) => (
           <Chip
             key={id}
@@ -259,13 +259,13 @@ export function PlanLocationSearch({
           {results.length > 0 ? (
             groups.map((group) => (
               <Fragment key={group.kind}>
-                {showHeadings && <h3 className="plan-search-heading">{group.heading}</h3>}
+                {showHeadings && <h3 className="recipe-section-heading plan-search-heading">{group.heading}</h3>}
                 {group.rows.map((result) => {
                   const visibleLabel = getVisibleResultLabel(result)
                   const visibleDetail = getVisibleResultDetail(result)
                   return (
                     <Button
-                      className="plan-search-result"
+                      className="recipe-list-row plan-search-result"
                       type="button"
                       key={getTripEndpointKey(result.endpoint)}
                       onClick={() => onSelect(result.endpoint)}

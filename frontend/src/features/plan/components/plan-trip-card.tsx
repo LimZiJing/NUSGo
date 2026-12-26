@@ -3,7 +3,7 @@ import type { TripEndpoint, TripEndpointRole, TripRequest } from '../../../domai
 import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { BuildingIndex } from '../../../domain/venue/building-index'
 import { Button, IconButton } from '../../../ui/button'
-import { ArrowDownUpIcon, ArrowRightIcon, CircleDotIcon, LocateIcon, MapPinIcon, RefreshIcon } from '../../../ui/icons'
+import { ArrowDownUpIcon, ArrowRightIcon, CircleDotIcon, LocateIcon, MapPinIcon, RefreshIcon, TriangleAlertIcon } from '../../../ui/icons'
 import { EndpointKindIcon } from './plan-endpoint-display'
 import { getEndpointLabel } from './plan-endpoint-labels'
 
@@ -86,7 +86,7 @@ export function PlanTripCard({
   }
 
   return (
-    <section className="plan-trip-card" aria-label="Origin and destination">
+    <section className="recipe-card plan-trip-card" aria-label="Origin and destination">
       <div className="plan-trip-line plan-trip-line-origin">
         {renderLine('origin', origin)}
         {origin ? (
@@ -123,8 +123,9 @@ export function PlanTripCard({
         />
       </div>
       {originLocationRequest.error && (
-        <p className="plan-trip-location-status" role="status" aria-live="polite">
-          {originLocationRequest.error}
+        <p className="recipe-error-banner plan-trip-location-status" role="alert">
+          <TriangleAlertIcon size={16} aria-hidden="true" />
+          <span>{originLocationRequest.error}</span>
         </p>
       )}
     </section>

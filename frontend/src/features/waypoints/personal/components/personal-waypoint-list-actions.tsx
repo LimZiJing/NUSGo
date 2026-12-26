@@ -5,12 +5,12 @@ import { MenuItem } from '../../../../ui/menu-item'
 
 export function PersonalWaypointListActions({
   editing,
-  hasSearchFilter,
+  hasListFilter,
   onToggleEditing,
   onClearAll,
 }: {
   readonly editing: boolean
-  readonly hasSearchFilter: boolean
+  readonly hasListFilter: boolean
   readonly onToggleEditing: () => void
   readonly onClearAll: () => void
 }) {
@@ -24,7 +24,7 @@ export function PersonalWaypointListActions({
   }
 
   const clearAll = (): void => {
-    if (hasSearchFilter) return
+    if (hasListFilter) return
     if (window.confirm('Clear all personal waypoints, including places hidden by filters?')) onClearAll()
     closeMenu()
   }
@@ -76,7 +76,7 @@ export function PersonalWaypointListActions({
           closeMenu()
         }}
       />
-      <MenuItem label="Clear all" disabled={hasSearchFilter} onClick={clearAll} />
+      <MenuItem label="Clear all" disabled={hasListFilter} onClick={clearAll} />
     </div>}
   </div>
 }

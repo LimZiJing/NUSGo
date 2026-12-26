@@ -3,34 +3,51 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { OTHER_THEMES } from '../../../ui/themes/catalog'
+import { THEME_CATALOG } from '../../../ui/themes/catalog'
 import { AppearanceSection } from './appearance-section'
 
 afterEach(cleanup)
 
+const THEME_LABELS = ['System', 'Light', 'Dark', 'NUS', 'Matcha', 'Sakura'] as const
+
 describe('Appearance settings', () => {
-  it('keeps System, Light, and Dark in the segmented control', async () => {
+  it('offers one Theme select with all six choices and keeps minute format separate', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
+    const onMinuteFormatChange = vi.fn()
     render(
       <AppearanceSection
         preference="system"
         onChange={onChange}
         minuteFormat="prime"
-        onMinuteFormatChange={() => undefined}
+        onMinuteFormatChange={onMinuteFormatChange}
       />,
     )
 
-    expect(screen.getByRole('radio', { name: 'System' }).getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByRole('radio', { name: 'Light' })).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Other themes Choose/ })).toBeTruthy()
+    const trigger = screen.getByRole('button', { name: /Theme System/ })
+    expect(trigger.getAttribute('data-size')).toBe('lg')
+    expect(screen.queryByRole('button', { name: 'Light' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Dark' })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Minute format' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '12 minutes shown as 12′' }).getAttribute('aria-pressed')).toBe('true')
 
-    await user.click(screen.getByRole('radio', { name: 'Dark' }))
-    expect(onChange).toHaveBeenCalledExactlyOnceWith('dark')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    await user.click(trigger)
+    const listbox = screen.getByRole('listbox', { name: 'Theme' })
+    const options = screen.getAllByRole('option')
+    expect(options.map((option) => option.textContent)).toEqual([...THEME_LABELS])
+    expect(listbox.querySelectorAll('[role="option"]')).toHaveLength(THEME_LABELS.length)
+    expect(screen.getByRole('option', { name: 'System' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('option', { name: 'System' }).querySelector('.select-option-check')).toBeTruthy()
+
+    await user.click(screen.getByRole('option', { name: 'NUS' }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('nus')
+
+    await user.click(screen.getByRole('button', { name: '12 minutes shown as 12 min' }))
+    expect(onMinuteFormatChange).toHaveBeenCalledExactlyOnceWith('min')
   })
 
-  it('shows the selected palette in a dropdown and exposes choices in a listbox', async () => {
+  it('shows the selected palette swatch in the trigger and list', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(
@@ -42,35 +59,30 @@ describe('Appearance settings', () => {
       />,
     )
 
-    const heading = screen.getByText('Other themes', { selector: '.settings-choice-heading' })
-    const trigger = screen.getByRole('button', { name: /Other themes Matcha/ })
-    expect(heading).toBeTruthy()
-    expect(trigger.getAttribute('data-size')).toBe('lg')
+    const trigger = screen.getByRole('button', { name: /Theme Matcha/ })
     expect(trigger.querySelector('[data-theme-choice="matcha"]')).toBeTruthy()
-    expect(screen.queryByRole('listbox')).toBeNull()
-    await user.click(trigger)
-    const choices = screen.getByRole('listbox', { name: 'Other themes' })
-    expect(choices.querySelectorAll('[role="option"]')).toHaveLength(4)
-    expect(screen.getByRole('option', { name: 'Matcha' }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByRole('option', { name: 'Matcha' }).querySelector('.select-option-check')).toBeTruthy()
 
-    await user.click(screen.getByRole('option', { name: 'NUS' }))
-    expect(onChange).toHaveBeenCalledExactlyOnceWith('nus')
+    await user.click(trigger)
+    expect(screen.getByRole('option', { name: 'Matcha' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('option', { name: 'Matcha' }).querySelector('[data-theme-choice="matcha"]')).toBeTruthy()
   })
 
-  it.each(OTHER_THEMES)('selects $label from the theme dropdown', async ({ id, label }) => {
+  it.each([
+    { id: 'system', label: 'System' },
+    ...THEME_CATALOG.map(({ id, label }) => ({ id, label })),
+  ])('selects $label from the Theme select', async ({ id, label }) => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     render(
       <AppearanceSection
-        preference="system"
+        preference={id === 'system' ? 'light' : 'system'}
         onChange={onChange}
         minuteFormat="prime"
         onMinuteFormatChange={() => undefined}
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: /Other themes Choose/ }))
+    await user.click(screen.getByRole('button', { name: /^Theme / }))
     await user.click(screen.getByRole('option', { name: label }))
     expect(onChange).toHaveBeenCalledExactlyOnceWith(id)
   })

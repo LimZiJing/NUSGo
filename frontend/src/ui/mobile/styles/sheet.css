@@ -15,7 +15,7 @@
     overflow: hidden;
     padding: 0 max(12px, env(safe-area-inset-right))
       12px max(12px, env(safe-area-inset-left));
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     background: var(--surface);
     box-shadow: var(--shadow-sheet);
   }
@@ -60,16 +60,39 @@
     cursor: grab;
     touch-action: none;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .mobile-sheet-handle:active {
     cursor: grabbing;
   }
 
+  /* The handle row stays visually 24px with the grabber 10px from each edge; the
+     pseudo-element extends its touch area to 36px at partial/full and 44px collapsed. */
+  .mobile-sheet-handle::before {
+    position: absolute;
+    inset: -6px 0;
+    content: '';
+  }
+
+  /* The partial sheet starts level with the handle row, and the collapsed sheet sits on the
+     tab-bar clip edge; let the pseudo-element's hit extension escape the sheet edge while each
+     content root keeps its own clipping. */
+  .navigation-panel.mobile-sheet-popup[data-detent='partial'],
+  .navigation-panel.mobile-sheet-popup[data-detent='collapsed'] {
+    overflow: visible;
+  }
+
   /* Keyboard focus uses a tint plus a darker grabber instead of a ring (#301).
-     The focused grabber meets WCAG 1.4.11 3:1 against the sheet surface. */
+     The focused grabber meets WCAG 1.4.11 3:1 against the sheet surface. The tint is gated on
+     the root keyboard modality so touch/refresh focus restoration never looks held; the UA
+     focus outline is disabled so a restored focus ring cannot frame the sheet either. */
+  .mobile-sheet-handle:focus,
   .mobile-sheet-handle:focus-visible {
     outline: none;
+  }
+
+  html[data-input-modality='keyboard'] .mobile-sheet-handle:focus-visible {
     background: var(--surface-control);
   }
 
@@ -82,7 +105,7 @@
     transform: translateY(var(--mobile-sheet-grabber-offset));
   }
 
-  .mobile-sheet-handle:focus-visible .mobile-sheet-grabber {
+  html[data-input-modality='keyboard'] .mobile-sheet-handle:focus-visible .mobile-sheet-grabber {
     background: var(--text-secondary);
   }
 
@@ -146,10 +169,14 @@
     z-index: 20;
     inset: 0;
     overflow: hidden;
-    /* Every detent, including full, stops above the tab bar so it stays visible and tappable. */
+    /* Partial and collapsed sheets stop above the tab bar; a full sheet owns the viewport. */
     clip-path: inset(0 0 var(--mobile-tab-bar-height) 0);
     pointer-events: none;
     touch-action: none;
+  }
+
+  .map-shell[data-mobile-sheet-detent='full'] .mobile-sheet-viewport[data-active='true'] {
+    clip-path: inset(0);
   }
 
   .mobile-sheet-viewport[data-active='false'] {
@@ -176,7 +203,7 @@
         var(--drawer-snap-point-offset, 0px)
       ))
       max(12px, env(safe-area-inset-left));
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     transform: translateY(calc(
       var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)
     ));
@@ -205,12 +232,14 @@
     display: contents;
   }
 
+  /* One shared gap below the grabber row for every workflow sheet's first control. */
   .mobile-sheet-content > .plan-content,
   .mobile-sheet-content > .explore-content,
   .mobile-sheet-content > .stops-content {
     height: auto;
     min-height: 0;
     flex: 1 1 auto;
+    padding-top: var(--mobile-sheet-content-top-gap);
   }
 
   .mobile-sheet-popup[data-swiping] {
@@ -220,6 +249,7 @@
   .navigation-panel.mobile-sheet-popup[data-detent='full'] {
     z-index: 15;
     padding-top: max(8px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(12px, calc(12px + env(safe-area-inset-bottom, 0px)));
     border-radius: 0;
     /* A full sheet already starts at the viewport top. Ignore Base UI's
        transient offset while its ResizeObserver catches up after a keyboard

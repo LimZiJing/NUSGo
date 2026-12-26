@@ -2,6 +2,7 @@ import type { BuildingEntry, BuildingIndex } from '../../domain/venue/building-i
 import type { TransitIndex } from '../../domain/transit'
 import type {
   BusRoute,
+  BusRouteGeometry,
 } from '@nusgo/shared/transit/types'
 import type { TripEndpoint, TripEndpointRole, TripRequest } from '../../domain/trip/types'
 import type { Path } from '@nusgo/shared/routing/path'
@@ -88,6 +89,8 @@ export interface MapSession {
     selection: MapRouteSelection,
     onSetEndpoint?: (role: TripEndpointRole, endpoint: TripEndpoint) => void,
   ): void
+  /** Installs route geometry after it is loaded on demand. */
+  setTransitGeometry(geometry: BusRouteGeometry): void
   /** Updates live bus markers; hidden layers release markers and expiry timers. */
   setLiveVehicles(vehicles: readonly ShuttleVehiclePosition[], visible: boolean): void
   setRouteSelection(selection: MapRouteSelection, fit?: boolean): void
@@ -155,6 +158,8 @@ export interface MapSession {
   dismissPopup(): boolean
   zoomIn(): void
   zoomOut(): void
+  /** Resets the map bearing to north. */
+  resetNorth(): void
   resetView(target: MapResetTarget): void
   selectVenue(venue: Venue): void
   /** Re-applies the selected venue or building fit with the current insets, without waiting for an inset report. */

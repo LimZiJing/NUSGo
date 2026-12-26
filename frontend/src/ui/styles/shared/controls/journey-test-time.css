@@ -31,7 +31,7 @@
 .journey-test-time-toggle,
 .journey-test-time-panel {
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--surface-overlay);
   box-shadow: var(--glass-edge), var(--shadow-panel);
   -webkit-backdrop-filter: var(--blur-overlay);
@@ -54,6 +54,18 @@
   padding: 8px 12px;
   font: inherit;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.journey-test-time-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring-soft);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .journey-test-time-toggle:not(:disabled):not([aria-expanded='true']):hover {
+    background-color: var(--surface-control-hover);
+  }
 }
 
 .journey-test-time-panel {
@@ -67,7 +79,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 34px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-panel);
   color: var(--text-primary);

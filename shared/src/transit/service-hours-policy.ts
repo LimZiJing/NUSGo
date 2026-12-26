@@ -1,4 +1,5 @@
 import type { ShuttleServiceWindow } from './service-hours.ts'
+import type { JourneyNoPathReason } from '../routing/path.ts'
 export type { ShuttleServiceWindow } from './service-hours.ts'
 export type ShuttleServiceStatus = 'active' | 'before-start' | 'after-end' | 'unavailable'
 
@@ -167,6 +168,14 @@ export function evaluateShuttleService(
   }
   if (ranges.length > 0) return { status: 'after-end', nextStartLabel: nextStart?.label ?? null }
   return { status: 'unavailable', nextStartLabel: nextStart?.label ?? null }
+}
+
+export function getShuttleServiceUnavailableReason(
+  evaluation: ShuttleServiceEvaluation,
+): JourneyNoPathReason {
+  if (evaluation.status === 'before-start') return 'bus-not-started'
+  if (evaluation.status === 'after-end') return 'bus-ended'
+  return 'service-hours-unavailable'
 }
 
 export function describeShuttleServiceUnavailable(

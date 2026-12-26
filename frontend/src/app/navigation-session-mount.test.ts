@@ -16,6 +16,7 @@ function createMapDouble(): MapSession {
   return {
     ready: Promise.resolve(),
     loadTransitData: vi.fn(),
+    setTransitGeometry: vi.fn(),
     setRouteSelection: vi.fn(),
     refitRoute: vi.fn(),
     refitSelectedVenue: vi.fn(),
@@ -45,6 +46,7 @@ function createMapDouble(): MapSession {
     dismissPopup: vi.fn(() => false),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
+    resetNorth: vi.fn(),
     resetView: vi.fn(),
     selectVenue: vi.fn(),
     selectBuilding: vi.fn(),
@@ -68,6 +70,7 @@ function createSessionDouble(overrides: Partial<NavigationSession> = {}): Naviga
     panToCoordinate: vi.fn(),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
+    resetNorth: vi.fn(),
     fitJourneyRoutes: vi.fn(),
     fitSelectedJourney: vi.fn(),
     refitExploreTarget: vi.fn(),
@@ -82,12 +85,15 @@ function createSessionDouble(overrides: Partial<NavigationSession> = {}): Naviga
     swapTripEndpoints: vi.fn(),
     clearTrip: vi.fn(),
     setExploreQuery: vi.fn(),
+    setExploreKind: vi.fn(),
     selectVenue: vi.fn(),
     selectBuilding: vi.fn(),
     selectBuildingPart: vi.fn(),
+    clearVenueSelection: vi.fn(),
     enterMobileRoutes: vi.fn(),
     suspendMobileRoutes: vi.fn(),
     leaveMobileRoutes: vi.fn(),
+    deselectMobileRoute: vi.fn(),
     selectMobileRoute: vi.fn(),
     focusStop: vi.fn(),
     focusStopInStopsTab: vi.fn(),
@@ -297,6 +303,12 @@ describe('navigation session application seam', () => {
     expect(session.focusPersonalWaypoint).toHaveBeenCalledWith(waypoint)
     firstCommands.panToCoordinate([103.78, 1.29])
     expect(session.panToCoordinate).toHaveBeenCalledWith([103.78, 1.29])
+    firstCommands.zoomIn()
+    firstCommands.zoomOut()
+    firstCommands.resetNorth()
+    expect(session.zoomIn).toHaveBeenCalledOnce()
+    expect(session.zoomOut).toHaveBeenCalledOnce()
+    expect(session.resetNorth).toHaveBeenCalledOnce()
     firstCommands.fitJourneyRoutes()
     expect(session.fitJourneyRoutes).toHaveBeenCalledOnce()
     expect(firstCommands.dismissMapPopup()).toBe(false)

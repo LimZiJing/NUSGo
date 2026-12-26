@@ -17,13 +17,14 @@
   isolation: isolate;
   min-width: 0;
   min-height: var(--control-height-lg);
-  padding: 8px 10px;
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: transparent;
   font: 600 var(--font-size-md)/1.2 var(--sans);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .segmented-control-option[aria-pressed='true'] {
@@ -46,4 +47,9 @@
 .segmented-control-option[aria-pressed='true']:focus-visible {
   border-color: transparent;
   background: transparent;
+}
+
+.segmented-control-option:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
 }

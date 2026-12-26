@@ -1,14 +1,6 @@
-import { IconButton as AstryxIconButton } from '@astryxdesign/core/IconButton'
-import type { ComponentProps, ComponentType, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { IconButton } from './button'
 import { joinClassNames } from './class-names'
-
-type AstryxIconButtonWithNativeTitleProps = ComponentProps<typeof AstryxIconButton> & {
-  readonly title?: string
-}
-
-// Astryx forwards unknown HTML attributes but omits `title` from BaseProps.
-// Keep the map controls' existing native title text through that narrow gap.
-const AstryxIconButtonWithNativeTitle = AstryxIconButton as ComponentType<AstryxIconButtonWithNativeTitleProps>
 
 export interface MapOverlayIconButtonProps {
   readonly label: string
@@ -20,7 +12,7 @@ export interface MapOverlayIconButtonProps {
   readonly controls?: string
   readonly pressed?: boolean
   readonly busy?: boolean
-  readonly ref?: ComponentProps<typeof AstryxIconButton>['ref']
+  readonly ref?: ComponentProps<typeof IconButton>['ref']
 }
 
 export function MapOverlayIconButton({
@@ -36,18 +28,16 @@ export function MapOverlayIconButton({
   ref,
 }: MapOverlayIconButtonProps) {
   return (
-    <AstryxIconButtonWithNativeTitle
+    <IconButton
       className={joinClassNames('map-overlay-button', className)}
       label={label}
       title={title}
       icon={icon}
-      variant="secondary"
       size="lg"
-      aria-expanded={expanded}
-      aria-controls={controls}
-      aria-pressed={pressed}
-      aria-busy={busy === undefined ? undefined : busy ? true : 'false'}
-      data-hover-treatment="custom"
+      expanded={expanded}
+      controls={controls}
+      pressed={pressed}
+      busy={busy}
       onClick={onClick}
       ref={ref}
     />

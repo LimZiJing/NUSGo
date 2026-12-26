@@ -6,6 +6,8 @@ interface MainNavigationProps {
   readonly activeView: NavigationView
   readonly onSelectView: (view: NavigationView) => void
   readonly containerRef?: Ref<HTMLElement>
+  /** Hide the pill while a full-height mobile sheet owns the viewport. */
+  readonly concealed?: boolean
 }
 
 function NavigationIcon({ view }: { readonly view: NavigationView }) {
@@ -24,11 +26,14 @@ export function MainNavigation({
   activeView,
   onSelectView,
   containerRef,
+  concealed = false,
 }: MainNavigationProps) {
   return (
     <nav
       className="main-navigation"
       aria-label="Map navigation tabs"
+      aria-hidden={concealed ? 'true' : undefined}
+      inert={concealed}
       ref={containerRef}
     >
       {NAVIGATION_VIEWS.map(({ id, label, panelId }) => (

@@ -1,19 +1,39 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Button } from '@astryxdesign/core/Button'
-import { TextInput } from '@astryxdesign/core/TextInput'
+import { Field } from '@base-ui/react/field'
+import { Input } from '@base-ui/react/input'
 import { parseCoordinateInput } from '../../../domain/waypoints/parse-coordinate-input'
 import type { WaypointCoordinate } from '@nusgo/shared/waypoints/waypoint'
-import { MapPinIcon } from '../../../ui/icons'
+import { Button, IconButton } from '../../../ui/button'
+import { CheckIcon, CloseIcon, CompassIcon, LocateIcon, MapPinIcon, PencilIcon } from '../../../ui/icons'
 import { getIsMobileViewport } from '../../../ui/mobile/mobile-viewport'
 
-function formatSelectedCoordinate(coordinate: WaypointCoordinate): string {
-  const latitude = `${Math.abs(coordinate.latitude).toFixed(6)}° ${coordinate.latitude < 0 ? 'S' : 'N'}`
-  const longitude = `${Math.abs(coordinate.longitude).toFixed(6)}° ${coordinate.longitude < 0 ? 'W' : 'E'}`
-  return `${latitude} · ${longitude}`
+function formatCoordinateParts(value: number, positive: string, negative: string): {
+  readonly value: string
+  readonly hemisphere: string
+} {
+  return {
+    value: `${Math.abs(value).toFixed(6)}°`,
+    hemisphere: value < 0 ? negative : positive,
+  }
 }
 
 function formatCoordinateInput(coordinate: WaypointCoordinate): string {
   return `${coordinate.latitude.toFixed(6)}, ${coordinate.longitude.toFixed(6)}`
+}
+
+/** Latitude and longitude use their own colours, with the hemisphere suffix so colour is never the only cue. */
+function CoordinateReadout({ coordinate }: { readonly coordinate: WaypointCoordinate }) {
+  const latitude = formatCoordinateParts(coordinate.latitude, 'N', 'S')
+  const longitude = formatCoordinateParts(coordinate.longitude, 'E', 'W')
+  return (
+    <span className="personal-waypoint-selected-location-coordinate" aria-live="polite">
+      <span className="personal-waypoint-coordinate-value personal-waypoint-coordinate-value--latitude">{latitude.value}</span>
+      <span className="personal-waypoint-coordinate-suffix"> {latitude.hemisphere}</span>
+      <span className="personal-waypoint-coordinate-separator"> · </span>
+      <span className="personal-waypoint-coordinate-value personal-waypoint-coordinate-value--longitude">{longitude.value}</span>
+      <span className="personal-waypoint-coordinate-suffix"> {longitude.hemisphere}</span>
+    </span>
+  )
 }
 
 const OUTSIDE_SINGAPORE_NOTE = 'This point is outside Singapore. Check latitude comes first.'
@@ -109,49 +129,67 @@ export function PersonalWaypointPlacement({
 
   return <section className="personal-waypoint-placement" aria-label="Adjust waypoint location">
     <header className="personal-waypoint-placement-header">
-      <h2 ref={headingRef} tabIndex={-1}>Adjust waypoint location</h2>
-      <p>Tap the map or use its centre to move the pin, then return to your form.</p>
+      <span className="personal-waypoint-placement-heading">
+        <span className="personal-waypoint-placement-heading-icon" aria-hidden="true"><MapPinIcon size={18} /></span>
+        <h2 ref={headingRef} tabIndex={-1}>Adjust location</h2>
+      </span>
+      <span className="personal-waypoint-placement-header-actions">
+        <IconButton
+          label="Cancel"
+          title="Cancel"
+          icon={<CloseIcon />}
+          variant="quiet"
+          onClick={onCancel}
+        />
+        <IconButton
+          label="Done adjusting location"
+          title="Done adjusting location"
+          icon={<CheckIcon />}
+          variant="primary"
+          onClick={done}
+        />
+      </span>
     </header>
     <div className="personal-waypoint-location-group">
       <div className="personal-waypoint-selected-location" data-editing={editing || undefined}>
         <span className="personal-waypoint-selected-location-icon" aria-hidden="true"><MapPinIcon size={17} /></span>
         <div className="personal-waypoint-selected-location-copy">
-          <strong className="personal-waypoint-selected-location-label" id="personal-waypoint-selected-location-label">
-            Selected location
-          </strong>
           {editing
             ? <form className="personal-waypoint-coordinate-entry" data-owns-escape="true" onSubmit={submit} noValidate>
-              <TextInput
-                ref={inputRef}
-                id="personal-waypoint-coordinate-input"
-                label="Selected location"
-                isLabelHidden
-                type="text"
-                inputMode="decimal"
-                htmlName="coordinate"
-                value={inputValue}
-                placeholder="1.2966, 103.7764"
-                hasSpellCheck={false}
-                autoComplete="off"
-                autoCapitalize="off"
-                enterKeyHint="done"
-                status={error ? { type: 'error' } : undefined}
-                containerClassName="personal-waypoint-coordinate-astryx-field"
-                controlClassName="personal-waypoint-coordinate-astryx-control"
-                aria-description="Latitude, then longitude, in decimal degrees"
-                aria-describedby={error ? 'personal-waypoint-coordinate-error' : undefined}
-                onChange={(value) => { setTyped(value); setError(null) }}
-                onKeyDown={handleKeyDown}
-              />
+              <Field.Root className="personal-waypoint-coordinate-field" name="coordinate" invalid={Boolean(error)}>
+                <Field.Label
+                  className="visually-hidden"
+                  htmlFor="personal-waypoint-coordinate-input"
+                >
+                  Selected location
+                </Field.Label>
+                <Input
+                  ref={inputRef}
+                  id="personal-waypoint-coordinate-input"
+                  type="text"
+                  inputMode="decimal"
+                  name="coordinate"
+                  value={inputValue}
+                  placeholder="1.2966, 103.7764"
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  enterKeyHint="done"
+                  aria-description="Latitude, then longitude, in decimal degrees"
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? 'personal-waypoint-coordinate-error' : undefined}
+                  onChange={(event) => { setTyped(event.target.value); setError(null) }}
+                  onKeyDown={handleKeyDown}
+                />
+              </Field.Root>
             </form>
-            : <span className="personal-waypoint-selected-location-coordinate" aria-live="polite">
-              {formatSelectedCoordinate(coordinate)}
-            </span>}
+            : <CoordinateReadout coordinate={coordinate} />}
         </div>
-        <Button
+        <IconButton
           ref={editButtonRef}
-          label={editing ? 'Close' : 'Edit'}
-          aria-label={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          label={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          title={editing ? 'Close coordinate entry' : 'Edit coordinates'}
+          icon={editing ? <CloseIcon /> : <PencilIcon />}
           variant="ghost"
           onClick={editing ? closeEdit : openEdit}
         />
@@ -160,23 +198,28 @@ export function PersonalWaypointPlacement({
       <p className="personal-waypoint-coordinate-note" role="status">{visibleWarning}</p>
       <div className="personal-waypoint-placement-location-actions">
         <Button
-          className="personal-waypoint-use-centre personal-waypoint-location-action"
+          className="personal-waypoint-source-action"
           label="Use map centre"
-          isDisabled={!onUseMapCentre}
+          icon={<CompassIcon />}
+          title={onUseMapCentre ? 'Use map centre' : 'Map is moving'}
+          disabled={!onUseMapCentre}
+          ariaDisabled={!onUseMapCentre || undefined}
           onClick={() => onUseMapCentre?.()}
         />
         {showCurrentLocationAction && <Button
-          className="personal-waypoint-use-current-location personal-waypoint-location-action"
+          className="personal-waypoint-source-action"
           label="Use current location"
-          isDisabled={!onUseCurrentLocation}
-          tooltip={!onUseCurrentLocation ? 'Current location is unavailable' : undefined}
+          icon={<LocateIcon />}
+          title={onUseCurrentLocation ? 'Use current location' : 'Current location is unavailable'}
+          disabled={!onUseCurrentLocation}
+          ariaDisabled={!onUseCurrentLocation || undefined}
+          ariaDescribedBy={!onUseCurrentLocation ? 'personal-waypoint-current-location-unavailable' : undefined}
           onClick={() => onUseCurrentLocation?.()}
         />}
       </div>
-    </div>
-    <div className="personal-waypoint-actions">
-      <Button label="Cancel" onClick={onCancel} />
-      <Button label="Done adjusting location" variant="primary" onClick={done} />
+      <span id="personal-waypoint-current-location-unavailable" className="visually-hidden">
+        {!onUseCurrentLocation ? 'Current location is unavailable' : ''}
+      </span>
     </div>
   </section>
 }

@@ -20,6 +20,7 @@
   background: transparent;
   font: 500 var(--font-size-xs)/1.2 var(--sans);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color var(--motion-duration-fast) var(--motion-ease-standard),
     color var(--motion-duration-fast) var(--motion-ease-standard),
     transform var(--motion-duration-fast) var(--motion-ease-standard);
@@ -29,6 +30,12 @@
   color: var(--text-contrast);
   background: var(--accent-soft);
   font-weight: 600;
+}
+
+@media (hover: hover) {
+  .main-navigation .navigation-tab:not([aria-current='page']):hover {
+    background-color: var(--surface-control-hover);
+  }
 }
 
 .main-navigation .navigation-tab:active {

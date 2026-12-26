@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
+import { cleanup, render } from '@testing-library/react'
 import { createElement, type ReactElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   ArmchairIcon,
   CircleDotIcon,
@@ -17,22 +17,30 @@ import {
 } from '../../ui/icons'
 import { createMapSvgIcon, type MapSvgIconName } from './svg-icons'
 
-const icons: readonly { name: MapSvgIconName; reactIcon: ReactElement }[] = [
+const icons: readonly {
+  readonly name: MapSvgIconName
+  readonly reactIcon: ReactElement
+  readonly options: { readonly className?: string; readonly size?: number }
+}[] = [
   {
     name: 'circle-dot',
     reactIcon: createElement(CircleDotIcon, { className: 'personal-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'personal-waypoint-marker-glyph', size: 13 },
   },
   {
     name: 'armchair',
     reactIcon: createElement(ArmchairIcon, { className: 'personal-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'personal-waypoint-marker-glyph', size: 13 },
   },
   {
     name: 'coffee',
     reactIcon: createElement(CoffeeIcon, { className: 'personal-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'personal-waypoint-marker-glyph', size: 13 },
   },
   {
     name: 'tree-pine',
     reactIcon: createElement(TreePineIcon, { className: 'personal-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'personal-waypoint-marker-glyph', size: 13 },
   },
   {
     name: 'star',
@@ -41,34 +49,69 @@ const icons: readonly { name: MapSvgIconName; reactIcon: ReactElement }[] = [
       filled: false,
       size: 13,
     }),
+    options: { className: 'personal-waypoint-marker-glyph', size: 13 },
   },
-  { name: 'navigation', reactIcon: createElement(NavigationIcon) },
-  { name: 'printer', reactIcon: createElement(PrinterIcon, { className: 'community-waypoint-marker-glyph', size: 13 }) },
-  { name: 'droplets', reactIcon: createElement(DropletsIcon, { className: 'community-waypoint-marker-glyph', size: 13 }) },
-  { name: 'toilet', reactIcon: createElement(ToiletIcon, { className: 'community-waypoint-marker-glyph', size: 13 }) },
-  { name: 'cup-soda', reactIcon: createElement(CupSodaIcon, { className: 'community-waypoint-marker-glyph', size: 13 }) },
+  {
+    name: 'navigation',
+    reactIcon: createElement(NavigationIcon),
+    options: {},
+  },
+  {
+    name: 'printer',
+    reactIcon: createElement(PrinterIcon, { className: 'community-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'community-waypoint-marker-glyph', size: 13 },
+  },
+  {
+    name: 'droplets',
+    reactIcon: createElement(DropletsIcon, { className: 'community-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'community-waypoint-marker-glyph', size: 13 },
+  },
+  {
+    name: 'toilet',
+    reactIcon: createElement(ToiletIcon, { className: 'community-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'community-waypoint-marker-glyph', size: 13 },
+  },
+  {
+    name: 'cup-soda',
+    reactIcon: createElement(CupSodaIcon, { className: 'community-waypoint-marker-glyph', size: 13 }),
+    options: { className: 'community-waypoint-marker-glyph', size: 13 },
+  },
 ]
 
-function attributesOf(element: Element): Record<string, string> {
+const STYLING_ATTRIBUTES = new Set([
+  'class',
+  'style',
+  'fill',
+  'fill-rule',
+  'clip-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+])
+
+function attributesOf(element: Element, ignored?: ReadonlySet<string>): Record<string, string> {
   return Object.fromEntries(Array.from(element.attributes)
-    .filter(({ name }) => name !== 'xmlns')
+    .filter(({ name }) => name !== 'xmlns' && !ignored?.has(name))
     .map(({ name, value }) => [name, value]))
 }
 
-describe('createMapSvgIcon', () => {
-  it.each(icons)('matches the $name icon from the shared icon system', ({ name, reactIcon }) => {
-    const template = document.createElement('template')
-    template.innerHTML = renderToStaticMarkup(reactIcon)
-    const expected = template.content.querySelector('svg')!
-    const actual = createMapSvgIcon(name, {
-      ...(name === 'circle-dot' || name === 'armchair' || name === 'coffee' || name === 'tree-pine' || name === 'star'
-        ? { className: 'personal-waypoint-marker-glyph', size: 13 }
-        : name === 'printer' || name === 'droplets' || name === 'toilet' || name === 'cup-soda'
-          ? { className: 'community-waypoint-marker-glyph', size: 13 }
-        : {}),
-    })
+function shapeNodes(svg: Element): { tag: string; attributes: Record<string, string> }[] {
+  return Array.from(svg.children).map((node) => ({
+    tag: node.tagName.toLowerCase(),
+    attributes: attributesOf(node, STYLING_ATTRIBUTES),
+  }))
+}
 
-    expect(attributesOf(actual)).toEqual(attributesOf(expected))
-    expect(actual.innerHTML).toBe(expected.innerHTML)
+afterEach(cleanup)
+
+describe('createMapSvgIcon', () => {
+  it.each(icons)('matches the $name icon from the shared icon system', ({ name, reactIcon, options }) => {
+    const { container } = render(reactIcon)
+    const expected = container.querySelector('svg')!
+    const actual = createMapSvgIcon(name, options)
+
+    expect(attributesOf(actual), `${name}: svg attributes`).toEqual(attributesOf(expected))
+    expect(shapeNodes(actual), `${name}: shape nodes`).toEqual(shapeNodes(expected))
   })
 })

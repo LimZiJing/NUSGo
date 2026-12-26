@@ -102,10 +102,10 @@ describe('Stops state', () => {
     const reordered = stopsReducer(initial, {
       type: 'reorder-favourites',
       stopId: 'STOP-C',
-      neighborId: 'STOP-A',
+      targetIndex: 0,
     })
 
-    expect(reordered.favoriteStopIds).toEqual(['STOP-C', 'STOP-B', 'STOP-A'])
+    expect(reordered.favoriteStopIds).toEqual(['STOP-C', 'STOP-A', 'STOP-B'])
     expect(reordered.expandedStopIds).toEqual({ nearby: [], favourites: ['STOP-B'] })
     expect(reordered.list).toBe('nearby')
   })

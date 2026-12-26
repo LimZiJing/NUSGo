@@ -43,6 +43,7 @@ function renderPanel(
       selectedRouteId="A1"
       onRouteSelect={() => undefined}
       onQueryChange={() => undefined}
+      onKindChange={() => undefined}
       onVenueSelect={() => undefined}
       onOpenBusRoutes={() => undefined}
       onBack={() => undefined}
@@ -86,9 +87,9 @@ describe('ExploreContent', () => {
     const markup = renderPanel({ ...createInitialExploreState(), mode: 'venue-search' })
 
     expect(markup).toContain('id="explore-venue-search-input"')
-    expect(markup).toContain('>Find a venue</h2>')
+    expect(markup).toContain('>Find venue</h2>')
     expect(markup).toContain('aria-labelledby="explore-content-heading"')
-    expect(markup).toContain('Search for a place or bus stop')
+    expect(markup).toContain('Search for a venue or bus stop')
     expect(markup).toContain('>Bus routes</button>')
     expect(markup).not.toContain('ghost-back-button')
     expect(markup).not.toContain('Search by venue code or room name.')
@@ -107,14 +108,14 @@ describe('ExploreContent', () => {
 
     expect(markup).toContain('id="explore-venue-detail-heading"')
     expect(markup).toContain('>COM1-0210</h3>')
-    expect(markup).toContain('<p class="venue-detail-name">Computing 1, Level 2</p>')
+    expect(markup).toContain('<p class="venue-detail-name recipe-detail-subname recipe-detail-meta">Computing 1, Level 2</p>')
     expect(markup).toContain('Floor 2 · Computing 1')
     expect(markup).not.toContain('venue-detail-coordinates')
     expect(markup).not.toContain('1.300000, 103.770000')
     expect(markup).toContain('Navigate')
     expect(markup).toContain('<span>View in</span>')
     expect(markup).toMatch(/<img src="[^"]*nusmods-logo\.svg" alt="NUSMods"\/>/)
-    expect(markup).toContain('Find venue</span></button>')
+    expect(markup).toContain('aria-label="Find venue"')
     expect(markup).not.toContain('Browse bus routes')
     expect(markup).not.toContain('>Back</button>')
     expect(markup).not.toContain('maplibregl-popup')
@@ -128,13 +129,13 @@ describe('ExploreContent', () => {
         code: 'COM1-0210',
         venue: venues['COM1-0210'],
       },
-      history: [{ mode: 'bus-routes' as const, query: '', selectedVenue: null, selectedBuildingId: null }],
+      history: [{ mode: 'bus-routes' as const, query: '', kind: null, selectedVenue: null, selectedBuildingId: null }],
     }
 
     const markup = renderPanel(state)
 
-    expect(markup).toContain('Bus routes</span></button>')
-    expect(markup).toContain('data-back-button-mode="inline"')
+    expect(markup).toContain('aria-label="Bus routes"')
+    expect(markup).toContain('back-button')
     expect(markup).toContain('aria-hidden="true"')
     expect(markup).not.toContain('M19 12H5m7-7-7 7 7 7')
     expect(markup).not.toContain('←')
@@ -151,7 +152,7 @@ describe('ExploreContent', () => {
     }
     const markup = renderPanel(state, venues, false)
 
-    expect(markup).toContain('data-back-button-mode="inline"')
+    expect(markup).toContain('back-button')
     expect(markup).not.toContain('Close map context')
     expect(markup).toContain('Navigate')
     expect(markup).toContain('<span>View in</span>')
@@ -181,7 +182,7 @@ describe('ExploreContent', () => {
 
     expect(() => renderPanel(state, malformedVenues)).not.toThrow()
     expect(renderPanel(state, malformedVenues)).toContain(
-      'Venue search is unavailable right now. Bus route browsing is still available.',
+      'Find venue is unavailable right now. Bus route browsing is still available.',
     )
   })
 })

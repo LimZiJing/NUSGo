@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { StopDepartureList } from './stop-departure-list'
@@ -8,8 +8,8 @@ import { StopDepartureList } from './stop-departure-list'
 afterEach(cleanup)
 
 describe('StopDepartureList', () => {
-  it('marks the empty timing state for muted card styling', () => {
-    render(
+  it('marks the empty timing state with an icon status line', () => {
+    const { container } = render(
       <StopDepartureList
         departures={[]}
         publicServices={[]}
@@ -17,7 +17,26 @@ describe('StopDepartureList', () => {
       />,
     )
 
-    expect(screen.getByText('No bus timings available.').className).toBe('stop-departure-list-empty')
+    const empty = container.querySelector('.stop-departure-list-empty')
+    expect(empty?.getAttribute('role')).toBe('status')
+    expect(within(empty as HTMLElement).getByText('No timings').getAttribute('aria-hidden')).toBe('true')
+    expect(within(empty as HTMLElement).getByText('No bus timings available.')).toBeTruthy()
+  })
+
+  it('shows updating as a spinner and unavailable times as an icon with a live phrase', () => {
+    const { container } = render(
+      <StopDepartureList
+        departures={[]}
+        liveArrivalMessage="Updating…"
+        publicServices={[]}
+        onSelectRoute={vi.fn()}
+      />,
+    )
+
+    const status = container.querySelector('.stop-departure-list-empty')
+    expect(status?.querySelector('.status-spinner')).not.toBeNull()
+    expect(within(status as HTMLElement).getByText('Updating arrival times')).toBeTruthy()
+    expect(screen.queryByText('Updating…')).toBeNull()
   })
 
   it('announces minute timings as minutes regardless of their visual symbol', () => {
@@ -49,6 +68,79 @@ describe('StopDepartureList', () => {
     expect([...container.querySelectorAll('.stop-departure-time [aria-hidden="true"]')].map((element) => (
       element.textContent
     ))).toEqual(['Arr', '1′', '12′'])
+  })
+
+  it('crossfades a changed live arrival timing and clears the outgoing value', () => {
+    vi.useFakeTimers()
+    try {
+      const departure = {
+        routeId: 'A2',
+        routeName: 'A2',
+        routeColor: '#123456',
+        load: 'unknown' as const,
+        timings: ['5m', '12m', '20m'] as const,
+      }
+      const { container, rerender } = render(
+        <StopDepartureList departures={[departure]} publicServices={[]} onSelectRoute={vi.fn()} />,
+      )
+      const cell = () => container.querySelector('.stop-departure-time')
+
+      expect(cell()?.querySelector('.stop-departure-time-tick')).toBeNull()
+      rerender(
+        <StopDepartureList
+          departures={[{ ...departure, timings: ['4m', '12m', '20m'] }]}
+          publicServices={[]}
+          onSelectRoute={vi.fn()}
+        />,
+      )
+
+      expect(cell()?.querySelector('.stop-departure-time-tick-in')?.textContent).toBe('4m')
+      expect(cell()?.querySelector('.stop-departure-time-tick-out')?.textContent).toBe('5m')
+      expect(cell()?.querySelector('.visually-hidden')?.textContent)
+        .toBe('Arrives in 4 minutes. Crowding estimate unavailable.')
+
+      act(() => { vi.advanceTimersByTime(199) })
+      expect(cell()?.querySelector('.stop-departure-time-tick-out')).toBeTruthy()
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(cell()?.querySelector('.stop-departure-time-tick-out')).toBeNull()
+      expect(cell()?.querySelector('.stop-departure-time-tick-in')?.textContent).toBe('4m')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('swaps empty or unavailable arrival slots without a tick', () => {
+    const departure = {
+      routeId: 'A2',
+      routeName: 'A2',
+      routeColor: '#123456',
+      load: 'unknown' as const,
+      timings: ['5m', '12m', '-'] as const,
+    }
+    const { container, rerender } = render(
+      <StopDepartureList departures={[departure]} publicServices={[]} onSelectRoute={vi.fn()} />,
+    )
+    const cell = () => container.querySelector('.stop-departure-time')
+
+    rerender(
+      <StopDepartureList
+        departures={[{ ...departure, timings: ['-', '12m', '-'] }]}
+        publicServices={[]}
+        onSelectRoute={vi.fn()}
+      />,
+    )
+    expect(cell()?.textContent).toBe('-')
+    expect(cell()?.querySelector('.stop-departure-time-tick')).toBeNull()
+
+    rerender(
+      <StopDepartureList
+        departures={[{ ...departure, timings: ['4m', '12m', '-'] }]}
+        publicServices={[]}
+        onSelectRoute={vi.fn()}
+      />,
+    )
+    expect(cell()?.querySelector('.stop-departure-time-tick')).toBeNull()
+    expect(cell()?.querySelector('[aria-hidden="true"]')?.textContent).toBe('4m')
   })
 
   it('stacks only min-formatted arrival timings and preserves their spoken labels', () => {
@@ -279,7 +371,7 @@ describe('StopDepartureList', () => {
     )
 
     expect(screen.getByText('Starts 7:04 AM')).toBeTruthy()
-    expect(screen.getByText('No live timing')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'No live timing' })).toBeTruthy()
     expect(document.querySelectorAll('.stop-departure-status')).toHaveLength(2)
   })
 
@@ -296,9 +388,9 @@ describe('StopDepartureList', () => {
       />,
     )
 
-    expect(screen.getByText('No estimate available')).toBeTruthy()
-    expect(screen.getByText('Not in operation')).toBeTruthy()
-    expect(screen.getByText('Live timing unavailable')).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'No estimate available' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Not in operation' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Live timing unavailable' })).toBeTruthy()
   })
 
   it('shows a public service start time when live arrivals are unavailable', () => {

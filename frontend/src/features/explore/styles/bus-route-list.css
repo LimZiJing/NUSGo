@@ -25,18 +25,12 @@
 
 .explore-bus-route-list-timeline {
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-timeline);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
 }
 
 .explore-bus-route-list-timeline-count {
   margin: 0;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font: inherit;
   font-weight: 600;
   text-align: left;
 }
@@ -67,11 +61,9 @@
   gap: var(--space-3);
   width: 100%;
   min-height: 58px;
+  /* Keep the compact timeline row and its rail geometry while composing the shared row recipe. */
   padding: 8px var(--space-4) 8px 20px;
-  border: 0;
-  border-radius: 0;
   color: var(--text-contrast);
-  background: transparent;
   font: var(--font-size-md)/1.2 var(--sans);
   text-align: left;
   cursor: pointer;
@@ -79,13 +71,13 @@
 
 @media (hover: hover) {
   /* Keep the timeline's established hover fill above Button's shared hover rule. */
-  .button.explore-bus-route-list-stop[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.explore-bus-route-list-stop:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background-color: var(--surface-subtle);
   }
 }
 
 .explore-content .explore-bus-route-list-stop[data-route-stop-targeted='true'] {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   border-left: 3px solid var(--status-success-strong);
   padding-left: 17px;
   color: var(--text-primary);
@@ -144,9 +136,6 @@
 
 .explore-bus-route-list-selection-status {
   margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-xs);
-  line-height: 1.4;
 }
 
 @media (width <= 640px), (width <= 768px) and (height > 420px) {

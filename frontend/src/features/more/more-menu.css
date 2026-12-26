@@ -4,21 +4,19 @@
   text-align: left;
 }
 
-/* Destination rows keep their card layout here; Button owns shared control behavior. */
+/* Destination rows use the shared card and list-row recipes; this class owns layout and states. */
 .more-menu-row {
   display: flex;
-  min-height: 54px;
   width: 100%;
+  min-height: 54px;
   align-items: center;
   gap: 11px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
   color: var(--text-primary);
-  background: var(--surface-card);
   font: inherit;
   cursor: pointer;
   text-align: left;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .more-menu-row-icon {
@@ -27,7 +25,7 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
 }
 
 .more-menu-row-icon svg {
@@ -74,7 +72,12 @@
 
 @media (hover: hover) {
   /* Keep the established More row fill above Button's shared hover rule. */
-  .button.more-menu-row[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.more-menu-row:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: var(--surface-raised);
+  }
+
+  /* The native PWA install row keeps the neutral hover surface. */
+  .more-menu-row:not(.button):not(:disabled):not([aria-expanded='true']):hover {
+    background-color: var(--surface-control-hover);
   }
 }

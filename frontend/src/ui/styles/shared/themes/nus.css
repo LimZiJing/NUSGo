@@ -65,6 +65,25 @@
   --border-info: #9dbbde;
   --border-focus: #bb4a00;
   --border-card: #efdfce;
+  --detail-card-border: #f2e6d8;
+  --detail-live-bg: #047857;
+  --detail-live-fg: #ffffff;
+  --detail-opp-bg: #f7e6d3;
+  --detail-opp-border: #ecd7bf;
+  --detail-opp-fg: #5f4a3b;
+  --detail-primary-bg: #bb4a00;
+  --detail-primary-fg: #ffffff;
+  --detail-primary-hover: #9e3d00;
+  --primary-action-bg: #bb4a00;
+  --primary-action-fg: #ffffff;
+  --primary-action-hover: #9e3d00;
+  --detail-secondary-bg: #f5d1aa;
+  --detail-secondary-border: #e6c39b;
+  --detail-secondary-fg: #3a2a1f;
+  --detail-secondary-hover: #efc79b;
+  /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+  --coordinate-latitude: #003d7c;
+  --coordinate-longitude: #7a5410;
   --border-divider: var(--border-default);
 
   /* NUS Orange is the bright brand highlight; the deeper accent keeps control text readable. */

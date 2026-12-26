@@ -32,10 +32,18 @@ describe('overlay theme', () => {
     document.documentElement.style.setProperty('--map-route-base', '#c0bfad')
     document.documentElement.style.setProperty('--map-stop-halo', '#293431')
     document.documentElement.style.setProperty('--map-stop-text', '#f2efe5')
+    document.documentElement.style.setProperty('--map-marker-neutral', '#111111')
+    document.documentElement.style.setProperty('--map-stop-selected', '#222222')
+    document.documentElement.style.setProperty('--map-stop-selected-surface', '#333333')
+    document.documentElement.style.setProperty('--accent', '#444444')
     const palette = getOverlayPalette()
     expect(palette.routeBase).toBe('#c0bfad')
     expect(palette.stopHalo).toBe('#293431')
     expect(palette.stopText).toBe('#f2efe5')
+    expect(palette.stopMarker).toBe('#111111')
+    expect(palette.stopSelected).toBe('#222222')
+    expect(palette.stopSelectedSurface).toBe('#333333')
+    expect(palette.accent).toBe('#444444')
   })
 
   it('mutes yellow roads much harder than blue lines', () => {

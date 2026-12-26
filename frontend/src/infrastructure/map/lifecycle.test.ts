@@ -1,11 +1,19 @@
+// @vitest-environment jsdom
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { waitForMapStyleLoaded } from './lifecycle'
 import { createMapLifecycle } from './lifecycle'
+import { MAP_REGION_DESCRIPTION_ID, MAP_REGION_LABEL } from './map-region'
 import {
   TRANSIT_ROUTE_CASING_LAYER_ID,
   TRANSIT_ROUTE_DIRECTION_LAYER_ID,
   TRANSIT_ROUTE_LAYER_ID,
 } from './transit'
+import {
+  BUS_STOP_ACTIVE_LABEL_LAYER_ID,
+  BUS_STOP_CIRCLE_LAYER_ID,
+  BUS_STOP_MIN_ZOOM,
+} from './shuttle-stops'
 
 const fakeMapState = vi.hoisted(() => ({ maps: [] as unknown[] }))
 
@@ -19,9 +27,19 @@ vi.mock('maplibre-gl', () => ({
     readonly handlers = new globalThis.Map<string, Set<(event: unknown) => void>>()
     readonly layers = new Set<string>()
     readonly renderedFeatures: unknown[] = []
+    readonly featureStates = new globalThis.Map<string, Record<string, unknown>>()
+    zoom = 15
     readonly addedControls: unknown[] = []
     readonly removedControls: unknown[] = []
     readonly containerSize = { clientWidth: 390, clientHeight: 844 }
+    readonly canvasAttributes = new globalThis.Map<string, string>()
+    readonly canvasFocus = vi.fn()
+    readonly getCanvas = vi.fn(() => ({
+      setAttribute: (name: string, value: string) => {
+        this.canvasAttributes.set(name, value)
+      },
+      focus: this.canvasFocus,
+    }))
     readonly on = vi.fn((event: string, handler: (event: unknown) => void) => {
       const handlers = this.handlers.get(event) ?? new Set()
       handlers.add(handler)
@@ -42,6 +60,10 @@ vi.mock('maplibre-gl', () => ({
       return this
     })
     readonly getLayer = vi.fn((id: string) => this.layers.has(id) ? {} : undefined)
+    readonly getZoom = vi.fn(() => this.zoom)
+    readonly getFeatureState = vi.fn((target: { id?: string | number }) => (
+      this.featureStates.get(String(target.id))
+    ))
     readonly queryRenderedFeatures = vi.fn(() => this.renderedFeatures)
     readonly getContainer = vi.fn(() => this.containerSize)
     readonly getCenter = vi.fn(() => ({ lng: 103, lat: 1 }))
@@ -73,28 +95,19 @@ vi.mock('maplibre-gl', () => ({
   setWorkerUrl: vi.fn(),
 }))
 
-class FakeElement {
-  private readonly matchingSelector: string | null
-
-  constructor(matchingSelector: string | null) {
-    this.matchingSelector = matchingSelector
-  }
-
-  closest(selector: string) {
-    return this.matchingSelector && selector.includes(this.matchingSelector)
-      ? this
-      : null
-  }
-}
-
 type FakeMap = {
   readonly options: Record<string, unknown>
   readonly handlers: Map<string, Set<(event: unknown) => void>>
   readonly layers: Set<string>
   readonly renderedFeatures: unknown[]
+  readonly featureStates: Map<string, Record<string, unknown>>
+  zoom: number
   readonly addedControls: unknown[]
   readonly removedControls: unknown[]
   readonly containerSize: { clientWidth: number; clientHeight: number }
+  readonly canvasAttributes: Map<string, string>
+  readonly canvasFocus: ReturnType<typeof vi.fn>
+  readonly getCanvas: ReturnType<typeof vi.fn>
   readonly on: ReturnType<typeof vi.fn>
   readonly off: ReturnType<typeof vi.fn>
   readonly addControl: ReturnType<typeof vi.fn>
@@ -111,6 +124,12 @@ type FakeMap = {
   readonly touchZoomRotate: { enable: ReturnType<typeof vi.fn>; disable: ReturnType<typeof vi.fn> }
   readonly remove: ReturnType<typeof vi.fn>
   emit(event: string, payload: unknown): void
+}
+
+function domTarget(selector: string | null): Element {
+  const element = document.createElement('div')
+  if (selector) element.className = selector.slice(1)
+  return element
 }
 
 beforeEach(() => {
@@ -371,12 +390,76 @@ describe('map lifecycle visible-centre zoom', () => {
 })
 
 describe('map lifecycle style readiness', () => {
+  it('labels the focusable map canvas as the campus map region with the panel description', () => {
+    const { lifecycle, map } = (() => {
+      const lifecycle = createMapLifecycle({
+        container: {} as HTMLElement,
+        onMapError: vi.fn(),
+        onEmptyMapClick: vi.fn(),
+      })
+      return { lifecycle, map: fakeMapState.maps.at(-1) as FakeMap }
+    })()
+
+    expect(map.getCanvas).toHaveBeenCalledOnce()
+    expect(map.canvasAttributes.get('role')).toBe('region')
+    expect(map.canvasAttributes.get('aria-label')).toBe(MAP_REGION_LABEL)
+    expect(map.canvasAttributes.get('aria-describedby')).toBe(MAP_REGION_DESCRIPTION_ID)
+    lifecycle.dispose()
+  })
+
+  it('closes an open map popup on Escape inside the map region and returns focus to the canvas', () => {
+    const listeners = new Map<string, (event: unknown) => void>()
+    const closeButton = { click: vi.fn() }
+    const container = {
+      addEventListener: vi.fn((type: string, handler: (event: unknown) => void) => {
+        if (type === 'keydown') listeners.set(type, handler)
+      }),
+      removeEventListener: vi.fn((type: string) => { listeners.delete(type) }),
+      querySelector: vi.fn((selector: string) => (
+        selector.includes('.maplibregl-popup-close-button') ? closeButton : null
+      )),
+    } as unknown as HTMLElement
+    const lifecycle = createMapLifecycle({
+      container,
+      onMapError: vi.fn(),
+      onEmptyMapClick: vi.fn(),
+    })
+    const map = fakeMapState.maps.at(-1) as FakeMap
+    const keyDown = listeners.get('keydown')
+    expect(keyDown).toBeDefined()
+
+    const popupTarget = { closest: (selector: string) => selector === '.maplibregl-popup' ? {} : null }
+    const escapeEvent = {
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      target: popupTarget,
+    }
+    keyDown?.(escapeEvent)
+    expect(escapeEvent.preventDefault).toHaveBeenCalledOnce()
+    expect(escapeEvent.stopPropagation).toHaveBeenCalledOnce()
+    expect(closeButton.click).toHaveBeenCalledOnce()
+    expect(map.canvasFocus).toHaveBeenCalledOnce()
+
+    closeButton.click.mockClear()
+    map.canvasFocus.mockClear()
+    keyDown?.({
+      key: 'Escape',
+      defaultPrevented: false,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      target: { closest: () => null },
+    })
+    expect(closeButton.click).toHaveBeenCalledOnce()
+    expect(map.canvasFocus).not.toHaveBeenCalled()
+
+    lifecycle.dispose()
+    expect(listeners.has('keydown')).toBe(false)
+  })
+
   it('shows map attribution at startup and dismisses it after five seconds', () => {
     vi.useFakeTimers()
-    const remove = vi.fn()
-    vi.stubGlobal('document', {
-      createElement: vi.fn(() => ({ className: '', innerHTML: '', remove })),
-    })
     let lifecycle: ReturnType<typeof createMapLifecycle> | null = null
 
     try {
@@ -386,10 +469,12 @@ describe('map lifecycle style readiness', () => {
         onEmptyMapClick: vi.fn(),
       })
       const map = fakeMapState.maps.at(-1) as FakeMap
-      const attributionControl = map.addedControls[1] as {
-        onAdd(): { readonly innerHTML: string }
+      const attributionControl = map.addedControls[0] as {
+        onAdd(): HTMLElement
       }
       const container = attributionControl.onAdd()
+      const remove = vi.spyOn(container, 'remove')
+      expect(map.addedControls).toHaveLength(1)
 
       expect(map.options).toEqual(expect.objectContaining({ attributionControl: false }))
       expect(container.innerHTML).toContain('OpenStreetMap')
@@ -399,6 +484,7 @@ describe('map lifecycle style readiness', () => {
       expect(remove).toHaveBeenCalledOnce()
     } finally {
       lifecycle?.dispose()
+      vi.restoreAllMocks()
       vi.useRealTimers()
       vi.unstubAllGlobals()
     }
@@ -493,7 +579,6 @@ describe('map lifecycle style readiness', () => {
   })
 
   it('reports errors, filters non-empty map clicks, and cleans up idempotently', async () => {
-    vi.stubGlobal('Element', FakeElement)
     const onMapError = vi.fn()
     const onEmptyMapClick = vi.fn()
     const lifecycle = createMapLifecycle({
@@ -511,36 +596,36 @@ describe('map lifecycle style readiness', () => {
     map.emit('error', { error: mapError })
     expect(onMapError).toHaveBeenCalledWith(mapError)
 
-    const click = (target: FakeElement) => map.emit('click', {
+    const click = (target: Element) => map.emit('click', {
       point: { x: 10, y: 20 },
       lngLat: { lng: 103.78, lat: 1.29 },
       originalEvent: { target },
     })
-    click(new FakeElement('.maplibregl-marker'))
-    click(new FakeElement('.maplibregl-popup'))
-    click(new FakeElement('.maplibregl-control'))
-    click(new FakeElement('.maplibregl-ctrl'))
-    click(new FakeElement('.location-control'))
+    click(domTarget('.maplibregl-marker'))
+    click(domTarget('.maplibregl-popup'))
+    click(domTarget('.maplibregl-control'))
+    click(domTarget('.maplibregl-ctrl'))
+    click(domTarget('.location-control'))
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     map.renderedFeatures.push({ routeId: 'A1' })
-    click(new FakeElement(null))
+    click(domTarget(null))
     expect(map.queryRenderedFeatures).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     map.renderedFeatures.length = 0
-    click(new FakeElement(null))
+    click(domTarget(null))
     expect(onEmptyMapClick).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).toHaveBeenCalledWith([103.78, 1.29])
 
     lifecycle.dispose()
     lifecycle.dispose()
     map.emit('error', { error: new Error('late error') })
-    click(new FakeElement(null))
+    click(domTarget(null))
 
     expect(onMapError).toHaveBeenCalledOnce()
     expect(onEmptyMapClick).toHaveBeenCalledOnce()
-    expect(map.removeControl).toHaveBeenCalledTimes(2)
+    expect(map.removeControl).toHaveBeenCalledTimes(1)
     expect(map.remove).toHaveBeenCalledOnce()
     expect(map.off).toHaveBeenCalledWith('error', expect.any(Function))
     expect(map.off).toHaveBeenCalledWith('click', expect.any(Function))
@@ -548,11 +633,51 @@ describe('map lifecycle style readiness', () => {
     expect(map.handlers.get('click')?.size).toBe(0)
     vi.unstubAllGlobals()
   })
+
+  it('treats invisible and disabled stops as empty map clicks but not clickable stops', async () => {
+    const onEmptyMapClick = vi.fn()
+    const lifecycle = createMapLifecycle({
+      container: {} as HTMLElement,
+      onMapError: vi.fn(),
+      onEmptyMapClick,
+    })
+    const map = fakeMapState.maps.at(-1) as FakeMap
+    map.layers.add(BUS_STOP_CIRCLE_LAYER_ID)
+    map.layers.add(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
+    await lifecycle.ready
+    map.renderedFeatures.push({ properties: { stopId: 'STOP-A' } })
+    const clickAtStop = () => map.emit('click', {
+      point: { x: 10, y: 20 },
+      lngLat: { lng: 103.78, lat: 1.29 },
+      originalEvent: { target: domTarget(null) },
+    })
+
+    // Below the zoom threshold the stop is only made transparent: the click is an empty map click.
+    map.zoom = BUS_STOP_MIN_ZOOM - 1
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: false })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledOnce()
+
+    // A low-zoom stop kept visible for selection or focus still owns its click.
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: true })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledOnce()
+
+    // A Journey-disabled stop does not swallow clicks either.
+    map.zoom = BUS_STOP_MIN_ZOOM
+    map.featureStates.set('STOP-A', { disabled: true, lowZoomVisible: true })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledTimes(2)
+
+    map.featureStates.set('STOP-A', { disabled: false, lowZoomVisible: false })
+    clickAtStop()
+    expect(onEmptyMapClick).toHaveBeenCalledTimes(2)
+    lifecycle.dispose()
+  })
 })
 
 describe('map lifecycle waypoint placement', () => {
   it('does not treat a marker drag release as a placement tap', () => {
-    vi.stubGlobal('Element', FakeElement)
     const listeners = new Map<string, (event: Event) => void>()
     const container = {
       addEventListener: vi.fn((type: string, handler: (event: Event) => void) => {
@@ -570,14 +695,14 @@ describe('map lifecycle waypoint placement', () => {
       onEmptyMapClick,
     })
     lifecycle.setWaypointPlacementActive(true)
-    const marker = new FakeElement('.maplibregl-marker')
-    const pointerEvent = (pointerId: number, target: FakeElement, x: number, y: number) => ({
+    const marker = domTarget('.maplibregl-marker')
+    const pointerEvent = (pointerId: number, target: Element, x: number, y: number) => ({
       pointerId,
       target,
       clientX: x,
       clientY: y,
     } as unknown as PointerEvent)
-    const clickEvent = (target: FakeElement) => ({
+    const clickEvent = (target: Element) => ({
       target,
       clientX: 30,
       clientY: 60,
@@ -602,7 +727,6 @@ describe('map lifecycle waypoint placement', () => {
   })
 
   it('uses taps over markers and route lines while leaving map controls available', () => {
-    vi.stubGlobal('Element', FakeElement)
     const listeners = new Map<string, (event: MouseEvent) => void>()
     const container = {
       addEventListener: vi.fn((type: string, handler: (event: MouseEvent) => void) => {
@@ -623,7 +747,7 @@ describe('map lifecycle waypoint placement', () => {
     const click = listeners.get('click')
     expect(click).toBeDefined()
 
-    const makeEvent = (target: FakeElement | null) => ({
+    const makeEvent = (target: Element | null) => ({
       target,
       clientX: 30,
       clientY: 60,
@@ -631,16 +755,16 @@ describe('map lifecycle waypoint placement', () => {
       stopImmediatePropagation: vi.fn(),
     } as unknown as MouseEvent)
 
-    const markerClick = makeEvent(new FakeElement('.maplibregl-marker'))
+    const markerClick = makeEvent(domTarget('.maplibregl-marker'))
     click?.(markerClick)
     expect(onEmptyMapClick).not.toHaveBeenCalled()
 
     lifecycle.setWaypointPlacementActive(true)
     const routeClick = makeEvent(null)
-    const secondMarkerClick = makeEvent(new FakeElement('.maplibregl-marker'))
+    const secondMarkerClick = makeEvent(domTarget('.maplibregl-marker'))
     click?.(routeClick)
     click?.(secondMarkerClick)
-    const controlClick = makeEvent(new FakeElement('.maplibregl-ctrl'))
+    const controlClick = makeEvent(domTarget('.maplibregl-ctrl'))
     click?.(controlClick)
 
     expect(onEmptyMapClick).toHaveBeenNthCalledWith(1, [20, 40])

@@ -10,6 +10,7 @@ import {
   TRANSIT_ROUTE_SOURCE_ID,
 } from './transit'
 import { createDirectionChevronImage } from './route-lanes'
+import { BUS_STOP_CIRCLE_LAYER_ID } from './shuttle-stops'
 import { createTransitIndex } from '../../domain/transit'
 import { createValidTransitNetwork } from '../../domain/transit/test-fixtures'
 import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
@@ -35,6 +36,7 @@ interface FakeMapState {
   layerIds: Set<string>
   addedSources: unknown[]
   addedLayers: unknown[]
+  addedLayerPlacements: Array<{ id: string; beforeId?: string }>
   removedSources: string[]
   removedLayers: string[]
   paintProperties: Array<{ name: string; value: unknown }>
@@ -53,6 +55,7 @@ function createFakeMap(): FakeMapState {
     layerIds: new Set<string>(),
     addedSources: [],
     addedLayers: [],
+    addedLayerPlacements: [],
     removedSources: [],
     removedLayers: [],
     paintProperties: [],
@@ -71,10 +74,11 @@ function createFakeMap(): FakeMapState {
       state.sourceIds.add(id)
       state.addedSources.push({ id, source })
     }),
-    addLayer: vi.fn((layer: { id: string }) => {
+    addLayer: vi.fn((layer: { id: string }, beforeId?: string) => {
       state.events.push('layer')
       state.layerIds.add(layer.id)
       state.addedLayers.push(layer)
+      state.addedLayerPlacements.push({ id: layer.id, beforeId })
     }),
     removeSource: vi.fn((id: string) => {
       state.removedSources.push(id)
@@ -138,6 +142,31 @@ describe('transit route layer adapter', () => {
     ])
     expect(state.removedSources).toEqual([TRANSIT_ROUTE_SOURCE_ID])
     expect(state.removedImages).toEqual(['shuttle-route-direction-chevron'])
+  })
+
+  it('inserts route layers beneath the bus stop circles when stops are already installed', () => {
+    const state = createFakeMap()
+    state.layerIds.add(BUS_STOP_CIRCLE_LAYER_ID)
+
+    createTransitRouteLayers(state.map, createValidGeometry())
+
+    expect(state.addedLayerPlacements).toEqual([
+      { id: TRANSIT_ROUTE_CASING_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
+      { id: TRANSIT_ROUTE_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
+      { id: TRANSIT_ROUTE_DIRECTION_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
+    ])
+  })
+
+  it('leaves route layers at the end when bus stops are not installed yet', () => {
+    const state = createFakeMap()
+
+    createTransitRouteLayers(state.map, createValidGeometry())
+
+    expect(state.addedLayerPlacements).toEqual([
+      { id: TRANSIT_ROUTE_CASING_LAYER_ID, beforeId: undefined },
+      { id: TRANSIT_ROUTE_LAYER_ID, beforeId: undefined },
+      { id: TRANSIT_ROUTE_DIRECTION_LAYER_ID, beforeId: undefined },
+    ])
   })
 
   it('dims unselected and overlapping routes, then restores all-routes presentation', () => {

@@ -74,4 +74,13 @@ describe('MainNavigation', () => {
 
     expect(onSelectView).toHaveBeenCalledWith('stops')
   })
+
+  it('removes the concealed tab bar from accessibility and focus', () => {
+    render(<MainNavigation activeView="stops" onSelectView={vi.fn()} concealed />)
+
+    const navigation = document.querySelector('.main-navigation')
+    expect(navigation?.getAttribute('aria-hidden')).toBe('true')
+    expect(navigation?.hasAttribute('inert')).toBe(true)
+    expect(screen.queryByRole('navigation', { name: 'Map navigation tabs' })).toBeNull()
+  })
 })

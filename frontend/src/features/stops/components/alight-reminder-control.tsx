@@ -1,149 +1,228 @@
-import { useState } from 'react'
+import { Popover } from '@base-ui/react/popover'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
-import { PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS, DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS } from '@nusgo/shared/push/reminders'
+import { DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS } from '@nusgo/shared/push/reminders'
 import { Button } from '../../../ui/button'
-import { BellIcon } from '../../../ui/icons'
-import { Select } from '../../../ui/select'
+import { BellIcon, BellOffIcon, BellRingIcon, TriangleAlertIcon } from '../../../ui/icons'
+import { RouteChip } from '../../../ui/route-chip'
 import type { PushAvailability, PushPermission, ReminderState } from '../../../domain/push/push-notifications'
 
 export interface AlightReminderRoute {
   readonly routeId: string
   readonly routeName: string
+  readonly routeColor: string
 }
 
 interface AlightReminderControlProps {
   readonly stopId: string
-  readonly stopName: string
   /** Shuttle routes this stop serves, live or currently outside their service hours. */
   readonly routes: readonly AlightReminderRoute[]
   readonly reminder: ReminderState
+  /** Default lead time chosen in Settings → Notifications. */
+  readonly leadTimeSeconds?: PushReminderLeadTimeSeconds
 }
 
-/** "2 minutes" reads better than "120 seconds"; every offered value is a whole minute. */
+/** Compact lead-time label; the accessible label spells out the full phrase. */
 function describeLeadTime(seconds: PushReminderLeadTimeSeconds): string {
   const minutes = Math.round(seconds / 60)
-  return minutes === 1 ? '1 minute' : `${minutes} minutes`
+  return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`
 }
 
-const LEAD_TIME_OPTIONS = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.map((seconds) => ({
-  value: String(seconds),
-  label: describeLeadTime(seconds),
-}))
-
-function leadTimeFromValue(value: string): PushReminderLeadTimeSeconds {
-  const match = PUSH_REMINDER_LEAD_TIME_OPTIONS_SECONDS.find((seconds) => String(seconds) === value)
-  return match ?? DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS
-}
-
-/**
- * What the rider is agreeing to, and what stops them. Shown before the button so nobody meets a
- * browser permission prompt without context, and the iOS answer points at the Home Screen fix
- * rather than claiming the device cannot do it.
- *
- * The lead time is always spelled out, because the reminder fires when the live ETA enters that
- * window rather than at a clock time, and the ETA itself is an estimate. Saying both is what stops
- * a rider treating "2 minutes" as a promise.
- */
-function availabilityMessage(
+function unavailableStatus(
   availability: PushAvailability,
   permission: PushPermission,
-  stopName: string,
-  leadTimeSeconds: PushReminderLeadTimeSeconds,
-  watchedRouteId: string | null,
-  watchedExpiresAt: string | null,
-): string | null {
+): { label: string; detail: string; icon: ReactNode; showDetail: boolean } | null {
   if (availability === 'needs-home-screen') {
-    return 'Reminders need NUSGo added to your Home Screen first. Open the Share menu in Safari, choose Add to Home Screen, then open NUSGo from there.'
+    return {
+      label: 'Add to Home Screen',
+      detail: 'Safari Share → Add to Home Screen',
+      icon: <BellIcon size={16} />,
+      showDetail: true,
+    }
   }
-  if (availability === 'unsupported') return 'This browser cannot show reminders.'
+  if (availability === 'unsupported') {
+    return {
+      label: 'Reminders unavailable',
+      detail: 'Not available in this browser.',
+      icon: <TriangleAlertIcon size={16} />,
+      showDetail: false,
+    }
+  }
   if (permission === 'denied') {
-    return 'Notifications are blocked for NUSGo in your browser settings. Allow them there, then try again.'
+    return {
+      label: 'Notifications blocked',
+      detail: 'Allow notifications in browser settings.',
+      icon: <BellOffIcon size={16} />,
+      showDetail: false,
+    }
   }
-  if (watchedRouteId) {
-    const expiry = watchedExpiresAt && Number.isFinite(Date.parse(watchedExpiresAt))
-      ? ` It lapses by ${new Date(watchedExpiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} if the bus has not come.`
-      : ' It lapses automatically if the bus has not come.'
-    return `NUSGo will notify you once, about ${describeLeadTime(leadTimeSeconds)} before bus ${watchedRouteId} is due at ${stopName}, then stop. Times come from live estimates and can be approximate.${expiry}`
-  }
-  return `Get one notification about ${describeLeadTime(leadTimeSeconds)} before the next bus on the chosen route is due at ${stopName}. Timing uses approximate live estimates, not a timetable, and the reminder lapses automatically after two hours. NUSGo only asks for permission after you tap Remind me.`
+  return null
+}
+
+function ReminderError({ message }: { readonly message: string }) {
+  return (
+    <p className="recipe-error-banner stop-reminder-error" role="alert">
+      {message ? (
+        <>
+          <TriangleAlertIcon size={16} />
+          <span>{message}</span>
+        </>
+      ) : null}
+    </p>
+  )
 }
 
 /**
  * The "remind me" control on stop details (#503).
  *
- * Reminders are evaluated from arrival snapshots the server already publishes, so this control
- * only registers a stop-and-route watch; it never turns on location tracking.
+ * One bell toggles a reminder for a single route, or opens the route chooser first when the stop
+ * serves several routes. The chooser uses compact route chips instead of keeping a select and a
+ * lead-time picker on the stop screen.
  */
-export function AlightReminderControl({ stopId, stopName, routes, reminder }: AlightReminderControlProps) {
+export function AlightReminderControl({
+  stopId,
+  routes,
+  reminder,
+  leadTimeSeconds = DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS,
+}: AlightReminderControlProps) {
   // One entry per route: a stop can list the same route as both live and scheduled.
-  const options = [...new Map(routes.map(({ routeId, routeName }) => [routeId, {
-    value: routeId,
-    label: routeName === routeId ? routeId : `${routeId} · ${routeName}`,
-  }])).values()]
-  const [selectedRouteId, setSelectedRouteId] = useState(options[0]?.value ?? '')
-  // Keep the chosen route valid when the routes under the control change.
-  const routeId = options.some(({ value }) => value === selectedRouteId)
-    ? selectedRouteId
-    : options[0]?.value ?? ''
-  const [leadTimeSeconds, setLeadTimeSeconds] = useState<PushReminderLeadTimeSeconds>(
-    DEFAULT_PUSH_REMINDER_LEAD_TIME_SECONDS,
+  const options = [...new Map(routes.map((route) => [route.routeId, route])).values()]
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const blockedBannerRef = useRef<HTMLDivElement>(null)
+
+  const blocked = unavailableStatus(reminder.availability, reminder.permission)
+  const wasBlockedRef = useRef(blocked !== null)
+  useEffect(() => {
+    const wasBlocked = wasBlockedRef.current
+    wasBlockedRef.current = blocked !== null
+    if (blocked === null || wasBlocked) return
+    // A refusal replaces the focused bell with this banner; keep keyboard users on what replaced it.
+    if (document.activeElement === null || document.activeElement === document.body) {
+      blockedBannerRef.current?.focus()
+    }
+  }, [blocked])
+  const watchedRouteId = reminder.watchedRouteId
+  const canToggle = blocked === null && (watchedRouteId !== null || options.length > 0)
+  const detailId = `stop-reminder-description-${stopId}`
+  const effectiveLeadTime = watchedRouteId
+    ? reminder.watchedLeadTimeSeconds ?? leadTimeSeconds
+    : leadTimeSeconds
+  const description = watchedRouteId
+    ? `Reminding for route ${watchedRouteId}. One alert, ${describeLeadTime(effectiveLeadTime)} before arrival.`
+    : `One alert, ${describeLeadTime(effectiveLeadTime)} before arrival.`
+  const routeId = options[0]?.routeId ?? ''
+  const multiRoute = options.length > 1
+  const pickerAvailable = multiRoute && !watchedRouteId
+  const pickerOpen = optionsOpen && pickerAvailable
+  // Busy and missing-route states announce unavailability but keep the same button element in place,
+  // so focus is never dropped by a swapped control.
+  const interactionDisabled = reminder.busy || (!watchedRouteId && routeId === '')
+  const buttonLabel = reminder.busy ? 'Working' : watchedRouteId ? `Reminding · ${watchedRouteId}` : 'Remind me'
+  const buttonAriaLabel = watchedRouteId
+    ? `Stop reminder for route ${watchedRouteId}`
+    : multiRoute ? 'Remind me: choose a route' : `Remind me before route ${routeId} arrives`
+  const buttonIcon = watchedRouteId ? <BellRingIcon size={16} /> : <BellIcon size={16} />
+
+  const handleActionClick = (event: MouseEvent<HTMLButtonElement>): void => {
+    if (interactionDisabled) {
+      event.preventDefault()
+      return
+    }
+    if (pickerAvailable) return
+    if (watchedRouteId) reminder.disable()
+    else reminder.enable(routeId, leadTimeSeconds)
+  }
+
+  const reminderAction = (
+    <Popover.Root
+      open={pickerOpen}
+      onOpenChange={(open) => {
+        if (!pickerAvailable || interactionDisabled) return
+        setOptionsOpen(open)
+      }}
+    >
+      <Popover.Trigger
+        render={(
+          <Button
+            ref={buttonRef}
+            className="stop-reminder-action"
+            label={buttonLabel}
+            ariaLabel={buttonAriaLabel}
+            title={description}
+            variant="secondary"
+            icon={buttonIcon}
+            ariaDisabled={interactionDisabled}
+            busy={reminder.busy}
+            pressed={watchedRouteId !== null}
+            ariaDescribedBy={detailId}
+            expanded={pickerAvailable ? pickerOpen : undefined}
+            controls={pickerAvailable ? `stop-reminder-options-${stopId}` : undefined}
+            onClick={handleActionClick}
+          />
+        )}
+      />
+      {pickerOpen && (
+        <Popover.Portal>
+          <Popover.Positioner className="stop-reminder-options-positioner" sideOffset={6} collisionPadding={8}>
+            <Popover.Popup
+              id={`stop-reminder-options-${stopId}`}
+              className="stop-reminder-options-popup"
+              aria-label="Reminder route"
+            >
+              <div className="stop-reminder-route-chips">
+                {options.map((route) => (
+                  <RouteChip
+                    key={route.routeId}
+                    routeId={route.routeId}
+                    routeColor={route.routeColor}
+                    ariaLabel={`Remind me for route ${route.routeId}`}
+                    title={route.routeName}
+                    size="compact"
+                    onClick={() => {
+                      setOptionsOpen(false)
+                      reminder.enable(route.routeId, leadTimeSeconds)
+                      // The chip unmounts with the picker; keep focus on the bell that opened it.
+                      buttonRef.current?.focus()
+                    }}
+                  />
+                ))}
+              </div>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      )}
+    </Popover.Root>
   )
 
-  // A stored watch reports its own lead time, so the explanation always matches what will fire.
-  const shownLeadTime = reminder.watchedLeadTimeSeconds ?? leadTimeSeconds
-
-  const message = availabilityMessage(
-    reminder.availability,
-    reminder.permission,
-    stopName,
-    shownLeadTime,
-    reminder.watchedRouteId,
-    reminder.watchedExpiresAt,
-  )
-  const canToggle = reminder.availability === 'available' &&
-    reminder.permission !== 'denied' &&
-    (reminder.watchedRouteId !== null || options.length > 0)
+  if (!blocked && !canToggle) return null
 
   return (
     <div className="stop-reminder">
-      <p className="stop-reminder-description" id={`stop-reminder-description-${stopId}`}>{message}</p>
-      {canToggle && (
-        <div className="stop-reminder-actions">
-          {/* An existing watch is only ever cancelled, so the route and lead-time choices retire with it. */}
-          {!reminder.watchedRouteId && options.length > 1 && (
-            <Select
-              className="stop-reminder-route"
-              label="Route to watch"
-              value={routeId}
-              options={options}
-              onChange={setSelectedRouteId}
-            />
-          )}
-          {!reminder.watchedRouteId && (
-            <Select
-              className="stop-reminder-lead-time"
-              label="Lead time"
-              value={String(leadTimeSeconds)}
-              options={LEAD_TIME_OPTIONS}
-              onChange={(value) => setLeadTimeSeconds(leadTimeFromValue(value))}
-            />
-          )}
-          <Button
-            label={reminder.busy ? 'Working' : reminder.watchedRouteId ? 'Stop reminding me' : 'Remind me'}
-            variant={reminder.watchedRouteId ? 'secondary' : 'primary'}
-            icon={<BellIcon size={16} />}
-            disabled={reminder.busy || (!reminder.watchedRouteId && routeId === '')}
-            busy={reminder.busy}
-            ariaDescribedBy={`stop-reminder-description-${stopId}`}
-            onClick={reminder.watchedRouteId ? reminder.disable : () => reminder.enable(routeId, leadTimeSeconds)}
-          />
+      {blocked ? (
+        <div
+          ref={blockedBannerRef}
+          className="recipe-error-banner stop-reminder--status"
+          role="status"
+          tabIndex={-1}
+        >
+          <span className="stop-reminder-status-icon" aria-hidden="true">{blocked.icon}</span>
+          <div className="stop-reminder-status-copy">
+            <p className="stop-reminder-status-label">{blocked.label}</p>
+            <p className={blocked.showDetail ? 'stop-reminder-status-detail' : 'visually-hidden'}>
+              {blocked.detail}
+            </p>
+          </div>
         </div>
+      ) : (
+        <>
+          <div className="stop-reminder-row recipe-detail-action-slot">{reminderAction}</div>
+          <span id={detailId} className="visually-hidden">{description}</span>
+        </>
       )}
-      {/*
-        The live region is always mounted and starts empty. A conditionally mounted alert would not
-        be announced when it appears, so a failed change could go unnoticed by a screen reader.
-      */}
-      <p className="stop-reminder-error" role="alert">{reminder.errorMessage}</p>
+      {/* The live region stays mounted in both branches, starting empty, so a failed change that
+          flips capability to blocked is still announced instead of mounting a filled alert late. */}
+      <ReminderError message={reminder.errorMessage} />
     </div>
   )
 }

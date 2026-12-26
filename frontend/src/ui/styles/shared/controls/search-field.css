@@ -12,6 +12,22 @@
   padding-left: 40px;
 }
 
+.search-field--clear input {
+  padding-right: 42px;
+}
+
+.search-field-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  /* The shared button's :active transform replaces `transform`; `translate` stays independent. */
+  translate: 0 -50%;
+}
+
+.search-field input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .search-field-icon {
   position: absolute;
   top: 50%;

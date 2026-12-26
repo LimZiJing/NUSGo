@@ -18,7 +18,7 @@ export function MoreMenu({ waypointCount, onOpenWaypoints, onSuggestCommunityWay
 
   return <div className="more-menu-content">
     <Button
-      className="more-menu-row"
+      className="recipe-card recipe-list-row more-menu-row"
       ariaLabel="My waypoints"
       ariaDescribedBy="more-waypoints-summary"
       onClick={onOpenWaypoints}
@@ -30,7 +30,7 @@ export function MoreMenu({ waypointCount, onOpenWaypoints, onSuggestCommunityWay
       </span>
       <ChevronRightIcon />
     </Button>
-    <Button className="more-menu-row" ariaLabel="Suggest a waypoint" onClick={onSuggestCommunityWaypoint}>
+    <Button className="recipe-card recipe-list-row more-menu-row" ariaLabel="Suggest a waypoint" onClick={onSuggestCommunityWaypoint}>
       <span className="more-menu-row-icon menu-icon-tile"><MapIcon /></span>
       <span className="more-menu-row-copy">
         <span>Suggest a waypoint</span>
@@ -38,7 +38,7 @@ export function MoreMenu({ waypointCount, onOpenWaypoints, onSuggestCommunityWay
       <ChevronRightIcon />
     </Button>
     <Button
-      className="more-menu-row"
+      className="recipe-card recipe-list-row more-menu-row"
       ariaLabel="Settings"
       ariaDescribedBy="more-settings-summary"
       onClick={onOpenSettings}
@@ -50,7 +50,7 @@ export function MoreMenu({ waypointCount, onOpenWaypoints, onSuggestCommunityWay
       </span>
       <ChevronRightIcon />
     </Button>
-    <Button className="more-menu-row" ariaLabel="Release notes" onClick={onOpenReleaseNotes}>
+    <Button className="recipe-card recipe-list-row more-menu-row" ariaLabel="Release notes" onClick={onOpenReleaseNotes}>
       <span className="more-menu-row-icon menu-icon-tile"><FileTextIcon /></span>
       <span className="more-menu-row-copy"><span>Release notes</span></span>
       <ChevronRightIcon />

@@ -89,6 +89,25 @@ describe('exploreReducer', () => {
     })
   })
 
+  it('keeps the chosen browse kind when opening a result and going back', () => {
+    const browsing = exploreReducer(createVenueSearchState(), { type: 'set-kind', kind: 'food' })
+
+    expect(browsing.kind).toBe('food')
+    const detail = exploreReducer(browsing, { type: 'select-venue', result: selectedVenue })
+    expect(detail).toMatchObject({ mode: 'venue-detail', kind: 'food' })
+    expect(exploreReducer(detail, { type: 'back' })).toMatchObject({
+      mode: 'venue-search',
+      kind: 'food',
+    })
+  })
+
+  it('clears the browse kind when a search is typed and keeps it while the field is empty', () => {
+    const browsing = exploreReducer(createVenueSearchState(), { type: 'set-kind', kind: 'room' })
+
+    expect(exploreReducer(browsing, { type: 'set-query', query: ' ' }).kind).toBe('room')
+    expect(exploreReducer(browsing, { type: 'set-query', query: 'com1' }).kind).toBeNull()
+  })
+
   it('returns to the previous context when entering Bus routes', () => {
     const detailState = exploreReducer(
       createVenueSearchState(),

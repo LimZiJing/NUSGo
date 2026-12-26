@@ -1,5 +1,6 @@
 :root[data-theme='dark'] {
     --map-basemap-tone: dark;
+    --map-stop-halo: #0b1220;
     --surface: #1f2028;
     --surface-raised: #16171d;
     --surface-muted: #24252b;
@@ -39,7 +40,7 @@
     --text-warning: #fcd34d;
     --text-success-strong: #86efac;
     --text-error-strong: #fca5a5;
-    --text-favorite: #facc15;
+    --text-favorite: #f5b82e;
     --bus-stop-default-color: #94a3b8;
     --personal-waypoint-marker-blue: #5b83e6;
     --personal-waypoint-marker-red: #ed2224;
@@ -63,6 +64,26 @@
     --border-info: #2563eb;
     --border-focus: #94a3b8;
     --border-card: #363944;
+    /* Detail card refinement: softer card edge and dark-surface action/pill tokens. */
+    --detail-card-border: #303442;
+    --detail-live-bg: #047857;
+    --detail-live-fg: #ffffff;
+    --detail-opp-bg: #252936;
+    --detail-opp-border: #343a4a;
+    --detail-opp-fg: #d5dbe6;
+    --detail-primary-bg: #2563eb;
+    --detail-primary-fg: #ffffff;
+    --detail-primary-hover: #1d4ed8;
+    --primary-action-bg: #2563eb;
+    --primary-action-fg: #ffffff;
+    --primary-action-hover: #1d4ed8;
+    --detail-secondary-bg: #30333f;
+    --detail-secondary-border: #3a4052;
+    --detail-secondary-fg: #f3f4f6;
+    --detail-secondary-hover: #393e4d;
+    /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+    --coordinate-latitude: #93c5fd;
+    --coordinate-longitude: #fcd34d;
     /* Departure separators intentionally use the quieter subtle step in dark mode. */
     --border-divider: var(--border-subtle);
 

@@ -102,18 +102,14 @@ export function GalleryPanel({ theme }: { readonly theme: Theme }) {
       <section className="gallery-section" aria-label="BackButton">
         <h2>BackButton</h2>
         <div className="gallery-back-buttons">
-          <div>
-            <span className="gallery-heading">header</span>
-            <BackButton mode="header" label="Back to previous view" title="Back" onClick={noop} />
-          </div>
-          <div>
-            <span className="gallery-heading">inline</span>
-            <BackButton mode="inline" label="Back to stops" onClick={noop} />
-          </div>
-          <div>
-            <span className="gallery-heading">label-only</span>
-            <BackButton mode="label-only" label="Back to categories" onClick={noop} />
-          </div>
+          {(['default', 'hover', 'active', 'focus-visible'] as const).map((state) => (
+            <div key={state}>
+              <span className="gallery-heading">{state}</span>
+              <Sample state={state}>
+                <BackButton label="Back to previous view" title="Back" onClick={noop} />
+              </Sample>
+            </div>
+          ))}
         </div>
       </section>
       <section className="gallery-section" aria-label="Open Button">

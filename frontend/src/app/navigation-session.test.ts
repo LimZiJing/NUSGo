@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createValidTransitNetwork } from '../domain/transit/test-fixtures'
 import { createTransitIndex } from '../domain/transit'
-import { generateShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type { TripEndpoint, TripEndpointRole } from '../domain/trip/types'
 import type { PersonalWaypoint } from '../domain/waypoints/personal/personal-waypoint'
 import type { Path } from '@nusgo/shared/routing/path'
@@ -10,6 +9,7 @@ import type { ApiJourneyPlanningResponse } from '@nusgo/shared/routing/path'
 import type { TripEndpoint as CanonicalTripEndpoint } from '@nusgo/shared/routing/path'
 import type { VenueSearchResult } from '../domain/venue/search'
 import { validateVenueMap } from '@nusgo/shared/venue/validation'
+import type { ShuttleVehiclePosition } from '@nusgo/shared'
 import type { LoadedTransitData, LoadedVenueData } from './contracts/data'
 import { buildBuildingIndex } from '../domain/venue/building-index'
 import type { LocationTracker } from './contracts/location'
@@ -38,10 +38,23 @@ const geometry = {
   ],
 }
 
+const liveVehicle: ShuttleVehiclePosition = {
+  routeId: 'A1',
+  plate: 'PA1234X',
+  lat: 1.3,
+  lng: 103.77,
+  headingDegrees: 90,
+  speed: 0,
+  load: 'low',
+  observedAt: '2026-12-23T10:00:00.000Z',
+  expiresAt: '2026-12-23T10:05:00.000Z',
+}
+
 function createMapDouble(ready: Promise<void> = Promise.resolve()) {
   return {
     ready,
     loadTransitData: vi.fn(),
+    setTransitGeometry: vi.fn(),
     setRouteSelection: vi.fn(),
     refitRoute: vi.fn(),
     focusStop: vi.fn(),
@@ -70,6 +83,7 @@ function createMapDouble(ready: Promise<void> = Promise.resolve()) {
     dismissPopup: vi.fn(() => false),
     zoomIn: vi.fn(),
     zoomOut: vi.fn(),
+    resetNorth: vi.fn(),
     resetView: vi.fn(),
     selectVenue: vi.fn(),
     refitSelectedVenue: vi.fn(),
@@ -109,7 +123,6 @@ function createDependencies(
     network: index.network,
     geometry,
     index,
-    shuttleTiming: generateShuttleTimingData(index.network, geometry, '2026-09-22'),
   }
   const venues: LoadedVenueData = {
     venues: {
@@ -133,6 +146,17 @@ function createDependencies(
     loadTransit: vi.fn(async () => transit),
     ...overrides,
   }
+}
+
+function createLazyTransitDependencies(
+  overrides: Partial<NavigationSessionDependencies> = {},
+) {
+  const base = createDependencies()
+  const transit: LoadedTransitData = { ...base.transit, geometry: null }
+  const loadTransit = vi.fn(async () => transit)
+  const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(async () => geometry)
+  const dependencies = createDependencies({ loadTransit, loadTransitGeometry, ...overrides })
+  return { dependencies, loadTransitGeometry, transit }
 }
 
 function createDeferred<T>() {
@@ -275,6 +299,7 @@ describe('navigation session', () => {
       exploreState: {
         mode: 'bus-routes',
         query: '',
+        kind: null,
         selectedVenue: null,
         selectedBuildingId: null,
         history: [],
@@ -287,6 +312,8 @@ describe('navigation session', () => {
         displayedCandidates: [],
         selectedCandidateKey: null,
         error: null,
+        noPathReason: null,
+        nextStartLabel: null,
       },
       location: { status: 'disabled', latestFix: null },
       originLocationRequest: { status: 'idle', error: null },
@@ -321,6 +348,19 @@ describe('navigation session', () => {
 
     expect(session.dismissStopPopup()).toBe(false)
     expect(dependencies.map.dismissStopPopup).toHaveBeenCalledOnce()
+  })
+
+  it('forwards map navigation controls to the map session', () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+
+    session.zoomIn()
+    session.zoomOut()
+    session.resetNorth()
+
+    expect(dependencies.map.zoomIn).toHaveBeenCalledOnce()
+    expect(dependencies.map.zoomOut).toHaveBeenCalledOnce()
+    expect(dependencies.map.resetNorth).toHaveBeenCalledOnce()
   })
 
   it('forwards saved waypoint marker updates without applying a camera action', () => {
@@ -463,6 +503,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
 
     session.searchPaths()
@@ -473,6 +515,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     const path = createPath({ kind: 'stop', id: 'STOP-A' })
     planning.resolve(createPlanningResult(path))
@@ -634,6 +678,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     expect(dependencies.map.setJourneyOptions).toHaveBeenLastCalledWith([], null)
     expect(pathfinder).toHaveBeenCalledOnce()
@@ -659,6 +705,32 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: 'Unable to plan journey',
+      noPathReason: null,
+      nextStartLabel: null,
+    })
+  })
+
+  it('publishes the no-path reason and next start label for a no-route result', async () => {
+    const pathfinder = vi.fn(async () => ({
+      outcome: 'no-path' as const,
+      message: 'bus service has ended for today. It resumes tomorrow at 7:15 AM.',
+      reason: 'bus-ended' as const,
+      nextStartLabel: 'tomorrow at 7:15 AM',
+    }))
+    const dependencies = createDependencies({ pathfinder })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.setTripEndpoint('origin', { kind: 'venue', id: 'COM1' })
+    session.setTripEndpoint('destination', { kind: 'stop', id: 'STOP-A' })
+    session.searchPaths()
+    await waitForState(session, (state) => state.path.status === 'no-route')
+
+    expect(session.getState().path).toMatchObject({
+      status: 'no-route',
+      error: 'bus service has ended for today. It resumes tomorrow at 7:15 AM.',
+      noPathReason: 'bus-ended',
+      nextStartLabel: 'tomorrow at 7:15 AM',
     })
   })
 
@@ -698,6 +770,8 @@ describe('navigation session', () => {
       displayedCandidates: [],
       selectedCandidateKey: null,
       error: null,
+      noPathReason: null,
+      nextStartLabel: null,
     })
     expect(dependencies.map.setJourneyOptions).toHaveBeenLastCalledWith([], null)
   })
@@ -998,6 +1072,185 @@ describe('navigation session', () => {
     })
   })
 
+  it('loads route geometry on demand only when Explore bus routes needs it', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(() => geometryDeferred.promise)
+    const { dependencies, transit } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+
+    await session.start(new AbortController().signal)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    expect(dependencies.map.loadTransitData).toHaveBeenCalledWith(
+      transit,
+      { route: null, overlappingRouteIds: expect.any(Set) },
+      expect.any(Function),
+    )
+    expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+    expect(session.getState().status).toBe('1 venues · 2 bus stops · 1 bus routes loaded')
+
+    session.enterMobileRoutes()
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+    expect(loadTransitGeometry).toHaveBeenCalledWith(transit.network, expect.any(AbortSignal))
+    expect(session.getState().selectedRouteId).toBe('A1')
+
+    session.selectMobileRoute('A1')
+    session.enterMobileRoutes()
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+
+    geometryDeferred.resolve(geometry)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledOnce()
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    expect(dependencies.map.setRouteSelection).toHaveBeenLastCalledWith({
+      route: expect.objectContaining({ id: 'A1' }),
+      overlappingRouteIds: expect.any(Set),
+    }, true)
+    session.dispose()
+  })
+
+  it('keeps route presentation closed when on-demand geometry is unavailable', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const failure = new Error('invalid route geometry')
+      failure.name = 'TransitValidationError'
+      const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(async () => {
+        throw failure
+      })
+      const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+      const session = createNavigationSession(dependencies)
+      await session.start(new AbortController().signal)
+
+      session.enterMobileRoutes()
+      await waitForState(session, (state) => state.resourceStatus.transit.status === 'failed')
+
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      expect(session.getState()).toMatchObject({
+        selectedRouteId: null,
+        selectedRouteColor: null,
+        status: expect.stringContaining('Transit route data validation failed'),
+        resourceStatus: {
+          transit: { status: 'failed', message: expect.stringContaining('Transit route data validation failed') },
+        },
+      })
+      expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+      session.selectMobileRoute('A1')
+      expect(session.getState().selectedRouteId).toBeNull()
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      session.dispose()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('aborts an on-demand geometry request when disposed', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(() => geometryDeferred.promise)
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.enterMobileRoutes()
+    const signal = loadTransitGeometry.mock.calls[0]?.[1]
+    expect(signal).toBeDefined()
+    session.dispose()
+    geometryDeferred.resolve(geometry)
+    await Promise.resolve()
+
+    expect(signal?.aborted).toBe(true)
+    expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+  })
+
+  it('clears the route selection on Explore without suspending the route list', async () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.enterMobileRoutes()
+    expect(session.getState().selectedRouteId).toBe('A1')
+    const map = dependencies.map as ReturnType<typeof createMapDouble>
+    map.dismissPopup.mockClear()
+
+    session.deselectMobileRoute()
+
+    expect(session.getState()).toMatchObject({
+      selectedRouteId: null,
+      selectedRouteColor: null,
+      rememberedMobileRouteId: 'A1',
+      exploreState: { mode: 'bus-routes' },
+    })
+    expect(map.dismissPopup).toHaveBeenCalledOnce()
+    expect(map.setRouteSelection).toHaveBeenLastCalledWith({
+      route: null,
+      overlappingRouteIds: expect.any(Set),
+    }, false)
+
+    // The list is still interactive: tapping the route selects it again.
+    session.selectMobileRoute('A1')
+    expect(session.getState().selectedRouteId).toBe('A1')
+    session.dispose()
+  })
+
+  it('loads route geometry when live buses are shown before any route opens', async () => {
+    const geometryDeferred = createDeferred<typeof geometry>()
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      () => geometryDeferred.promise,
+    )
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    session.setLiveVehicles([liveVehicle], true)
+
+    expect(dependencies.map.setLiveVehicles).toHaveBeenCalledWith([liveVehicle], true)
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+
+    geometryDeferred.resolve(geometry)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    session.dispose()
+  })
+
+  it('loads route geometry once transit data arrives if live buses are already visible', async () => {
+    const transitDeferred = createDeferred<LoadedTransitData>()
+    const base = createDependencies()
+    const transit: LoadedTransitData = { ...base.transit, geometry: null }
+    const loadTransit = vi.fn(async () => transitDeferred.promise)
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      async () => geometry,
+    )
+    const dependencies = createDependencies({ loadTransit, loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+
+    const starting = session.start(new AbortController().signal)
+    session.setLiveVehicles([liveVehicle], true)
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+
+    transitDeferred.resolve(transit)
+    await starting
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(loadTransitGeometry).toHaveBeenCalledOnce()
+    expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+    session.dispose()
+  })
+
+  it('keeps route geometry unrequested while live buses stay hidden', async () => {
+    const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(
+      async () => geometry,
+    )
+    const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.setLiveVehicles([liveVehicle], false)
+
+    expect(loadTransitGeometry).not.toHaveBeenCalled()
+    session.dispose()
+  })
+
   it('rejects unknown, unmapped, and malformed endpoint commands', async () => {
     const dependencies = createDependencies()
     const session = createNavigationSession(dependencies)
@@ -1272,6 +1525,26 @@ describe('navigation session', () => {
     session.handleMapClick([103.78, 1.29])
     expect(session.getState().exploreState.mode).toBe('neutral')
     expect(dependencies.map.clearVenue).toHaveBeenCalledTimes(2)
+  })
+
+  it('clears a venue selection without leaving it in Explore history', async () => {
+    const dependencies = createDependencies()
+    const session = createNavigationSession(dependencies)
+    await session.start(new AbortController().signal)
+
+    session.selectVenue(venueResult)
+    session.clearVenueSelection()
+
+    expect(session.getState().exploreState).toMatchObject({
+      mode: 'neutral',
+      selectedVenue: null,
+      selectedBuildingId: null,
+      history: [],
+    })
+    expect(dependencies.map.clearVenue).toHaveBeenCalledOnce()
+
+    session.clearVenueSelection()
+    expect(dependencies.map.clearVenue).toHaveBeenCalledOnce()
   })
 
   it('opens a nearby stop while preserving the venue-details return path', async () => {

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import type { LoadedTransitData } from '../../src/app/contracts/data.js'
+import type { BenchmarkTransitData } from './contract.js'
 import type { PathEndpointLocation } from '../../../backend/src/pathfinding/path.js'
 import {
   createLiveBusWaitingTimeProvider,
@@ -36,7 +36,7 @@ import {
 } from './profiles.js'
 
 export interface PathfindingBenchmarkFixtures {
-  readonly transit: LoadedTransitData
+  readonly transit: BenchmarkTransitData
   readonly venues: VenueMap
   readonly buildings: PathfindingBuildingIndex
   readonly walkingGraph: ReturnType<typeof validateWalkingStopGraph>
@@ -45,7 +45,7 @@ export interface PathfindingBenchmarkFixtures {
 export interface PreparedPathfindingBenchmarkCase extends Omit<PathfindingBenchmarkManifestCase, 'timingProfile'> {
   readonly arrivalSeconds: number
   readonly arrivalSnapshot: ShuttleArrivalSnapshot
-  readonly transit: LoadedTransitData
+  readonly transit: BenchmarkTransitData
   readonly timingProfile: PathfindingBenchmarkTimingProfile
   readonly searchInput: PathSearchInput
 }
@@ -91,7 +91,7 @@ function endpointCoordinate(
   endpoint: PathfindingBenchmarkManifestCase['origin'],
   venues: VenueMap,
   buildings: PathfindingBuildingIndex,
-  transit: LoadedTransitData,
+  transit: BenchmarkTransitData,
 ): { readonly longitude: number; readonly latitude: number } {
   if (endpoint.kind === 'stop') {
     const stop = transit.index.stopById.get(endpoint.id)

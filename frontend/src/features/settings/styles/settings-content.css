@@ -1,29 +1,8 @@
 .settings-content {
-  /* Bridge Astryx controls to the active NUSGo palette without changing theme tokens. */
-  --color-accent: var(--accent);
-  --color-accent-muted: var(--accent-soft);
-  --color-background-body: var(--surface);
-  --color-background-card: var(--surface-card);
-  --color-background-muted: var(--surface-control);
-  --color-background-surface: var(--surface-card);
-  --color-border-emphasized: var(--border-control);
-  --color-icon-accent: var(--accent);
-  --color-icon-primary: var(--text-primary);
-  --color-icon-secondary: var(--text-secondary);
-  --color-neutral: var(--surface-segmented-control);
-  --color-overlay-hover: var(--surface-control-hover);
-  --color-overlay-pressed: var(--accent-selected);
-  --color-shadow: var(--shadow-soft);
-  --color-text-accent: var(--accent);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --radius-element: var(--radius-control);
-
   display: grid;
   gap: var(--space-3);
   min-width: 0;
   align-content: start;
-  text-align: start;
 }
 
 .settings-navigation {
@@ -33,7 +12,9 @@
   display: grid;
   gap: var(--space-2);
   min-width: 0;
-  padding-block: var(--space-2);
+  /* The shared panel content scroll already provides the 12px top gap, so only the bottom
+     gap belongs here and the search field lines up with other More submenu pages. */
+  padding-block: 0 var(--space-2);
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface);
 }
@@ -42,16 +23,26 @@
   min-width: 0;
 }
 
-.settings-content .settings-search-control:focus-within {
-  border-color: var(--border-control);
-  box-shadow: none;
+.settings-search-row {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
 }
 
-#settings-search:focus-visible {
-  outline: none;
+.settings-search-row .search-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 40px 8px 40px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  font: inherit;
 }
 
-.settings-search-control input[type='search']::-webkit-search-cancel-button {
+.settings-search-row input[type='search']::-webkit-search-cancel-button {
   appearance: none;
   display: none;
 }
@@ -92,24 +83,18 @@
   justify-content: flex-start;
   padding: 0 var(--space-4);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   color: var(--text-primary);
   background: var(--surface-card);
   text-align: left;
   font: inherit;
 }
 
-.settings-section-button > span > span {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  flex: 1;
-}
-
 .settings-section-row {
   display: flex;
   width: 100%;
   min-width: 0;
+  flex: 1;
   align-items: center;
   gap: var(--space-3);
 }
@@ -166,7 +151,7 @@
   justify-content: flex-start;
   padding-inline: var(--space-3);
   border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-card);
   text-align: left;
@@ -178,17 +163,11 @@
   background: var(--accent-soft);
 }
 
-.settings-search-result > span > span {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  flex: 1;
-}
-
 .settings-search-result-row {
   display: flex;
   width: 100%;
   min-width: 0;
+  flex: 1;
   align-items: center;
   gap: var(--space-2);
 }
@@ -237,7 +216,7 @@
 .settings-panel--detail:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
 }
 
 .settings-panel-content {
@@ -249,7 +228,7 @@
 .settings-appearance-card {
   overflow: hidden;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 
@@ -270,6 +249,12 @@
 
 .settings-choice-heading {
   margin: 0 0 var(--space-2);
+  color: var(--text-heading);
+  font: 600 var(--font-size-md)/1.3 var(--sans);
+}
+
+/* The Theme select label shares the group-heading treatment used by Minute format. */
+.settings-appearance-card .settings-theme-select .select-label {
   color: var(--text-heading);
   font: 600 var(--font-size-md)/1.3 var(--sans);
 }
@@ -343,7 +328,7 @@
 .settings-favourites-actions {
   display: flex;
   justify-content: flex-end;
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -357,7 +342,7 @@
   height: 30px;
   flex: 0 0 30px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--text-favorite);
   background: var(--accent-soft);
 }
@@ -367,36 +352,9 @@
   height: 16px;
 }
 
-.settings-favourite-row-actions {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 0;
-}
-
-.settings-favourite-row-actions .button.icon-button {
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
-}
-
-.settings-favourite-order-up svg {
-  transform: rotate(180deg);
-}
-
-.settings-favourite-remove {
-  color: var(--text-error-strong);
-}
-
-.settings-status-message {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
 .settings-about {
   display: grid;
   gap: var(--space-6);
-  text-align: start;
 }
 
 .settings-about-group {
@@ -413,7 +371,7 @@
 .settings-favourite-card {
   overflow: hidden;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-card);
 }
 
@@ -492,7 +450,7 @@
 .settings-about-link-line a:focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-ring-offset);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
 }
 
 .settings-about-link-line a svg {
@@ -541,6 +499,9 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
 }
 
 /* Spacing uses margins so the always-mounted, empty live region adds no gap of its own. */
@@ -548,10 +509,43 @@
   margin-top: var(--space-3);
 }
 
+.settings-push-summary {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.settings-push-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: var(--radius-control);
+}
+
+.settings-push-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.settings-push-title {
+  margin: 0;
+  color: var(--text-primary);
+  font: 600 var(--font-size-md)/1.3 var(--sans);
+}
+
 .settings-push-description {
   margin: 0;
   color: var(--text-secondary);
-  font: 400 var(--font-size-sm)/1.5 var(--sans);
+  font: 400 var(--font-size-xs)/1.4 var(--sans);
+}
+
+.settings-push .settings-push-action {
+  width: 100%;
+  justify-content: center;
 }
 
 .settings-push-error {

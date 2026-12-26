@@ -104,14 +104,17 @@ describe('CommunityWaypointSubmissionForm', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Printing / photocopying' }))
     await user.type(screen.getByLabelText(/Note for reviewers/), 'Near the library entrance.')
-    expect(screen.getByLabelText('Building or landmark')).toBeTruthy()
-    expect(screen.getByLabelText('Floor')).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: 'Building or landmark' })).toBeTruthy()
+    expect(screen.getByLabelText('Building or landmark (optional)')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Building or landmark (optional)' })).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
     await user.type(screen.getByLabelText(/Building or landmark/), 'Central Library')
     await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('button', { name: 'Adjust on map' }))
+    const adjustButton = screen.getByRole('button', { name: 'Adjust on map' })
+    expect(adjustButton.textContent).toBe('')
+    expect(adjustButton.getAttribute('title')).toBe('Adjust on map')
+    await user.click(adjustButton)
     expect(props.onAdjustLocation).toHaveBeenCalledOnce()
 
     await user.click(screen.getByRole('button', { name: 'Send suggestion' }))
@@ -176,12 +179,12 @@ describe('CommunityWaypointSubmissionForm', () => {
     }])
     renderForm({ buildingIndex })
 
-    const buildingInput = screen.getByLabelText('Building or landmark') as HTMLInputElement
+    const buildingInput = screen.getByLabelText('Building or landmark (optional)') as HTMLInputElement
     await waitFor(() => {
       expect(buildingInput.value).toBe('Central Library')
     })
     expect(buildingInput.type).toBe('text')
-    expect(screen.getByLabelText('Floor')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
 
@@ -215,7 +218,10 @@ describe('CommunityWaypointSubmissionForm', () => {
     const { props } = renderForm({ waypoint })
 
     expect(screen.getByText('Correction for')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Building and floor (optional)' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'Building and floor (optional)' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: /Building and floor/ })).toBeNull()
+    expect(screen.getByLabelText('Building or landmark (optional)')).toBeTruthy()
+    expect(screen.getByLabelText('Floor (optional)')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Details' })).toBeNull()
     expect(screen.queryByRole('textbox', { name: 'Accessibility note' })).toBeNull()
     expect(screen.queryByLabelText('Waypoint name')).toBeNull()
@@ -368,6 +374,24 @@ describe('CommunityWaypointSubmissionForm', () => {
 
     expect(submissionAlert()?.textContent).not.toContain('Enter a price')
     expect(submissionAlert()?.textContent).toContain('Explain what needs correcting.')
+    expect(props.onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('rejects a price typed with a comma instead of submitting a different amount', async () => {
+    const user = userEvent.setup()
+    const { props } = renderForm({ waypoint: printingWaypoint })
+
+    const price = await enterNumberInput(
+      user,
+      'Black and white price per page in Singapore dollars',
+      '0,05',
+    )
+    await user.type(screen.getByLabelText(/What needs correcting\?/), 'The price has changed.')
+    await user.click(screen.getByRole('button', { name: 'Send suggestion' }))
+
+    expect(price.value).toBe('0,05')
+    expect(price.getAttribute('aria-invalid')).toBe('true')
+    expect(submissionAlert()?.textContent).toContain('Enter a price with up to 2 decimal places.')
     expect(props.onSubmit).not.toHaveBeenCalled()
   })
 

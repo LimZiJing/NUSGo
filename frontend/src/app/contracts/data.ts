@@ -1,5 +1,4 @@
 import type { TransitIndex } from '../../domain/transit'
-import type { ShuttleTimingData } from '@nusgo/shared/transit/timing'
 import type {
   TransitNetwork,
   BusRouteGeometry,
@@ -16,7 +15,7 @@ export interface LoadedVenueData {
 
 export interface LoadedTransitData {
   readonly network: TransitNetwork
-  readonly geometry: BusRouteGeometry
+  /** Null until route geometry is requested on demand. */
+  readonly geometry: BusRouteGeometry | null
   readonly index: TransitIndex
-  readonly shuttleTiming: ShuttleTimingData
 }

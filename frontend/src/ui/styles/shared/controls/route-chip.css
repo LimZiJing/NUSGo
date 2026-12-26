@@ -1,7 +1,15 @@
+/* Shared chip-row block insets: the list padding and scroll-arrow box both read these so
+   chevrons centre on the chip row itself, not on any asymmetric focus room below it. */
+.route-chip-scroller {
+  --route-chip-scroll-block-start: 2px;
+  --route-chip-scroll-block-end: 8px;
+  position: relative;
+  min-width: 0;
+}
+
 .route-chip-list {
   display: flex;
-  gap: 8px;
-  padding: 2px 2px 8px;
+  padding: var(--route-chip-scroll-block-start) 2px var(--route-chip-scroll-block-end);
   scroll-padding-inline-start: 2px;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
@@ -56,19 +64,18 @@
 .route-scroll-arrow {
   position: absolute;
   z-index: 2;
-  top: 50%;
+  top: var(--route-chip-scroll-block-start);
+  bottom: var(--route-chip-scroll-block-end);
   display: grid;
   width: 36px;
-  height: 100%;
+  height: auto;
   min-height: 0;
   padding: 0;
   place-items: center;
-  transform: translateY(-50%);
   border: 0;
   border-radius: 0;
   color: var(--text-muted);
   background: transparent;
-  font: 30px/1 var(--sans);
   opacity: 0.55;
   cursor: pointer;
 }
@@ -84,7 +91,7 @@
 }
 
 .route-scroll-arrow:active:not(:disabled) {
-  transform: translateY(-50%) scale(0.98);
+  transform: scale(0.98);
 }
 
 .route-scroll-arrow:focus-visible {
@@ -102,7 +109,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .route-scroll-arrow:active:not(:disabled) {
-    transform: translateY(-50%);
+    transform: none;
     color: var(--text-primary);
     opacity: 1;
   }
@@ -141,6 +148,22 @@ button.route-chip:active {
   min-height: 24px;
   padding: 2px var(--space-2);
   font-size: var(--font-size-xs);
+}
+
+/* Interactive compact chips keep their 24px visual size but extend the hit target to 36px. */
+button.route-chip:is([data-size='compact'], [data-size='sm']) {
+  position: relative;
+}
+
+button.route-chip:is([data-size='compact'], [data-size='sm'])::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  transform: translate(-50%, -50%);
+  content: '';
 }
 
 /* Map popup chips are plain elements; React RouteChips use the Chip primitive's selected tone. */

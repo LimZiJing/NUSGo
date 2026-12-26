@@ -43,4 +43,61 @@ describe('type scale', () => {
 
     expect(offenders).toEqual([])
   })
+
+  it('uses no font size above 24px', () => {
+    const offenders = cssFiles(srcDir)
+      .filter((path) => !path.endsWith('tokens.css'))
+      .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/).flatMap((line, index) => {
+        const declaration = line.match(/^\s*(?:font-size|font):(.*)$/)
+        const size = declaration?.[1].match(/(?<![\d.\w/-])(\d+(?:\.\d+)?)px/)
+        return size && Number(size[1]) > 24 ? [`${path.slice(srcDir.length + 1)}:${index + 1} ${line.trim()}`] : []
+      }))
+
+    expect(offenders).toEqual([])
+  })
+
+  it('collapses radius tokens to four roles plus the nested inner radius', () => {
+    const radii = Object.fromEntries(
+      [...tokens.matchAll(/--radius-([a-z-]+):\s*([^;]+);/g)].map((match) => [match[1], match[2].trim()]),
+    )
+
+    expect(radii).toEqual({ panel: '6px', control: '10px', md: '8px', card: '10px', pill: '999px' })
+  })
+
+  it('uses only the collapsed radius tokens in stylesheets', () => {
+    const offenders = cssFiles(srcDir)
+      .filter((path) => !path.endsWith('tokens.css'))
+      .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/).flatMap((line, index) => {
+        const retired = /--radius-(?:sm|status|lg|timeline|control-lg)\b/.test(line)
+        const misplacedNested = /--radius-md\b/.test(line) && !path.endsWith('segmented-control.css')
+        return retired || misplacedNested ? [`${path.slice(srcDir.length + 1)}:${index + 1} ${line.trim()}`] : []
+      }))
+
+    expect(offenders).toEqual([])
+  })
+
+  it('uses radius tokens for surface corners instead of literal values', () => {
+    const offenders = cssFiles(srcDir)
+      .filter((path) => !path.endsWith('tokens.css') && !path.endsWith('map.css'))
+      .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/).flatMap((line, index) => {
+        const value = line.match(/^\s*border-radius\s*:\s*([^;]+);/)?.[1]
+        if (!value || !/\d+px/.test(value) || value.includes('%')) return []
+        return [`${path.slice(srcDir.length + 1)}:${index + 1} ${line.trim()}`]
+      }))
+
+    expect(offenders).toEqual([])
+  })
+
+  it('uses spacing tokens instead of literal 10px spacing', () => {
+    const spacingProperty = /^\s*(?:padding|margin|gap|row-gap|column-gap|top|right|bottom|left|inset)(?:-[a-z-]+)?\s*:(.*)$/
+    const offenders = cssFiles(srcDir)
+      .filter((path) => !path.endsWith('tokens.css'))
+      .flatMap((path) => readFileSync(path, 'utf8').split(/\r?\n/).flatMap((line, index) => {
+        const value = line.match(spacingProperty)?.[1]
+        if (!value || value.includes('calc(') || !/(?<![\d.])10px/.test(value)) return []
+        return [`${path.slice(srcDir.length + 1)}:${index + 1} ${line.trim()}`]
+      }))
+
+    expect(offenders).toEqual([])
+  })
 })

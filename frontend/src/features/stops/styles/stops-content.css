@@ -40,20 +40,22 @@
     min-height: 0;
   }
 
-  .stops-location-notice {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    color: var(--text-secondary);
-    font-size: var(--font-size-xs);
+  .stops-loading-region {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
   }
 
-  .stop-live-arrival-message {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--font-size-xs);
+  .stops-location-notice {
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-2);
+  }
+
+  .stops-location-notice-label {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .stops-empty {
@@ -91,10 +93,6 @@
   .stop-card {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-sm);
   }
 
   .stop-card-header {
@@ -134,6 +132,7 @@
 
   .stop-card-live {
     grid-column: 2;
+    justify-self: center;
   }
 
   .stop-card-favorite-space {
@@ -143,14 +142,14 @@
   .stop-card-header .stop-card-favorite {
     position: absolute;
     top: calc((var(--control-height-lg) - var(--control-height-sm)) / 2);
-    right: 49px;
+    right: 50px;
     z-index: 1;
   }
 
   /* Preserve the native stop-row surface while using the shared Button behavior. */
   .stop-card-toggle {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 30px 30px;
+    grid-template-columns: minmax(0, 1fr) 22px 36px 30px;
     align-items: center;
     gap: var(--space-2);
     width: 100%;
@@ -179,12 +178,13 @@
 
   @media (hover: hover) {
     /* Preserve the native toggle's transparent hover while Button supplies shared states. */
-    .button.stop-card-toggle[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+    .button.stop-card-toggle:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
       background: transparent;
     }
   }
 
-  .stop-card-favorite svg {
+  .stops-content .stop-card-favorite svg {
+    flex: 0 0 18px;
     width: 18px;
     height: 18px;
     color: var(--text-favorite);
@@ -241,6 +241,8 @@
 
   /* The message above public-bus rows sits flush with them and replaces the list's top rule. */
   .stop-card .stop-live-arrival-message {
+    flex-wrap: wrap;
+    justify-content: center;
     padding: 0 var(--space-2) var(--space-2);
     text-align: center;
   }
@@ -260,116 +262,230 @@
   }
 
   .stop-selection-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    color: var(--text-primary);
-    font: 600 var(--font-size-3xl)/1.2 var(--sans);
-    text-align: left;
-  }
-
-.stops-content .button[data-back-button-mode='inline'] {
-    justify-self: start;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .stop-identity {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .stop-identity-copy {
-    display: grid;
     min-width: 0;
-    gap: 4px;
   }
 
-  .stop-id {
+  .stop-identity-meta {
     display: flex;
+    min-width: 0;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .stops-content .stop-id {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 28px;
+    max-width: 100%;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
     color: var(--text-muted);
-    font-size: var(--font-size-xs);
+    background: var(--surface-muted);
+    font: 500 var(--font-size-sm)/1.2 var(--sans);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Compact tonal metadata pill; the visible 28px pill keeps a centred 36px touch target. */
+  .stops-content .stop-opposite-button {
+    position: relative;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-height: 28px;
+    height: 28px;
+    gap: var(--space-1);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--detail-opp-border);
+    border-radius: var(--radius-pill);
+    color: var(--detail-opp-fg);
+    background: var(--detail-opp-bg);
+    font: 500 var(--font-size-sm)/1.2 var(--sans);
+  }
+
+  .stops-content .stop-opposite-button svg {
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  }
+
+  .stops-content .stop-opposite-button::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+    border-radius: var(--radius-pill);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+
+  @media (hover: hover) {
+    .stops-content .stop-opposite-button[data-variant='secondary']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+      background-color: var(--detail-secondary-hover);
+    }
+  }
+
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'],
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    background: var(--accent-selected);
+  }
+
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-pressed='true'] svg,
+  .stops-content .stop-reminder-row .stop-reminder-action[aria-expanded='true'] svg {
+    color: var(--accent-hover);
+  }
+
+  .stop-identity-status {
+    box-sizing: border-box;
+    min-height: 28px;
+  }
+
+  .stops-content .stop-identity-status[data-tone='success'] {
+    box-sizing: border-box;
+    min-height: 28px;
+    padding: 0 var(--space-2);
+    border: 0;
+    color: var(--detail-live-fg);
+    background: var(--detail-live-bg);
+    font: 600 var(--font-size-xs)/1.2 var(--sans);
+    letter-spacing: 0.02em;
+  }
+
+  .stops-content .stop-identity-status[data-tone='success']::before {
+    width: 6px;
+    height: 6px;
+    background: var(--detail-live-fg);
   }
 
   .stop-favorite {
     flex: 0 0 auto;
+    margin-top: calc((28px - var(--control-height-sm)) / 2);
+    margin-inline-end: calc(-1 * ((var(--control-height-sm) - 22px) / 2 + 0.917px));
   }
 
-  .stop-favorite svg {
-    width: 21px;
-    height: 21px;
+  .stops-content .stop-detail-card .stop-favorite svg {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
     color: var(--text-favorite);
+    stroke-width: 2;
   }
 
   .stop-actions {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
+    min-width: 0;
   }
 
-  .stop-actions > .button {
-    flex: 1 1 0;
-    min-width: 0;
-    justify-content: center;
+  .stop-actions .stop-reminder-error,
+  .stop-actions .stop-reminder--status {
+    grid-column: 1 / -1;
+  }
+
+  .stop-actions:has(> .stop-reminder--status) > .navigate-button {
+    grid-column: 1 / -1;
   }
 
   .stop-departures {
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-card);
-    background: var(--surface-card);
-    box-shadow: var(--shadow-sm);
   }
 
-  /* The reminder sits above the departures card as its own quiet block: it explains what the
-     notification does before anything asks the browser for permission. Spacing is on the visible
-     children rather than a grid gap so the always-mounted, initially empty alert row adds none. */
+  /* The reminder grid is layout-transparent inside .stop-actions so the button joins the
+     action row and an error banner can wrap onto its own full-width line. */
   .stop-reminder {
+    display: contents;
+  }
+
+  .stop-reminder-row {
+    display: flex;
+    min-width: 0;
+  }
+
+  .stop-reminder-row .stop-reminder-action {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .stop-reminder--status {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .stop-reminder-status-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: inherit;
+  }
+
+  .stop-reminder-status-copy {
     display: grid;
     min-width: 0;
+    gap: 2px;
   }
 
-  .stop-reminder-description,
-  .stop-reminder-error {
+  .stop-reminder-status-label {
     margin: 0;
-    font-size: var(--font-size-xs);
+    color: inherit;
+    font: 600 var(--font-size-sm)/1.3 var(--sans);
   }
 
-  .stop-reminder-description {
-    color: var(--text-muted);
-    margin-block-end: var(--space-2);
+  .stop-reminder-status-detail {
+    margin: 0;
+    color: inherit;
+    font: 400 var(--font-size-xs)/1.35 var(--sans);
   }
 
   .stop-reminder-error {
-    color: var(--text-error-strong);
-    font-weight: 600;
-    margin-block-start: var(--space-2);
+    flex: 1 1 100%;
   }
 
-  .stop-reminder-actions {
+  .stop-reminder-options-positioner {
+    z-index: 30;
+  }
+
+  .stop-reminder-options-popup {
+    display: grid;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 32px));
+    box-sizing: border-box;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-control);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-md);
+  }
+
+  .stop-reminder-route-chips {
     display: flex;
-    align-items: stretch;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
-  .stop-reminder-actions .stop-reminder-route,
-  .stop-reminder-actions .stop-reminder-lead-time {
-    flex: 1 1 120px;
-    min-width: 0;
-  }
-
-  /* The alert stays mounted as an empty live region; an empty one must not reserve a line. */
+  /* The alert stays mounted as an empty live region; take it out of the action grid so
+     its empty row cannot add a gap. */
   .stop-reminder-error:empty {
-    margin: 0;
-  }
-
-  .stop-reminder-actions .button {
-    justify-content: center;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .stop-departures .stop-departure-list {
@@ -386,13 +502,6 @@
 
   .stop-departures .stop-departure-row:last-child {
     border-bottom: 0;
-  }
-
-  .stop-selection h3 {
-    margin: 0 0 8px;
-    color: var(--text-primary);
-    font: 600 var(--font-size-md)/1.2 var(--sans);
-    text-align: left;
   }
 
   .stop-departure-list {
@@ -427,10 +536,13 @@
   }
 
   .stop-departure-status {
+    display: flex;
     grid-column: 2 / -1;
+    align-items: center;
+    justify-content: flex-end;
     color: var(--text-muted);
     text-align: right;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     line-height: 1.25;
   }
 
@@ -495,7 +607,7 @@
     max-width: min(280px, calc(100vw - 16px));
     padding: 8px;
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     background: var(--surface-raised);
     box-shadow: var(--shadow-panel);
   }
@@ -556,13 +668,68 @@
     gap: 2px;
     color: var(--text-strong);
     font: 600 var(--font-size-sm)/1 var(--sans);
+    font-variant-numeric: tabular-nums;
     text-align: right;
+  }
+
+  .stop-departure-time-value {
+    position: relative;
+    display: grid;
+    justify-items: end;
+    min-height: var(--font-size-sm);
   }
 
   .stop-departure-time-min {
     display: grid;
     grid-template-rows: repeat(2, auto);
     justify-items: end;
+  }
+
+  .stop-departure-time-tick-in {
+    animation: stop-arrival-tick-in var(--motion-duration-tick) var(--motion-ease-standard);
+  }
+
+  .stop-departure-time-tick-out {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    pointer-events: none;
+    animation: stop-arrival-tick-out var(--motion-duration-tick) var(--motion-ease-standard) forwards;
+  }
+
+  @keyframes stop-arrival-tick-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.25em);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes stop-arrival-tick-out {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(-0.25em);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stop-departure-time-tick-in {
+      animation: none;
+    }
+
+    .stop-departure-time-tick-out {
+      display: none;
+      animation: none;
+    }
   }
 
   .stop-departure-time[data-timing-state='Arr'] {
@@ -590,13 +757,9 @@
   }
 
 @media (width <= 640px), (width <= 768px) and (height > 420px) {
+  /* The edge is an inset shadow so it never shifts the grabber or content by a layout pixel. */
   .navigation-panel.stops-sheet {
-    border: 1px solid var(--border-subtle);
-    border-bottom: 0;
-  }
-
-  .navigation-panel .stops-list-selector {
-    margin-top: 8px;
+    box-shadow: var(--shadow-sheet), inset 0 0 0 1px var(--border-subtle);
   }
 
   .stops-content {
@@ -666,14 +829,16 @@
   /*
    * Keeps the Nearby/Favourites switch reachable while the panel scrolls, matching
    * the mobile sheet, where the selector sits outside the list's scroll container.
-   * The upward shadow paints the panel's own top padding in the surface colour, so
+   * The wrapper uses the panel's own surface token (not a raised surface) so it does
+   * not read as a dark band around the segmented control in any theme, and the
+   * upward shadow paints the panel's top padding in that same surface colour so
    * scrolled cards do not peek through the gutter above the stuck row.
    */
   .navigation-column .stops-list-selector-region {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: var(--surface-raised);
-    box-shadow: 0 calc(-1 * var(--space-4)) 0 var(--surface-raised);
+    background: var(--surface);
+    box-shadow: 0 calc(-1 * var(--space-4)) 0 var(--surface);
   }
 }

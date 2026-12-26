@@ -95,7 +95,12 @@ export function createPathfindingService(
         }
       } catch (error: unknown) {
         if (error instanceof NoPathAvailableError) {
-          return { outcome: 'no-path', message: error.message }
+          return {
+            outcome: 'no-path',
+            message: error.message,
+            reason: error.reason,
+            ...(error.nextStartLabel === null ? {} : { nextStartLabel: error.nextStartLabel }),
+          }
         }
         throw error
       }

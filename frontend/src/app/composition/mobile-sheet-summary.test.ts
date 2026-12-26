@@ -95,7 +95,7 @@ describe('mobile sheet summaries', () => {
       // Explore opens on Bus routes.
       expect(getExploreSheetSummary(initial, null)).toBe('Explore · Bus routes')
       expect(getExploreSheetSummary({ ...initial, mode: 'venue-search' }, null))
-        .toBe('Explore · Search venues')
+        .toBe('Explore · Find venue')
       expect(getExploreSheetSummary({ ...initial, mode: 'bus-routes' }, null))
         .toBe('Explore · Bus routes')
       expect(getExploreSheetSummary({ ...initial, mode: 'bus-routes' }, { id: 'A1', name: 'A1' }))

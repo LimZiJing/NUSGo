@@ -3,6 +3,8 @@ import { createAppServices } from './app-services'
 
 const adapters = vi.hoisted(() => ({
   loadTransit: vi.fn(),
+  loadTransitGeometry: vi.fn(),
+  loadTransitMapData: vi.fn(),
   loadVenues: vi.fn(),
   loadCommunityWaypoints: vi.fn(),
   submitCommunityWaypoint: vi.fn(),
@@ -21,7 +23,9 @@ const adapters = vi.hoisted(() => ({
 }))
 
 vi.mock('../../infrastructure/data/loaders', () => ({
-  loadTransitMapData: adapters.loadTransit,
+  loadTransitNetworkData: adapters.loadTransit,
+  loadTransitRouteGeometry: adapters.loadTransitGeometry,
+  loadTransitMapData: adapters.loadTransitMapData,
   loadVenueData: adapters.loadVenues,
 }))
 vi.mock('../../infrastructure/data/community-waypoints', () => ({
@@ -89,6 +93,8 @@ describe('createAppServices', () => {
     const services = createAppServices({ journeyTestClock: { get: () => null } })
 
     expect(services.loadTransit).toBe(adapters.loadTransit)
+    expect(services.loadTransitGeometry).toBe(adapters.loadTransitGeometry)
+    expect(services.loadTransit).not.toBe(adapters.loadTransitMapData)
     expect(services.loadVenues).toBe(adapters.loadVenues)
     expect(services.loadCommunityWaypoints).toBe(adapters.loadCommunityWaypoints)
     expect(services.submitCommunityWaypoint).toBe(adapters.submitCommunityWaypoint)

@@ -24,19 +24,27 @@
   height: calc(100svh - 140px);
   min-height: 480px;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 
 .gallery h1,
 .gallery-page h1 {
   margin: 0 0 var(--space-3);
+  color: var(--text-heading);
+  font-family: var(--heading);
   font-size: var(--font-size-3xl);
+  font-weight: 500;
   letter-spacing: 0;
 }
 
 .gallery h2 {
   margin: var(--space-4) 0 var(--space-2);
+  color: var(--text-heading);
+  font-family: var(--heading);
   font-size: var(--font-size-xl);
+  font-weight: 500;
+  line-height: 118%;
+  letter-spacing: -0.24px;
 }
 
 .gallery-row {
@@ -96,12 +104,22 @@
   background-color: var(--accent-hover);
 }
 
+.gallery-sample[data-state='hover'] .button[data-variant='quiet'] {
+  color: var(--text-primary);
+  background-color: var(--surface-control-hover);
+}
+
 .gallery-sample[data-state='hover'] :is(.button[data-variant='ghost'], .menu-item) {
   background: var(--accent-soft);
 }
 
 .gallery-sample[data-state='active'] .button {
   transform: scale(0.98);
+}
+
+.gallery-sample[data-state='active'] .button[data-variant='quiet'] {
+  color: var(--text-primary);
+  background-color: var(--surface-control-hover);
 }
 
 .gallery-sample[data-state='active'] .chip {

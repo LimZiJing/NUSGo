@@ -18,11 +18,17 @@ const defaults = {
 }
 
 describe('PushNotificationsSection', () => {
-  it('explains what notifications do before offering the button', () => {
+  it('shows a compact bus alert summary and icon enable action without a paragraph', () => {
     render(<PushNotificationsSection {...defaults} />)
 
-    expect(screen.getByText(/only asks for permission after you tap Enable/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Enable notifications/ })).toBeTruthy()
+    expect(screen.getByText('Bus alerts')).toBeTruthy()
+    expect(screen.getByText('Delays, pauses and NUS notices')).toBeTruthy()
+    const button = screen.getByRole('button', { name: 'Enable notifications' })
+    expect(button.querySelector('svg')).not.toBeNull()
+    expect(button.getAttribute('aria-describedby')).toBe('settings-push-description')
+    expect(document.querySelector('.settings-push-icon svg')).not.toBeNull()
+    expect(screen.queryByText(/only asks for permission/)).toBeNull()
+    expect(screen.queryByText(/device only/)).toBeNull()
   })
 
   it('turns notifications off when already enabled', async () => {
@@ -32,30 +38,43 @@ describe('PushNotificationsSection', () => {
       <PushNotificationsSection {...defaults} permission="granted" enabled onDisable={onDisable} />,
     )
 
-    await user.click(screen.getByRole('button', { name: /Turn off notifications/ }))
+    const button = screen.getByRole('button', { name: 'Turn off notifications' })
+    expect(button.querySelector('svg')).not.toBeNull()
+    await user.click(button)
 
     expect(onDisable).toHaveBeenCalledOnce()
   })
 
-  it('explains the Home Screen requirement on iOS instead of offering a button', () => {
+  it('shows the short Home Screen instruction on iOS instead of offering a button', () => {
     render(<PushNotificationsSection {...defaults} availability="needs-home-screen" />)
 
-    expect(screen.getByText(/Add to Home Screen/)).toBeTruthy()
+    expect(screen.getByText('Add NUSGo to Home Screen')).toBeTruthy()
+    expect(screen.getByText('Safari Share → Add to Home Screen')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('sends people to browser settings when permission was denied', () => {
+  it('shows a short unavailable status when push is unsupported', () => {
+    render(<PushNotificationsSection {...defaults} availability="unsupported" />)
+
+    expect(screen.getByText('Notifications unavailable')).toBeTruthy()
+    expect(screen.getByText('Not available in this browser.')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('shows the blocked status and browser-settings next step when permission was denied', () => {
     render(<PushNotificationsSection {...defaults} permission="denied" />)
 
-    expect(screen.getByText(/blocked for NUSGo in your browser settings/)).toBeTruthy()
+    expect(screen.getByText('Notifications blocked')).toBeTruthy()
+    expect(screen.getByText('Allow them in browser settings.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('announces a failure without hiding the explanation', () => {
-    render(<PushNotificationsSection {...defaults} errorMessage="Notifications could not be changed. Try again." />)
+  it('announces a failure without hiding the compact summary', () => {
+    render(<PushNotificationsSection {...defaults} errorMessage="Couldn’t update notifications. Try again." />)
 
-    expect(screen.getByRole('alert').textContent).toBe('Notifications could not be changed. Try again.')
-    expect(screen.getByText(/NUSGo only asks for permission/)).toBeTruthy()
+    expect(screen.getByRole('alert').textContent).toBe('Couldn’t update notifications. Try again.')
+    expect(screen.getByText('Bus alerts')).toBeTruthy()
+    expect(screen.getByText('Delays, pauses and NUS notices')).toBeTruthy()
   })
 
   it('keeps an empty live region mounted before any failure, so the first one is announced', () => {
@@ -68,11 +87,11 @@ describe('PushNotificationsSection', () => {
     expect(document.body.contains(region)).toBe(true)
 
     view.rerender(
-      <PushNotificationsSection {...defaults} errorMessage="Notifications could not be changed. Try again." />,
+      <PushNotificationsSection {...defaults} errorMessage="Couldn’t update notifications. Try again." />,
     )
 
     // The same element is reused rather than replaced.
     expect(screen.getByRole('alert')).toBe(region)
-    expect(region.textContent).toBe('Notifications could not be changed. Try again.')
+    expect(region.textContent).toBe('Couldn’t update notifications. Try again.')
   })
 })

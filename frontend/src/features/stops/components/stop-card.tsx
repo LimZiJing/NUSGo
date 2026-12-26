@@ -66,7 +66,7 @@ export function StopCard({
 }: StopCardProps) {
   const timingsId = `stop-card-timings-${stopId}`
   return (
-    <article className="stop-card">
+    <article className="recipe-card stop-card">
       <div className="stop-card-header">
         <Button
           className="stop-card-toggle"

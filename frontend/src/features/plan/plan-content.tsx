@@ -8,6 +8,7 @@ import { PlanTripCard, type OriginLocationRequestState } from './components/plan
 import { PlanLocationSearch } from './components/plan-location-search.tsx'
 import { getEndpointLabel } from './components/plan-endpoint-labels.ts'
 import { JourneyResults, type JourneyResultsState } from './components/journey-results.tsx'
+import { PlanSavedPlaces } from './components/plan-saved-places.tsx'
 import { formatSingaporeDateTime } from '../../domain/trip/simulated-time.ts'
 import type { PlanTripFormBindings } from './hooks/use-plan-trip-form.ts'
 import './styles/plan-content.css'
@@ -134,7 +135,7 @@ export function PlanContent({
           <div className="plan-results">
             {form.validationMessage && (
               <div className="plan-content-footer">
-                <p className="plan-validation" role="status" aria-live="polite" aria-atomic="true">
+                <p className="recipe-status-row plan-validation" role="status" aria-live="polite" aria-atomic="true">
                   {form.validationMessage}
                 </p>
               </div>
@@ -153,6 +154,10 @@ export function PlanContent({
               tripRequest={tripRequest}
               onSelectCandidate={onSelectJourneyOption}
               onFitSelected={onFitSelectedJourney}
+            />
+            <PlanSavedPlaces
+              waypoints={personalWaypoints}
+              onSelectDestination={(endpoint) => form.onSelectEndpoint('destination', endpoint)}
             />
           </div>
         )}

@@ -20,43 +20,31 @@
   gap: var(--space-1);
 }
 
-.plan-content-footer {
-  display: flex;
-  align-items: center;
-  min-height: 16px;
-  padding: 0 var(--space-2);
-}
-
-.plan-validation {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 16px;
-}
-
-.plan-validation::before {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  content: '!';
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-}
-
 .journey-status {
   margin: 0;
   padding: 8px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-status);
+  border-radius: var(--radius-panel);
   color: var(--text-strong);
   background: var(--surface-muted);
+}
+
+.journey-error {
+  grid-column: 1 / -1;
+}
+
+.journey-error-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.journey-error-label {
+  font: inherit;
+}
+
+.journey-error-detail {
+  font: 400 var(--font-size-xs)/1.35 var(--sans);
 }
 
 .journey-results {
@@ -75,10 +63,6 @@
 .journey-result {
   display: grid;
   gap: 0;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-status);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -102,7 +86,7 @@
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-status);
+  border-radius: var(--radius-panel);
   background: transparent;
   cursor: pointer;
 }
@@ -112,7 +96,7 @@
   outline-offset: -2px;
 }
 
-/* The multi-line journey summary keeps its feature-owned surface and local focus treatment. */
+/* The multi-line journey summary composes the grouped row recipe with its own layout. */
 .journey-option-summary {
   display: grid;
   width: 100%;
@@ -269,7 +253,7 @@
 @media (max-width: 480px) {
   .journey-option-summary {
     gap: var(--space-1);
-    padding: 10px;
+    padding: var(--space-3);
   }
 
 }
@@ -279,15 +263,12 @@
 }
 
 .journey-notice {
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.journey-notice {
   margin: 0;
   padding: var(--space-2) 8px;
   border-left: 3px solid var(--status-warning-strong);
+  color: var(--text-secondary);
   background: var(--surface-warning);
+  font-size: var(--font-size-xs);
 }
 
 .journey-timeline {
@@ -302,8 +283,8 @@
 /* One shared rail keeps the journey continuous while markers vary by entry type. */
 .journey-timeline::before {
   position: absolute;
-  top: 10px;
-  bottom: 10px;
+  top: var(--space-2);
+  bottom: var(--space-2);
   left: 8px;
   width: 2px;
   background: var(--border-control);
@@ -492,7 +473,7 @@
   gap: var(--space-1);
   padding: 2px var(--space-2);
   border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   color: var(--journey-route-color, var(--status-info)) !important;
   font-size: var(--font-size-xs) !important;
   font-weight: 750 !important;
@@ -601,28 +582,12 @@
 
   .navigation-panel .plan-content-panel {
     min-height: 0;
+    margin-inline-end: 0;
+    padding-inline: var(--space-3);
     overflow-x: clip;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: auto;
-  }
-
-  .navigation-panel .plan-content-panel .journey-results {
-    /*
-     * A start margin equal to the end gap left by the scroll panel's padding and margin,
-     * so the content has the same space on both sides of the sheet. Sizing from the
-     * panel rather than the viewport keeps the results inside the sheet when landscape
-     * safe-area insets widen its padding.
-     */
-    width: calc(100% - var(--space-3));
-    margin-inline-start: var(--space-3);
-    box-sizing: border-box;
-  }
-
-  .navigation-panel .plan-trip-card,
-  .plan-location-search {
-    width: calc(100% - var(--space-3));
-    margin-inline: var(--space-3) 0;
   }
 
   .journey-option-summary,
@@ -676,8 +641,6 @@
 
   .navigation-panel[data-detent='partial'] .plan-results {
     flex: none;
-    margin-inline-end: 0;
-    padding-inline-end: 0;
     overflow: visible;
   }
 
@@ -692,14 +655,17 @@
     align-content: start;
     gap: var(--space-1);
     min-height: 0;
-    /* Reaches into the panel's end padding so the scrollbar sits at the sheet's edge. */
-    margin-inline-end: calc(-1 * var(--space-2));
-    padding-inline-end: var(--space-2);
     overflow-x: clip;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
+}
+
+.plan-results {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 @media (width > 768px), (width > 640px) and (height <= 420px) {
@@ -719,6 +685,8 @@
 
   .navigation-column .plan-content-panel {
     max-height: none;
+    margin-inline-end: 0;
+    padding-inline: var(--space-3);
     overflow: visible;
   }
 }
@@ -740,10 +708,7 @@
 }
 
 .plan-trip-card {
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 /* --text-muted is too dim on the dark card. */
@@ -774,7 +739,7 @@
   min-height: 44px;
   padding: 4px 0 4px var(--space-3);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: transparent;
   font: inherit;
@@ -830,25 +795,23 @@
 
 .plan-trip-location-status {
   margin: 0;
-  padding: 0 var(--space-3) var(--space-2);
-  color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 1.25;
+}
+
+.plan-trip-card .plan-trip-location-status {
+  margin: 0 var(--space-3) var(--space-2);
 }
 
 .plan-content-footer {
+  display: flex;
+  align-items: center;
+  min-height: 16px;
   padding: 0 var(--space-2);
 }
 
 .plan-validation {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
   min-width: 0;
   margin: 0;
   color: var(--text-warning);
-  font-size: var(--font-size-xs);
-  line-height: 16px;
 }
 
 .plan-validation::before {
@@ -878,8 +841,12 @@
   min-height: 48px;
   padding: 0 var(--space-1);
   border: 1.5px solid var(--accent);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--surface-raised);
+}
+
+.plan-search-bar .back-button {
+  margin-inline-start: 0;
 }
 
 .plan-search-bar-icon {
@@ -921,22 +888,33 @@
 .plan-search-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
 }
 
-/* Keep the existing compact filter look while using Chip for its selectable-choice behavior. */
+/* Keep the compact filter look while extending the Chip hit area to 36px. */
 .chip.plan-search-chip {
+  position: relative;
   flex: 0 1 auto;
   min-height: 28px;
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
   background: var(--surface-muted);
   font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
   transition: none;
+}
+
+.chip.plan-search-chip::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  transform: translate(-50%, -50%);
+  content: '';
 }
 
 .chip.plan-search-chip[aria-pressed='true'] {
@@ -981,18 +959,14 @@
 }
 
 .plan-search-heading {
-  margin: var(--space-2) 0 2px;
+  margin: var(--space-2) 0 var(--space-1);
   padding: 0 var(--space-1);
-  color: var(--text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
 }
 
 .plan-search-result {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-1);
   border: 0;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
@@ -1004,9 +978,9 @@
 
 @media (hover: hover) {
   /* Keep result and journey surfaces' established hover fills above Button's shared rule. */
-  .button.plan-search-result[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
-  .button.journey-option-summary[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
-  .button.journey-option-collapse[data-hover-treatment='custom']:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
+  .button.plan-search-result:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+  .button.journey-option-summary:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover,
+  .button.journey-option-collapse:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
     background: var(--surface-muted);
   }
 }
@@ -1017,7 +991,7 @@
   height: 32px;
   flex: 0 0 32px;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--surface-muted);
 }
 
@@ -1054,6 +1028,225 @@
 .plan-search-empty-title {
   color: var(--text-primary);
   font-size: var(--font-size-md);
+}
+
+.plan-saved {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.plan-saved-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.plan-saved-heading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.plan-saved-heading svg {
+  width: 14px;
+  height: 14px;
+}
+
+.plan-saved-chips {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 1px 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.plan-saved-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Compact filter pill with a 36px hit area that does not stretch the header. */
+.chip.plan-saved-chip {
+  position: relative;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  background: var(--surface-card);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  transition: none;
+}
+
+.chip.plan-saved-chip::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  transform: translate(-50%, -50%);
+  content: '';
+}
+
+.chip.plan-saved-chip[data-selected='true'] {
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.chip.plan-saved-chip[data-selected='true'] .plan-saved-chip-dot {
+  background: currentColor;
+}
+
+.chip.plan-saved-chip:focus-visible {
+  outline: 2px solid var(--focus-ring-neutral);
+  outline-offset: 1px;
+}
+
+.chip.plan-saved-chip:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.plan-saved-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.plan-saved-card {
+  display: grid;
+  /* Three 56px rows; longer lists scroll inside the card. */
+  max-height: 168px;
+  overflow-y: auto;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.button.plan-saved-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  color: var(--text-primary);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.button.plan-saved-row + .button.plan-saved-row::before {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 1px solid var(--border-subtle);
+  content: '';
+  pointer-events: none;
+}
+
+.plan-saved-pin {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.plan-saved-pin svg {
+  width: 16px;
+  height: 16px;
+}
+
+.plan-saved-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-saved-tag {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 8.5rem;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.plan-saved-tag > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-saved-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.plan-saved-chevron {
+  flex: 0 0 16px;
+  color: var(--text-muted);
+}
+
+.button.plan-saved-row:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--focus-ring-neutral);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .button.plan-saved-row:not(:disabled):hover {
+    background: var(--surface-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.plan-saved-chip:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 /* A quiet read-only row, set apart from the editable search bar above it. */

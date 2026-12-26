@@ -13,9 +13,11 @@ import {
 import type { TransitNetworkIndex } from '../../../domain/transit'
 import type { TransitNetwork, BusRoute } from '@nusgo/shared/transit/types'
 import { BusIcon } from '../../../ui/icons'
-import { Button } from '../../../ui/button'
+import { ChevronLeftIcon, ChevronRightIcon } from '../../../ui/icons'
+import { Button, IconButton } from '../../../ui/button'
 import { RouteChip } from '../../../ui/route-chip'
 import { ScrollArea } from '../../../ui/scroll-area'
+import { SkeletonRows } from '../../../ui/skeleton'
 import type { RouteStopFocusRequest } from '../route-stop-focus.ts'
 import '../styles/bus-route-list.css'
 
@@ -23,6 +25,7 @@ interface BusRouteListProps {
   network: TransitNetwork | null
   networkIndex: TransitNetworkIndex | null
   selectedRouteId: string | null
+  loading?: boolean
   onRouteSelect: (routeId: string) => void
   routeStopFocusRequest?: RouteStopFocusRequest | null
   onRouteStopFocusHandled?: (sequence: number) => void
@@ -60,6 +63,7 @@ export function BusRouteList({
   network,
   networkIndex,
   selectedRouteId,
+  loading = false,
   onRouteSelect,
   routeStopFocusRequest = null,
   onRouteStopFocusHandled,
@@ -281,7 +285,7 @@ export function BusRouteList({
           <ScrollArea
             ref={routeListRef}
             axis="horizontal"
-            className="route-chip-list"
+            className="recipe-chip-row route-chip-list"
             role="group"
             aria-label="Bus routes"
             tabIndex={0}
@@ -311,39 +315,33 @@ export function BusRouteList({
               />
             ))}
           </ScrollArea>
-          <Button
+          {routeScrollState.canScrollLeft && <IconButton
             className="route-scroll-arrow route-scroll-arrow-left"
-            type="button"
-            ariaLabel="Scroll bus routes left"
-            hidden={!routeScrollState.canScrollLeft}
+            label="Scroll bus routes left"
+            icon={<ChevronLeftIcon />}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
             onLostPointerCapture={handlePointerEnd}
             onClick={() => scrollRoutes(-1)}
-          >
-            <span aria-hidden="true">‹</span>
-          </Button>
-          <Button
+          />}
+          {routeScrollState.canScrollRight && <IconButton
             className="route-scroll-arrow route-scroll-arrow-right"
-            type="button"
-            ariaLabel="Scroll bus routes right"
-            hidden={!routeScrollState.canScrollRight}
+            label="Scroll bus routes right"
+            icon={<ChevronRightIcon />}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
             onPointerCancel={handlePointerEnd}
             onLostPointerCapture={handlePointerEnd}
             onClick={() => scrollRoutes(1)}
-          >
-            <span aria-hidden="true">›</span>
-          </Button>
+          />}
         </div>
       )}
       {selectedRoute ? (
-        <div className="navigation-panel-content explore-bus-route-list-timeline" style={{ '--route-color': selectedRoute.color } as CSSProperties}>
-          <p className="explore-bus-route-list-timeline-count">{selectedRoute.stopIds.length} stops</p>
+        <div className="recipe-card navigation-panel-content explore-bus-route-list-timeline" style={{ '--route-color': selectedRoute.color } as CSSProperties}>
+          <p className="recipe-status-row explore-bus-route-list-timeline-count">{selectedRoute.stopIds.length} stops</p>
           <ScrollArea ref={stopListRef} className="navigation-panel-scroll-content explore-bus-route-list-scroll">
             <ol className="explore-bus-route-list-stop-list" aria-label={`Route ${selectedRoute.id} ordered stops`}>
               {selectedRoute.stopIds.map((stopId, index) => {
@@ -354,7 +352,7 @@ export function BusRouteList({
                   <li key={`${stopId}-${index}`}>
                     <Button
                       type="button"
-                      className="explore-bus-route-list-stop"
+                      className="recipe-list-row recipe-list-row--grouped explore-bus-route-list-stop"
                       data-route-stop-id={stopId}
                       data-route-stop-targeted={isTargetedStop ? 'true' : undefined}
                       ariaLabel={
@@ -384,14 +382,19 @@ export function BusRouteList({
             </ol>
           </ScrollArea>
         </div>
+      ) : loading && !network ? (
+        <>
+          <SkeletonRows variant="route" count={4} />
+          <p className="visually-hidden" role="status" aria-live="polite">
+            Loading bus routes…
+          </p>
+        </>
       ) : (
-        <p className="explore-bus-route-list-selection-status" role="status" aria-live="polite">
-          {!network
-            ? 'Loading bus routes…'
-            : routes.length === 0
-              ? 'Bus route data is unavailable.'
-              // Explore now opens here, so having routes but no chosen one is the normal first view.
-              : 'Choose a bus route to see its stops.'}
+        <p className="recipe-status-row explore-bus-route-list-selection-status" role="status" aria-live="polite">
+          {!network || routes.length === 0
+            ? 'Bus route data is unavailable.'
+            // Explore now opens here, so having routes but no chosen one is the normal first view.
+            : 'Choose a bus route to see its stops.'}
         </p>
       )}
       <p className="visually-hidden" role="status" aria-live="polite">

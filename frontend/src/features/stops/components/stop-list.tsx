@@ -1,7 +1,9 @@
 import { Button, IconButton } from '../../../ui/button'
-import { CloseIcon, FavoriteIcon } from '../../../ui/icons'
+import { CloseIcon, FavoriteIcon, BusIcon, LocateOffIcon } from '../../../ui/icons'
+import { SkeletonRows } from '../../../ui/skeleton'
 import type { StopListEntry } from '../data/stop-list-data'
 import { StopCard } from './stop-card'
+import { ArrivalStatusLine } from './stop-departure-list'
 
 export function StopList({
   entries,
@@ -31,13 +33,13 @@ export function StopList({
   return (
     <>
       {liveArrivalMessage && (
-        <p className="stop-live-arrival-message" role="status">
-          {liveArrivalMessage}
-        </p>
+        <ArrivalStatusLine message={liveArrivalMessage} className="recipe-status-row stop-live-arrival-message" />
       )}
       {locationNotice && selectedStopList === 'nearby' && (
-        <div className="stops-location-notice" role="status">
-          <span>{locationNotice}</span>
+        <div className="recipe-status-row stops-location-notice" role="status">
+          <span className="status-icon" aria-hidden="true"><LocateOffIcon size={16} /></span>
+          <span className="stops-location-notice-label" aria-hidden="true">Using map centre</span>
+          <span className="visually-hidden">{locationNotice}</span>
           <IconButton
             variant="plain"
             label="Dismiss location notice"
@@ -69,19 +71,27 @@ export function StopList({
             />
           ))}
         </div>
-      ) : selectedStopList === 'favourites' && !loading ? (
+      ) : loading ? (
+        <>
+          <div className="stops-loading-region stops-list-region navigation-panel-scroll-content">
+            <SkeletonRows variant="stop" count={5} />
+          </div>
+          <p className="visually-hidden" role="status" aria-live="polite">Loading stops…</p>
+        </>
+      ) : selectedStopList === 'favourites' ? (
         <div className="stops-empty stops-list-region navigation-panel-scroll-content stops-empty--favourites">
           <FavoriteIcon filled={false} className="stops-empty-icon" />
           <p>No favourites? Use the Star icon to favourite stops.</p>
           <Button
             variant="secondary"
             label="Browse stops"
+            icon={<BusIcon />}
             onClick={() => onSelectStopList('nearby')}
           />
         </div>
       ) : (
         <p className="stops-empty stops-list-region">
-          {loading ? 'Loading stops…' : 'No stops available.'}
+          No stops available.
         </p>
       )}
     </>

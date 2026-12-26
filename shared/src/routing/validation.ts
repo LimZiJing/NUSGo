@@ -1,5 +1,6 @@
 import type {
   ApiJourneyPlanningResponse,
+  JourneyNoPathReason,
   Path,
   PathGeometry,
   PathLeg,
@@ -84,14 +85,31 @@ function parseCandidate(value: unknown): ScoredPathCandidate | null {
   }
 }
 
+const NO_PATH_REASONS: readonly JourneyNoPathReason[] = [
+  'bus-not-started',
+  'bus-ended',
+  'service-hours-unavailable',
+]
+
 /** Validate and normalize the complete server result before UI consumers use its geometry. */
 export function parseApiJourneyPlanningResponse(value: unknown): ApiJourneyPlanningResponse | null {
   if (!isRecord(value)) return null
   if (value.outcome === 'no-path') {
     if (value.message !== undefined && typeof value.message !== 'string') return null
-    return value.message === undefined
-      ? { outcome: 'no-path' }
-      : { outcome: 'no-path', message: value.message }
+    const reason = value.reason
+    if (reason !== undefined && (
+      typeof reason !== 'string' || !(NO_PATH_REASONS as readonly string[]).includes(reason)
+    )) return null
+    const nextStartLabel = value.nextStartLabel
+    if (nextStartLabel !== undefined && (typeof nextStartLabel !== 'string' || nextStartLabel.length === 0)) {
+      return null
+    }
+    return {
+      outcome: 'no-path',
+      ...(value.message !== undefined ? { message: value.message } : {}),
+      ...(reason !== undefined ? { reason: reason as JourneyNoPathReason } : {}),
+      ...(nextStartLabel !== undefined ? { nextStartLabel } : {}),
+    }
   }
   if (value.outcome !== 'paths' || !Array.isArray(value.candidates) ||
     (value.searchStatus !== 'complete' && value.searchStatus !== 'budget-exceeded')) return null

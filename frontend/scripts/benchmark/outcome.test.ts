@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { LoadedTransitData } from '../../src/app/contracts/data'
 import type { WalkingMatrixConnection, WalkingMatrixRequest } from '../../../backend/src/pathfinding/walking/walking-contracts'
 import type { Path } from '../../../backend/src/pathfinding/path'
 import type { PathWalkingConnection } from '../../../backend/src/pathfinding/search/search-path-candidates'
 import { createLiveBusWaitingTimeProvider } from '../../../backend/src/pathfinding/pipeline/apply-bus-waits'
 import type { ShuttleArrivalSnapshot } from '../../src/domain/transit/arrivals'
 import type { ShuttleTimingRecord } from '@nusgo/shared/transit/timing'
-import type { PathfindingBenchmarkCase } from './contract'
+import type { BenchmarkTransitData, PathfindingBenchmarkCase } from './contract'
 import { validatePathfindingBenchmarkOutcome } from './outcome'
 
 const fixedNowMs = Date.parse('2026-10-01T00:00:00.000Z')
@@ -48,7 +47,7 @@ const transit = {
     ]),
   },
   shuttleTiming: { records: timingRecords },
-} as unknown as LoadedTransitData
+} as unknown as BenchmarkTransitData
 
 const venues = {
   V: { kind: 'room' as const, roomName: 'Venue V', location: { x: 103.769, y: 1.289 } },
@@ -101,7 +100,7 @@ function createCase(
     transit: {
       ...transit,
       shuttleTiming: { records },
-    } as LoadedTransitData,
+    } as BenchmarkTransitData,
     expected,
     ...(durationBoundsSeconds ? { durationBoundsSeconds } : {}),
     searchInput: {

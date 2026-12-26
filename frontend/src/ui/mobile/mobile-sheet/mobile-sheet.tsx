@@ -1,5 +1,5 @@
 import { Drawer } from '@base-ui/react/drawer'
-import { useCallback, useContext, useEffect, useMemo, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { MobileSheetHandle } from './mobile-sheet-handle'
 import { MobileSheetMetricsContext } from './mobile-sheet-metrics'
 import type { MobileSheetDetent } from './mobile-sheet-detent'
@@ -114,6 +114,23 @@ export function MobileSheet({
       sheet.removeAttribute('data-content-motion-suppressed')
     }
   }, [portalContainer])
+
+  // Inactive sheets are keepMounted and hidden; do not let restored/programmatic focus stay
+  // on a control inside one of them (the handle was otherwise focusable after a refresh).
+  // A layout effect detaches the guard before the parent's layout focus restoration runs when
+  // this sheet becomes active.
+  useLayoutEffect(() => {
+    if (active) return undefined
+    const sheet = popupRef.current
+    if (!sheet) return undefined
+    const blurIfInside = (target: EventTarget | null): void => {
+      if (target instanceof HTMLElement && sheet.contains(target)) target.blur()
+    }
+    blurIfInside(document.activeElement)
+    const onFocusIn = (event: FocusEvent): void => blurIfInside(event.target)
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [active, portalContainer])
 
   return (
     <Drawer.Root

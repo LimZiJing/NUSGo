@@ -349,7 +349,10 @@ describe('PlanContent trip card', () => {
       {...controls}
       originLocationRequest={{ status: 'error', error: 'Location is unavailable. Try again.' }}
     />)
-    expect(screen.getByText('Location is unavailable. Try again.')).toBeTruthy()
+    const locationError = screen.getByRole('alert')
+    expect(locationError.textContent).toContain('Location is unavailable. Try again.')
+    expect(locationError.className).toContain('recipe-error-banner')
+    expect(locationError.querySelector('svg')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Retry current location' })).toBeTruthy()
 
     rerender(<PlanContent
@@ -379,6 +382,58 @@ describe('PlanContent trip card', () => {
     />)
 
     expect(screen.getByText('Could not update your location. Using your earlier position.')).toBeTruthy()
+  })
+
+  it('shows saved places in a filtered card and sets the destination', async () => {
+    const user = userEvent.setup()
+    const savedWaypoints: PersonalWaypoint[] = [
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000041', name: 'Saved place 1', category: 'Study spots' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000042', name: 'Saved place 2', category: 'Study spots' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000043', name: 'Saved place 3', category: 'Food' },
+      { ...personalWaypoints[0], id: '00000000-0000-4000-8000-000000000044', name: 'Saved place 4', category: 'Food' },
+    ]
+    render(<TripHarness personalWaypoints={savedWaypoints} />)
+
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    expect(within(savedPlaces).getByRole('heading', { name: 'Saved' })).toBeTruthy()
+    const rowButtons = () => within(savedPlaces).getAllByRole('button', { name: /^Set destination to/ })
+    expect(rowButtons()).toHaveLength(4)
+    expect(rowButtons().map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Set destination to Saved place 1, Study spots',
+      'Set destination to Saved place 2, Study spots',
+      'Set destination to Saved place 3, Food',
+      'Set destination to Saved place 4, Food',
+    ])
+
+    await user.click(within(savedPlaces).getByRole('button', { name: 'Food' }))
+    expect(rowButtons().map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Set destination to Saved place 3, Food',
+      'Set destination to Saved place 4, Food',
+    ])
+    await user.click(rowButtons()[0])
+    expect(screen.getByRole('button', { name: 'Destination: Saved place 3. Change destination' })).toBeTruthy()
+
+    await user.click(within(savedPlaces).getByRole('button', { name: 'All' }))
+    expect(rowButtons()).toHaveLength(4)
+  })
+
+  it('hides the category filter when every saved place shares one category', () => {
+    render(<TripHarness personalWaypoints={personalWaypoints} />)
+
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    expect(within(savedPlaces).getAllByRole('button', { name: /^Set destination to/ })).toHaveLength(1)
+    expect(within(savedPlaces).queryByRole('group', { name: 'Filter saved places by category' })).toBeNull()
+  })
+
+  it('hides saved places when none exist or while searching', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<TripHarness />)
+    expect(screen.queryByRole('region', { name: 'Saved places' })).toBeNull()
+
+    rerender(<TripHarness personalWaypoints={personalWaypoints} />)
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Choose origin' }))
+    expect(screen.queryByRole('region', { name: 'Saved places' })).toBeNull()
   })
 })
 
@@ -636,5 +691,46 @@ describe('Plan view Journey result', () => {
     expect(markup).toContain('Recommended')
     expect(markup).not.toMatch(/\b\d{2}:\d{2}\s*[–-]\s*\d{2}:\d{2}\b/)
     expect(markup).toContain('Walk')
+  })
+
+  it('shows a Journey error above saved places and keeps saved first while idle', () => {
+    const tripRequest: TripRequest = {
+      origin: { kind: 'venue', id: 'COM1-0210' },
+      destination: { kind: 'stop', id: 'STOP-A' },
+    }
+    const { rerender } = render(
+      <PlanContent
+        {...noopControls}
+        tripRequest={tripRequest}
+        venues={venues}
+        networkIndex={networkIndex}
+        personalWaypoints={personalWaypoints}
+        path={{
+          status: 'failed',
+          path: null,
+          candidates: [],
+          error: 'Unable to plan journey',
+        }}
+      />,
+    )
+
+    const errorBanner = screen.getByRole('alert')
+    const savedPlaces = screen.getByRole('region', { name: 'Saved places' })
+    expect(errorBanner.textContent).toContain("Couldn't calculate journey")
+    expect(errorBanner.className).toContain('recipe-error-banner')
+    expect(errorBanner.compareDocumentPosition(savedPlaces) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    rerender(
+      <PlanContent
+        {...noopControls}
+        tripRequest={tripRequest}
+        venues={venues}
+        networkIndex={networkIndex}
+        personalWaypoints={personalWaypoints}
+        path={{ status: 'idle', path: null, candidates: [], error: null }}
+      />,
+    )
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
   })
 })

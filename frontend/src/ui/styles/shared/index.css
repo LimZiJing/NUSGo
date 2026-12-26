@@ -1,4 +1,3 @@
-@import '@astryxdesign/core/astryx.css';
 @import './base.css';
 @import './tokens.css';
 @import './themes/light.css';
@@ -13,6 +12,7 @@
 @import './controls/chip.css';
 @import './controls/pill.css';
 @import './controls/status-dot.css';
+@import './controls/status-icon.css';
 @import './controls/route-chip.css';
 @import './controls/segmented-control.css';
 @import './controls/select.css';
@@ -23,3 +23,5 @@
 @import './controls/info-pill.css';
 @import './more-panel.css';
 @import './menu-icon-tile.css';
+@import './recipes.css';
+@import './skeleton.css';

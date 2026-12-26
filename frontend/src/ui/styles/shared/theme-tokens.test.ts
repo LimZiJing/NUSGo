@@ -11,18 +11,13 @@ const themeFileNames = readdirSync(resolve(stylesDirectory, 'themes'), { withFil
   .sort()
 const themeNames = themeFileNames.map((fileName) => fileName.replace(/\.css$/, ''))
 
-/* Every theme in the catalog, not just the files in `themes/`. Rainroom lives in
-   `ui/themes/rainroom/` and was silently skipped by this whole file, so its
-   `--control-border` sat below 3:1 while these checks reported success. Driving the list
-   from the catalog is what keeps that from happening to the next theme: adding a theme
-   without stylesheet coverage now fails here instead of passing quietly. */
+/* Drive catalog theme checks from the catalog itself so a theme missing its stylesheet
+   fails here instead of passing quietly. */
 const catalogThemes = THEME_CATALOG.map(({ id }) => {
-  const flatPath = `themes/${id}.css`
-  const directoryPath = `../../themes/${id}/index.css`
-  const path = existsSync(resolve(stylesDirectory, flatPath)) ? flatPath : directoryPath
+  const path = `themes/${id}.css`
 
   if (!existsSync(resolve(stylesDirectory, path))) {
-    throw new Error(`Theme "${id}" is in the catalog but has no stylesheet at ${flatPath} or ${directoryPath}`)
+    throw new Error(`Theme "${id}" is in the catalog but has no stylesheet at ${path}`)
   }
 
   return { id, path }
@@ -196,6 +191,9 @@ describe('control token contrast', () => {
       ['--text-primary', '--surface-control', 4.5],
       // Primary button and selected chip label on the accent fill.
       ['--text-inverse', '--accent', 4.5],
+      // Primary action buttons use the deeper solid fill with white text/icons.
+      ['--primary-action-fg', '--primary-action-bg', 4.5],
+      ['--primary-action-bg', '--surface', 3],
       // Primary fill boundary against the page surface.
       ['--accent', '--surface', 3],
       // Ghost button label on the page surface.
@@ -241,6 +239,62 @@ describe('control token contrast', () => {
       const ratio = contrastRatio(resolveColour(styles, '--text-favorite'), resolveColour(styles, background))
 
       expect(ratio, `${themeName}: --text-favorite on ${background}`).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(catalogThemes)('keeps detail card pill and action text readable in the $id theme', ({ id: themeName, path }) => {
+    const styles = readStyleFile(path)
+    const tokens = readCustomPropertyNames(styles)
+
+    expect(tokens).toEqual(expect.arrayContaining([
+      '--detail-card-border',
+      '--detail-live-bg',
+      '--detail-live-fg',
+      '--detail-opp-bg',
+      '--detail-opp-border',
+      '--detail-opp-fg',
+      '--detail-primary-bg',
+      '--detail-primary-fg',
+      '--detail-primary-hover',
+      '--detail-secondary-bg',
+      '--detail-secondary-border',
+      '--detail-secondary-fg',
+      '--detail-secondary-hover',
+    ]))
+
+    const ratioOf = (foreground: string, background: string) => contrastRatio(
+      resolveColour(styles, foreground),
+      resolveColour(styles, background),
+    )
+
+    const checks = [
+      ['--detail-live-fg', '--detail-live-bg'],
+      ['--detail-opp-fg', '--detail-opp-bg'],
+      ['--detail-primary-fg', '--detail-primary-bg'],
+      ['--detail-primary-fg', '--detail-primary-hover'],
+      ['--detail-secondary-fg', '--detail-secondary-bg'],
+      ['--detail-secondary-fg', '--detail-secondary-hover'],
+    ] as const
+
+    for (const [foreground, background] of checks) {
+      expect(ratioOf(foreground, background), `${themeName}: ${foreground} on ${background}`)
+        .toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it.each(catalogThemes)('keeps coordinate readout colours readable on card surfaces in the $id theme', ({ id: themeName, path }) => {
+    const styles = readStyleFile(path)
+    const tokens = readCustomPropertyNames(styles)
+    const coordinateTokens = ['--coordinate-latitude', '--coordinate-longitude'] as const
+
+    expect(tokens).toEqual(expect.arrayContaining([...coordinateTokens]))
+
+    for (const foreground of coordinateTokens) {
+      for (const background of ['--surface-card', '--surface-raised'] as const) {
+        const ratio = contrastRatio(resolveColour(styles, foreground), resolveColour(styles, background))
+
+        expect(ratio, `${themeName}: ${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5)
+      }
     }
   })
 
@@ -334,7 +388,7 @@ describe('control token contrast', () => {
     }
   })
 
-  it('keeps selected Astryx map overlay controls on NUSGo theme tokens', () => {
+  it('keeps selected map overlay controls on NUSGo theme tokens', () => {
     const styles = readStyleFile('map.css')
 
     expect(styles).toContain(".map-overlay-button[aria-pressed='true']")

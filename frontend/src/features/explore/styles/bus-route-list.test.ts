@@ -23,8 +23,15 @@ describe('route browser visual contracts', () => {
   })
 
   it('keeps route browser stop geometry specific to its button host', () => {
-    expect(routeListStyles).toMatch(/\.explore-content \.explore-bus-route-list-stop\s*{[^}]*padding:\s*8px var\(--space-4\) 8px 20px;[^}]*border:\s*0;[^}]*background:\s*transparent;/s)
+    expect(routeListStyles).toMatch(/\.explore-content \.explore-bus-route-list-stop\s*{[^}]*padding:\s*8px var\(--space-4\) 8px 20px;/s)
+    expect(routeListStyles).not.toMatch(/\.explore-content \.explore-bus-route-list-stop\s*{[^}]*(?:border|background):/s)
     expect(routeListStyles).toMatch(/\.explore-bus-route-list-stop-list::before\s*{[^}]*left:\s*25px;[^}]*width:\s*3px;/s)
+    expect(routeListStyles).toMatch(/\.explore-bus-route-list-timeline-count\s*{[^}]*padding:\s*8px 16px;/s)
+  })
+
+  it('lets the shared route-chip insets centre the bus arrows instead of overriding their geometry', () => {
+    expect(routeListStyles).toMatch(/\.explore-bus-route-list \.route-scroll-arrow\s*{[^}]*padding:\s*0;/s)
+    expect(routeListStyles).not.toMatch(/\.route-scroll-arrow[^{]*{[^}]*(?:^|[;{\s])(?:width|height|top|bottom|transform|font)\s*:/s)
   })
 
   it('keeps the mobile explore header compact above its content', () => {

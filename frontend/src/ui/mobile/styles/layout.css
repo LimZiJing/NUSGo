@@ -18,6 +18,7 @@
     --mobile-sheet-handle-row-height: 24px;
     --mobile-sheet-handle-target-extension: 8px;
     --mobile-sheet-grabber-offset: 0px;
+    --mobile-sheet-content-top-gap: var(--space-2);
     --mobile-sheet-collapsed-height: calc(
       var(--mobile-sheet-handle-row-height) + var(--mobile-sheet-handle-target-extension)
     );
@@ -82,6 +83,10 @@
     display: none;
   }
 
+  .map-navigation-control {
+    display: none;
+  }
+
   .main-navigation {
     position: absolute;
     z-index: 16;
@@ -97,6 +102,16 @@
     background: var(--surface-raised);
     box-shadow: var(--shadow-lg);
     box-sizing: border-box;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .map-shell[data-mobile-sheet-detent='full'] .main-navigation {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      visibility 0s linear var(--motion-duration-fast);
   }
 
   .main-navigation .navigation-tab {

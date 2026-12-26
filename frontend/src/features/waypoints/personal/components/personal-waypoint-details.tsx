@@ -1,6 +1,5 @@
-import { FileText } from 'lucide-react'
 import type { PersonalWaypoint } from '../../../../domain/waypoints/personal/personal-waypoint'
-import { CompassIcon, MapPinIcon } from '../../../../ui/icons'
+import { CompassIcon, FileTextIcon, MapPinIcon, NavigationIcon, PencilIcon, TrashIcon } from '../../../../ui/icons'
 import { Button } from '../../../../ui/button'
 
 export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onEdit, onDelete }: {
@@ -33,7 +32,7 @@ export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onE
     <div className="personal-waypoint-details-fields">
       {waypoint.note && <section className="personal-waypoint-details-note" aria-label="Note">
         <h4 className="personal-waypoint-details-label personal-waypoint-details-note-title">
-          <FileText size={14} aria-hidden="true" focusable="false" />
+          <FileTextIcon size={14} />
           <span>Note</span>
         </h4>
         <p>{waypoint.note}</p>
@@ -56,15 +55,17 @@ export function PersonalWaypointDetails({ waypoint, canManage, onDirections, onE
       <Button
         className="personal-waypoint-details-directions"
         label="Directions"
+        icon={<NavigationIcon />}
         variant="primary"
         size="lg"
         onClick={onDirections}
       />
       <div className="personal-waypoint-details-secondary-actions">
-        <Button label="Edit waypoint" variant="ghost" size="sm" disabled={!canManage} onClick={onEdit} />
+        <Button label="Edit waypoint" icon={<PencilIcon />} variant="ghost" size="sm" disabled={!canManage} onClick={onEdit} />
         <Button
           className="personal-waypoint-details-delete"
           label="Delete waypoint"
+          icon={<TrashIcon />}
           variant="ghost"
           size="sm"
           disabled={!canManage}

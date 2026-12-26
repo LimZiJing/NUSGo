@@ -11,6 +11,8 @@ export type ExploreSearchResult =
   | { readonly kind: 'building'; readonly entry: BuildingEntry }
   | { readonly kind: 'venue'; readonly result: VenueSearchResult }
 
+export type ExploreSearchKind = 'room' | 'food' | 'building' | 'stop'
+
 export interface ExploreSearchSources {
   readonly venues: VenueMap
   readonly buildings: BuildingIndex
@@ -37,8 +39,29 @@ function getStops(source: ExploreSearchSources['stops']): readonly TransitStop[]
   return 'stops' in source ? source.stops : source
 }
 
+/** Lists every item of one kind in canonical source order; no ranking or sorting is added. */
+export function browseExploreByKind(
+  { venues, buildings, links, stops }: ExploreSearchSources,
+  kind: ExploreSearchKind,
+): ExploreSearchResult[] {
+  switch (kind) {
+    case 'stop':
+      return getStops(stops).map((stop) => ({ kind: 'stop', stop }))
+    case 'building':
+      return buildings.entries.map((entry) => ({ kind: 'building', entry }))
+    case 'food':
+      return Object.entries(venues)
+        .filter(([, venue]) => venue.kind === 'food')
+        .map(([code, venue]) => ({ kind: 'venue', result: { code, venue } }))
+    case 'room':
+      return Object.entries(venues)
+        .filter(([code, venue]) => venue.kind === 'room' && !links.wholeBuildingVenueCodes.has(code))
+        .map(([code, venue]) => ({ kind: 'venue', result: { code, venue } }))
+  }
+}
+
 /**
- * Find-a-venue search over bus stops, buildings, rooms and foods, returned as one ranked list.
+ * Find venue search over bus stops, buildings, rooms and foods, returned as one ranked list.
  * Results rank by match quality first (exact, then prefix, then partial), then stops before
  * buildings before rooms and foods, then by key. A room that is itself a whole building appears once,
  * as that building; foods keep their own results. Venues without coordinates

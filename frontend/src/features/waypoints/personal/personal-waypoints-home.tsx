@@ -4,7 +4,6 @@ import type { PersonalWaypointCategoryOption } from '../../../domain/waypoints/p
 import type { PersonalWaypoint } from '../../../domain/waypoints/personal/personal-waypoint'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
-import { BackButton } from '../../../ui/back-button'
 import { Button } from '../../../ui/button'
 import { PersonalWaypointCategoryVisibility } from './components/personal-waypoint-category-visibility'
 import { PersonalWaypointList } from './components/personal-waypoint-list'
@@ -12,10 +11,9 @@ import { PersonalWaypointList } from './components/personal-waypoint-list'
 export function PersonalWaypointsHome({
   readResult,
   status,
-  onAdd,
   onFocusWaypoint,
   onDirectionsWaypoint,
-  onSearchFilterChange,
+  onListFilterChange,
   editing,
   onRemove,
   onMove,
@@ -25,25 +23,20 @@ export function PersonalWaypointsHome({
   hiddenCategories,
   draftHiddenCategories,
   categoryPickerOpen,
-  selectedCategory,
   categoryVisibilityStatus,
   onSetCategoryVisible,
-  onOpenCategory,
-  onBackToCategories,
   onToggleCategoryPicker,
   onClearCategoryVisibilityChanges,
   onCancelCategoryVisibilityChanges,
   onDoneCategoryVisibilityChanges,
-  categoryBackButtonRef,
   categoryPickerTriggerRef,
-  initialFocusRef,
+  distanceReference,
 }: {
   readonly readResult: PersonalWaypointStoreReadResult
   readonly status: string | null
-  readonly onAdd: () => void
   readonly onFocusWaypoint: (waypoint: PersonalWaypoint) => void
   readonly onDirectionsWaypoint?: (waypoint: PersonalWaypoint) => void
-  readonly onSearchFilterChange?: (active: boolean) => void
+  readonly onListFilterChange?: (active: boolean) => void
   readonly editing: boolean
   readonly onRemove: (waypointId: string) => void
   readonly onMove: (waypointId: string, targetIndex: number) => boolean
@@ -53,30 +46,21 @@ export function PersonalWaypointsHome({
   readonly hiddenCategories: readonly string[]
   readonly draftHiddenCategories: readonly string[]
   readonly categoryPickerOpen: boolean
-  readonly selectedCategory: string | null
   readonly categoryVisibilityStatus: string | null
   readonly onSetCategoryVisible: (category: string, visible: boolean) => void
-  readonly onOpenCategory: (category: string) => void
-  readonly onBackToCategories: () => void
   readonly onToggleCategoryPicker: () => void
   readonly onClearCategoryVisibilityChanges: (categories: readonly string[]) => void
   readonly onCancelCategoryVisibilityChanges: () => void
   readonly onDoneCategoryVisibilityChanges: () => void
-  readonly categoryBackButtonRef?: Ref<HTMLButtonElement>
   readonly categoryPickerTriggerRef?: Ref<HTMLButtonElement>
-  readonly initialFocusRef?: Ref<HTMLButtonElement>
+  readonly distanceReference?: { readonly longitude: number; readonly latitude: number } | null
 }) {
   const ready = readResult.kind === 'ready'
-  const canAdd = ready && readResult.rejectedRecords.count === 0 &&
-    readResult.waypoints.length < PERSONAL_WAYPOINTS_MAX_COUNT
   const canManage = ready && readResult.rejectedRecords.count === 0
   const [editAnnouncement, setEditAnnouncement] = useState('')
   const emptyStateRef = useRef<HTMLParagraphElement>(null)
   const waypointCount = ready ? readResult.waypoints.length : null
-  const activeCategory = selectedCategory && categoryOptions.some(({ category }) => category === selectedCategory)
-    ? selectedCategory
-    : null
-  const atWaypointLimit = !activeCategory && ready && readResult.waypoints.length >= PERSONAL_WAYPOINTS_MAX_COUNT
+  const atWaypointLimit = ready && readResult.waypoints.length >= PERSONAL_WAYPOINTS_MAX_COUNT
   const previousWaypointCount = useRef(waypointCount)
 
   useLayoutEffect(() => {
@@ -88,7 +72,6 @@ export function PersonalWaypointsHome({
   }, [waypointCount])
 
   return <div className="personal-waypoints-home">
-    {!activeCategory && <Button label="Add waypoint" variant="primary" onClick={onAdd} disabled={!canAdd} ref={initialFocusRef} />}
     {status && <p className="personal-waypoints-status personal-waypoints-status-problem" role="status">{status}</p>}
     {atWaypointLimit && <p className="personal-waypoints-limit">
       The limit of {PERSONAL_WAYPOINTS_MAX_COUNT} waypoints has been reached.
@@ -125,32 +108,22 @@ export function PersonalWaypointsHome({
     </p>}
     {ready && readResult.waypoints.length > 0 && (
       <>
-        {activeCategory
-          ? <div className="personal-waypoint-category-back">
-            <BackButton
-              mode="label-only"
-              label="Back to categories"
-              onClick={onBackToCategories}
-              ref={categoryBackButtonRef}
-            />
-          </div>
-          : null}
-        {!activeCategory && categoryVisibilityStatus && <p className="personal-waypoints-status personal-waypoints-status-problem" role="status">
+        {categoryVisibilityStatus && <p className="personal-waypoints-status personal-waypoints-status-problem" role="status">
           {categoryVisibilityStatus}
         </p>}
         <PersonalWaypointList
           waypoints={readResult.waypoints}
-          category={activeCategory ?? undefined}
+          categoryOptions={categoryOptions}
           canEdit={canManage}
           editing={editing}
-          categoryPicker={!activeCategory && categoryOptions.length > 0 ? <PersonalWaypointCategoryVisibility
+          distanceReference={distanceReference}
+          categoryPicker={categoryOptions.length > 0 ? <PersonalWaypointCategoryVisibility
             categories={categoryOptions}
             hiddenCategories={hiddenCategories}
             draftHiddenCategories={draftHiddenCategories}
             pickerOpen={categoryPickerOpen}
             onTogglePicker={onToggleCategoryPicker}
             onSetCategoryVisible={onSetCategoryVisible}
-            onOpenCategory={onOpenCategory}
             triggerRef={categoryPickerTriggerRef}
             onClear={() => onClearCategoryVisibilityChanges(categoryOptions.map(({ category }) => category))}
             onCancel={onCancelCategoryVisibilityChanges}
@@ -158,7 +131,7 @@ export function PersonalWaypointsHome({
           /> : undefined}
           onFocusWaypoint={onFocusWaypoint}
           onDirections={onDirectionsWaypoint}
-          onSearchFilterChange={onSearchFilterChange}
+          onListFilterChange={onListFilterChange}
           onRemove={onRemove}
           onMove={onMove}
           onEditAnnouncement={setEditAnnouncement}

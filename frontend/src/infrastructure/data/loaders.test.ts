@@ -3,13 +3,12 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   loadBuildingCatalogue,
   loadTransitMapData,
-  loadShuttleTimingData,
+  loadTransitNetworkData,
+  loadTransitRouteGeometry,
   loadVenueData,
   type JsonFetcher,
 } from './loaders'
-import { generateShuttleTimingData } from '@nusgo/shared/transit/timing'
-import { TransitValidationError, validateTransitNetwork } from '@nusgo/shared/transit/model'
-import { validateBusRouteGeometry } from '@nusgo/shared/transit/geometry'
+import { TransitValidationError } from '@nusgo/shared/transit/model'
 import { VenueValidationError } from '@nusgo/shared/venue/validation'
 import { linkVenuesToBuildings } from '../../domain/venue/building-links'
 
@@ -22,9 +21,6 @@ const geometry = readJson('../../../public/data/shuttle-routes.geojson')
 const venues = readJson('../../../public/data/venues.json')
 const foods = readJson('../../../public/data/food.json')
 const buildings = readJson('../../../public/data/buildings.json')
-const validatedNetwork = validateTransitNetwork(network)
-const validatedGeometry = validateBusRouteGeometry(validatedNetwork, geometry)
-const timing = generateShuttleTimingData(validatedNetwork, validatedGeometry, '2026-09-22')
 
 function createFetcher(payloads: Record<string, unknown>): JsonFetcher {
   return async (path) => {
@@ -35,21 +31,63 @@ function createFetcher(payloads: Record<string, unknown>): JsonFetcher {
 
 describe('data loaders', () => {
   it('fetches unknown JSON, validates it, and returns an owned transit index', async () => {
-    const result = await loadTransitMapData(
-      new AbortController().signal,
-      createFetcher({
-        '/data/shuttle-network.json': network,
-        '/data/shuttle-routes.geojson': geometry,
-        '/data/shuttle-timing.json': timing,
-      }),
-    )
+    const calls: string[] = []
+    const fetcher: JsonFetcher = async (path) => {
+      calls.push(path)
+      if (path === '/data/shuttle-network.json') return network
+      if (path === '/data/shuttle-routes.geojson') return geometry
+      throw new Error(`Unexpected resource: ${path}`)
+    }
+    const result = await loadTransitMapData(new AbortController().signal, fetcher)
 
+    expect(calls).toEqual(['/data/shuttle-network.json', '/data/shuttle-routes.geojson'])
     expect(result.network).toBe(result.index.network)
     expect(Object.isFrozen(result.network)).toBe(true)
     expect(result.network.routes.length).toBeGreaterThan(0)
-    expect(result.geometry.features.length).toBe(result.network.routes.length)
+    expect(result.geometry?.features.length).toBe(result.network.routes.length)
     expect(result.index.routeById.get('A1')?.id).toBe('A1')
     expect(result.index.stopById.get('KR-MRT')?.id).toBe('KR-MRT')
+  })
+
+  it('loads only the transit network on startup and defers route geometry', async () => {
+    const calls: string[] = []
+    const fetcher: JsonFetcher = async (path) => {
+      calls.push(path)
+      if (path === '/data/shuttle-network.json') return network
+      throw new Error(`Unexpected resource: ${path}`)
+    }
+
+    const result = await loadTransitNetworkData(new AbortController().signal, fetcher)
+
+    expect(calls).toEqual(['/data/shuttle-network.json'])
+    expect(result.geometry).toBeNull()
+    expect(result.network.routes.length).toBeGreaterThan(0)
+    expect(result.index.routeById.get('A1')?.id).toBe('A1')
+    expect(result.index.stopById.get('KR-MRT')?.id).toBe('KR-MRT')
+  })
+
+  it('loads and validates route geometry on demand against the loaded network', async () => {
+    const signal = new AbortController().signal
+    const startup = await loadTransitNetworkData(
+      signal,
+      createFetcher({ '/data/shuttle-network.json': network }),
+    )
+    const calls: string[] = []
+    const geometryResult = await loadTransitRouteGeometry(startup.network, signal, async (path) => {
+      calls.push(path)
+      if (path === '/data/shuttle-routes.geojson') return geometry
+      throw new Error(`Unexpected resource: ${path}`)
+    })
+
+    expect(calls).toEqual(['/data/shuttle-routes.geojson'])
+    expect(geometryResult.features.length).toBe(startup.network.routes.length)
+    expect(geometryResult.features[0]?.properties.routeId).toBe('A1')
+
+    await expect(loadTransitRouteGeometry(
+      startup.network,
+      signal,
+      createFetcher({ '/data/shuttle-routes.geojson': { type: 'FeatureCollection', features: [] } }),
+    )).rejects.toBeInstanceOf(TransitValidationError)
   })
 
   it('validates venue JSON before exposing it to consumers', async () => {
@@ -158,42 +196,13 @@ describe('data loaders', () => {
     await expect(loadVenueData(controller.signal, fetcher)).rejects.toMatchObject({ name: 'AbortError' })
   })
 
-  it('loads bus timing and validates it against the canonical network', async () => {
-    const result = await loadShuttleTimingData(
-      validatedNetwork,
-      new AbortController().signal,
-      createFetcher({ '/data/shuttle-timing.json': timing }),
-    )
-
-    expect(result).toBe(timing)
-    expect(result.records.length).toBeGreaterThan(0)
-    expect(result.metadata.geometryVerifiedAt).toBe(validatedNetwork.metadata.verifiedAt)
-  })
-
-  it('rejects timing data that does not match the canonical network', async () => {
-    await expect(loadShuttleTimingData(
-      validatedNetwork,
-      new AbortController().signal,
-      createFetcher({
-        '/data/shuttle-timing.json': {
-          ...timing,
-          records: timing.records.slice(1),
-        },
-      }),
-    )).rejects.toBeInstanceOf(Error)
-  })
-
   it('starts transit fetches in parallel and validates network errors first', async () => {
     const calls: string[] = []
     const malformedNetwork = { ...(network as Record<string, unknown>), version: 2 }
     const malformedGeometry = { type: 'NotFeatureCollection', features: [] }
     const fetcher: JsonFetcher = (path) => {
       calls.push(path)
-      const payload = path.includes('network')
-        ? malformedNetwork
-        : path.includes('geometry')
-          ? malformedGeometry
-          : timing
+      const payload = path.includes('network') ? malformedNetwork : malformedGeometry
       const delay = path.includes('network') ? 20 : 0
       return new Promise((resolve) => {
         setTimeout(() => resolve(payload), delay)
@@ -204,7 +213,6 @@ describe('data loaders', () => {
     expect(calls).toEqual([
       '/data/shuttle-network.json',
       '/data/shuttle-routes.geojson',
-      '/data/shuttle-timing.json',
     ])
     await expect(pending).rejects.toThrow('Transit network version must be 1: 2')
   })
@@ -238,7 +246,6 @@ describe('data loaders', () => {
       createFetcher({
         '/data/shuttle-network.json': malformedNetwork,
         '/data/shuttle-routes.geojson': geometry,
-        '/data/shuttle-timing.json': timing,
       }),
     )).rejects.toBeInstanceOf(TransitValidationError)
 
@@ -255,7 +262,6 @@ describe('data loaders', () => {
       createFetcher({
         '/data/shuttle-network.json': network,
         '/data/shuttle-routes.geojson': { type: 'FeatureCollection', features: [] },
-        '/data/shuttle-timing.json': timing,
       }),
     )).rejects.toThrow(/one feature per route/)
   })

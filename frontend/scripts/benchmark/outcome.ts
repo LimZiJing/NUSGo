@@ -1,4 +1,3 @@
-import type { LoadedTransitData } from '../../src/app/contracts/data.js'
 import type {
   WalkingMatrixConnection,
   WalkingMatrixRequest,
@@ -11,6 +10,7 @@ import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { BuildingIndex } from '../../../backend/src/pathfinding/endpoints.js'
 import type { WalkingStopGraph } from '@nusgo/shared/routing/walking-stop-graph'
 import type {
+  BenchmarkTransitData,
   PathfindingBenchmarkCase,
 } from './contract.js'
 
@@ -33,7 +33,7 @@ export interface PathfindingBenchmarkOutcomeEvidence {
 }
 
 interface PathfindingBenchmarkSources {
-  readonly transit: LoadedTransitData
+  readonly transit: BenchmarkTransitData
   readonly venues: VenueMap
   readonly buildings: BuildingIndex
 }
@@ -365,7 +365,7 @@ function validateWalkingMetrics(
 
 function findCaseRideTiming(
   benchmarkCase: PathfindingBenchmarkCase,
-  transit: LoadedTransitData,
+  transit: BenchmarkTransitData,
   routeId: string,
   fromStopId: string,
   toStopId: string,
@@ -552,7 +552,7 @@ function validatePath(
 export function validatePathfindingBenchmarkOutcome(
   input: unknown,
   benchmarkCase: PathfindingBenchmarkCase,
-  transit: LoadedTransitData,
+  transit: BenchmarkTransitData,
   venues: VenueMap,
   evidence?: PathfindingBenchmarkOutcomeEvidence,
   buildings: BuildingIndex = { byId: new Map() },

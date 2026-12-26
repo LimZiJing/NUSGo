@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import type { PushReminderLeadTimeSeconds } from '@nusgo/shared/push/reminders'
 import { SegmentedControl } from '../../ui/segmented-control.tsx'
 import type { ReminderState } from '../../domain/push/push-notifications.ts'
 import type { StopDetailsModel } from './data/stop-details-model.ts'
@@ -30,6 +31,7 @@ interface StopsContentProps {
   readonly backLabel?: string
   /** Passed in from app composition so this feature never imports the push adapter. */
   readonly reminder?: ReminderState | null
+  readonly reminderLeadTime?: PushReminderLeadTimeSeconds
   readonly onBackToStops: () => void
   readonly onSelectOppositeStop: (stopId: string) => void
   readonly onSelectRoute: (routeId: string, stopId: string) => void
@@ -57,6 +59,7 @@ export function StopsContent({
   selectedStop,
   backLabel,
   reminder = null,
+  reminderLeadTime,
   onBackToStops,
   onSelectOppositeStop,
   onSelectRoute,
@@ -98,6 +101,7 @@ export function StopsContent({
             favorite={selectedStopFavorite}
             liveArrivalMessage={liveArrivalMessage}
             reminder={reminder}
+            reminderLeadTime={reminderLeadTime}
             backLabel={backLabel}
             onBackToStops={onBackToStops}
             onSelectOppositeStop={onSelectOppositeStop}

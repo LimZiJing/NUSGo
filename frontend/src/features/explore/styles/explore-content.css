@@ -30,17 +30,6 @@
   font: 600 var(--font-size-xl)/1.2 var(--sans);
 }
 
-.explore-content-result,
-.nearby-stop-row {
-  padding: var(--space-1) 8px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  background: var(--surface-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
 .explore-content-panel {
   display: grid;
   gap: 8px;
@@ -85,12 +74,30 @@
   gap: var(--space-1);
 }
 
+.explore-content-shortcuts {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.chip.explore-content-shortcut {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-xs);
+}
+
+.chip.explore-content-shortcut .location-identity-icon {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+}
+
 .explore-content-search-row input {
   min-width: 0;
   flex: 1;
   padding: 8px 46px 8px 40px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-panel);
   color: var(--text-primary);
   background: var(--surface-raised);
   font: inherit;
@@ -102,22 +109,6 @@
 
 .explore-content-search-row input::-webkit-search-cancel-button {
   appearance: none;
-}
-
-.explore-content-search-clear {
-  position: absolute;
-  top: 50%;
-  right: 3px;
-  transform: translateY(-50%);
-}
-
-.explore-content-search-clear svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .explore-content-actions {
@@ -134,16 +125,13 @@
   max-height: none;
 }
 
-/* Rich search results keep their feature-owned card surface while sharing Button states. */
+/* Rich search results compose the shared card recipe with their previous compact padding. */
 .explore-content .explore-content-result {
   display: grid;
   gap: 2px;
   box-sizing: border-box;
   min-height: 3.5rem;
-  padding: 10px 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--surface-raised);
+  padding: var(--space-3);
   text-align: left;
 }
 
@@ -158,14 +146,9 @@
   font-size: var(--font-size-sm);
 }
 
-.explore-content-status {
-  color: var(--text-secondary);
-}
-
 .explore-content-status-success {
   margin: 0;
   color: var(--text-muted);
-  font-size: var(--font-size-xs);
 }
 
 .explore-content-status-loading {
@@ -191,13 +174,7 @@
 }
 
 .explore-content-detail h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
-  color: var(--text-primary);
-  font: 600 var(--font-size-2xl)/1.2 var(--sans);
-  text-align: left;
 }
 
 .location-identity-icon {
@@ -212,28 +189,17 @@
   stroke-width: 1.75;
 }
 
-.venue-detail-identity > h3:focus {
+.venue-detail-identity .venue-detail-title:focus {
   outline: none;
-}
-
-.venue-detail-identity {
-  display: grid;
-  gap: 2px;
-}
-
-.venue-detail-name {
-  color: var(--text-primary);
-  font-size: var(--font-size-md);
-  line-height: 1.3;
-  text-align: left;
 }
 
 .venue-detail-location {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--text-primary);
-  text-align: left;
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 var(--font-size-sm)/1.3 var(--sans);
 }
 
 .venue-detail-icon {
@@ -247,49 +213,58 @@
   stroke-width: 1.75;
 }
 
-.venue-detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.venue-detail-actions .navigate-button {
-  flex: 1 1 0;
-  justify-content: center;
+.recipe-detail-card .venue-detail-icon {
+  stroke-width: 2;
 }
 
 .venue-detail-actions .venue-building-picker {
-  flex: 1 1 8rem;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.venue-detail-actions .navigate-button:has(+ .venue-building-picker) {
+  grid-column: 1 / -1;
 }
 
 .explore-content-detail .venue-detail-action {
   display: inline-flex;
   align-items: center;
-  flex: 1 1 0;
   justify-content: center;
-  align-self: flex-start;
-  gap: 8px;
-  width: auto;
+  gap: var(--space-2);
   min-height: var(--control-height-sm);
   box-sizing: border-box;
-  padding: var(--space-2) 8px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-panel);
-  color: var(--text-primary);
-  background: var(--surface-raised);
-  font: 600 var(--font-size-md)/1.2 var(--sans);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--detail-secondary-border);
+  border-radius: var(--radius-pill);
+  color: var(--detail-secondary-fg);
+  background: var(--detail-secondary-bg);
+  font: 500 var(--font-size-control)/1.2 var(--sans);
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .explore-content-detail .venue-detail-action:not([aria-disabled='true']):hover {
-  background-color: var(--surface-control-hover);
+  background-color: var(--detail-secondary-hover);
+}
+
+.explore-content-detail .venue-detail-action:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.explore-content-detail .venue-detail-nusmods {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
 }
 
 .explore-content-detail .venue-detail-nusmods img {
   display: block;
+  flex: 0 1 72px;
   width: 72px;
+  min-width: 0;
+  max-width: 100%;
   height: auto;
 }
 
@@ -303,12 +278,8 @@
   margin-top: 4px;
 }
 
-.venue-building-parts {
-  padding: 8px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
+.venue-building-parts.recipe-card {
+  padding: var(--space-2);
 }
 
 .venue-building-parts ul {
@@ -323,9 +294,6 @@
 }
 
 .venue-building-parts-note {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
   text-align: left;
 }
 
@@ -334,9 +302,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
-  color: var(--text-primary);
-  font: 600 var(--font-size-md)/1.3 var(--sans);
 }
 
 .venue-nearby-stops h4 svg {
@@ -350,8 +315,7 @@
 }
 
 .venue-nearby-empty {
-  color: var(--text-muted);
-  font-size: var(--font-size-sm);
+  margin: 0;
 }
 
 .venue-nearby-stop-list {
@@ -365,12 +329,8 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
+  padding: var(--space-2);
   text-align: left;
-  background: var(--surface-card);
-  box-shadow: var(--shadow-sm);
 }
 
 .nearby-stop-identity {
@@ -454,10 +414,6 @@
   background: var(--surface-subtle);
 }
 @media (width <= 640px), (width <= 768px) and (height > 420px) {
-  .navigation-panel .explore-mode-selector {
-    margin-top: 8px;
-  }
-
   .explore-content {
     width: 100%;
     height: 100%;
@@ -506,14 +462,8 @@
     overflow: hidden;
   }
 
-  .explore-content-venue-detail .explore-content-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-
   .explore-content-venue-detail {
-    grid-template-rows: max-content minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .explore-content-venue-search {
@@ -587,22 +537,14 @@
 
   .explore-content-search-row input {
     min-height: 48px;
-    padding: 10px 54px 10px 40px;
+    padding: var(--space-3) 54px var(--space-3) 40px;
     border-color: var(--border-muted);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     background: var(--surface-muted);
-  }
-
-  .explore-content-search-clear {
-    right: 2px;
   }
 
   .explore-content .explore-content-results {
     max-height: 28dvh;
-  }
-
-  .explore-content-detail h3 {
-    font-size: var(--font-size-3xl);
   }
 
   .explore-content .segmented-control-option:focus-visible,
@@ -677,9 +619,9 @@
 
   .navigation-column .explore-content-search-row input {
     min-height: 48px;
-    padding: 10px 54px 10px 40px;
+    padding: var(--space-3) 54px var(--space-3) 40px;
     border-color: var(--border-muted);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     background: var(--surface-muted);
   }
 

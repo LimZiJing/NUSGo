@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { Button } from '@astryxdesign/core/Button'
+import { Button } from '../../../../ui/button'
 import type {
   CommunityWaypoint,
   CommunityWaypointSubmission,
@@ -298,13 +298,19 @@ export function CommunityWaypointSubmissionForm({
             {submissionError}
           </p>}
           <div className="community-waypoint-submission-actions">
-            <Button className="community-waypoint-form-action" label="Cancel" variant="ghost" onClick={onBack} isDisabled={status === 'submitting'} />
+            <Button
+              className="community-waypoint-form-action"
+              label="Cancel"
+              variant="ghost"
+              disabled={status === 'submitting'}
+              onClick={onBack}
+            />
             <Button
               label={status === 'submitting' ? 'Sending…' : 'Send suggestion'}
               className="community-waypoint-form-action"
               variant="primary"
               type="submit"
-              isLoading={status === 'submitting'}
+              busy={status === 'submitting'}
             />
           </div>
         </form>

@@ -2,7 +2,7 @@ import type { LoadedTransitData, LoadedVenueData } from './contracts/data'
 import type { LocationTracker } from './contracts/location'
 import type { MapSession, MapSessionOptions } from './contracts/map'
 import type { MapViewportInsets } from './contracts/map'
-import type { ShuttleVehiclePosition } from '@nusgo/shared'
+import type { BusRouteGeometry, ShuttleVehiclePosition } from '@nusgo/shared'
 import type { CommunityWaypoint } from '@nusgo/shared/waypoints/community'
 import type { JourneyPlanningClient } from '../infrastructure/pathfinding/client.ts'
 import type {
@@ -17,6 +17,7 @@ export interface NavigationSessionMountDependencies {
   ) => NavigationSession
   readonly loadVenues: (signal: AbortSignal) => Promise<LoadedVenueData>
   readonly loadTransit: (signal: AbortSignal) => Promise<LoadedTransitData>
+  readonly loadTransitGeometry?: (network: import('@nusgo/shared/transit/types').TransitNetwork, signal: AbortSignal) => Promise<BusRouteGeometry>
   readonly pathfinder: JourneyPlanningClient
   readonly locationTracker: LocationTracker
   readonly onStopSelected?: (stopId: string) => boolean
@@ -64,6 +65,7 @@ export function createNavigationSessionMount(
     map,
     loadVenues: dependencies.loadVenues,
     loadTransit: dependencies.loadTransit,
+    loadTransitGeometry: dependencies.loadTransitGeometry,
     pathfinder: dependencies.pathfinder,
     locationTracker: dependencies.locationTracker,
     onMapStopInteraction: dependencies.onMapStopInteraction,
@@ -111,15 +113,18 @@ export interface NavigationSessionCommands {
   readonly searchPaths: () => void
   readonly selectJourneyOption: (candidateKey: string) => void
   readonly setExploreQuery: (query: string) => void
+  readonly setExploreKind: (kind: Parameters<NavigationSession['setExploreKind']>[0]) => void
   readonly selectVenue: (result: Parameters<NavigationSession['selectVenue']>[0]) => void
   readonly selectBuilding: (buildingId: string) => void
   readonly selectBuildingPart: (buildingId: string, partId: string | null) => void
+  readonly clearVenueSelection: () => void
   readonly back: () => void
   readonly closeToRoot: () => void
   readonly escape: () => void
   readonly enterMobileRoutes: () => void
   readonly suspendMobileRoutes: () => void
   readonly leaveMobileRoutes: () => void
+  readonly deselectMobileRoute: () => void
   readonly selectMobileRoute: (routeId: string) => void
   readonly focusStop: (stopId: string) => void
   readonly focusStopInStopsTab: (stopId: string) => void
@@ -164,6 +169,7 @@ export interface NavigationSessionCommands {
   readonly dismissMapPopup: () => boolean
   readonly zoomIn: () => void
   readonly zoomOut: () => void
+  readonly resetNorth: () => void
   readonly fitJourneyRoutes: () => void
   readonly fitSelectedJourney: () => void
   readonly resetView: () => void
@@ -184,15 +190,18 @@ function createNavigationSessionCommands(
     searchPaths: () => session?.searchPaths(),
     selectJourneyOption: (candidateKey) => session?.selectJourneyOption(candidateKey),
     setExploreQuery: (query) => session?.setExploreQuery(query),
+    setExploreKind: (kind) => session?.setExploreKind(kind),
     selectVenue: (result) => session?.selectVenue(result),
     selectBuilding: (buildingId) => session?.selectBuilding(buildingId),
     selectBuildingPart: (buildingId, partId) => session?.selectBuildingPart(buildingId, partId),
+    clearVenueSelection: () => session?.clearVenueSelection(),
     back: () => session?.back(),
     closeToRoot: () => session?.closeToRoot(),
     escape: () => session?.escape(),
     enterMobileRoutes: () => session?.enterMobileRoutes(),
     suspendMobileRoutes: () => session?.suspendMobileRoutes(),
     leaveMobileRoutes: () => session?.leaveMobileRoutes(),
+    deselectMobileRoute: () => session?.deselectMobileRoute(),
     selectMobileRoute: (routeId) => session?.selectMobileRoute(routeId),
     focusStop: (stopId) => session?.focusStop(stopId),
     focusStopInStopsTab: (stopId) => session?.focusStopInStopsTab(stopId),
@@ -228,6 +237,7 @@ function createNavigationSessionCommands(
     dismissMapPopup: () => session?.dismissMapPopup() ?? false,
     zoomIn: () => session?.zoomIn(),
     zoomOut: () => session?.zoomOut(),
+    resetNorth: () => session?.resetNorth(),
     fitJourneyRoutes: () => session?.fitJourneyRoutes(),
     fitSelectedJourney: () => session?.fitSelectedJourney(),
     resetView: () => session?.resetView(),

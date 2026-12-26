@@ -62,6 +62,7 @@ function render(state: ExploreState): string {
       transitIndex={createNearbyTransitIndex()}
       onRouteSelect={() => undefined}
       onQueryChange={() => undefined}
+      onKindChange={() => undefined}
       onVenueSelect={() => undefined}
       onBuildingSelect={() => undefined}
       onNavigateToBuilding={() => undefined}
@@ -150,10 +151,11 @@ describe('ExploreContent building details', () => {
       { type: 'select-venue', result: { code: 'COM1-0210', venue: venues['COM1-0210'] } },
     )
     const markup = render(state)
-    const heading = markup.slice(markup.indexOf('aria-label="COM1-0210, room"'))
+    const identity = markup.slice(markup.indexOf('venue-detail-identity'))
+    const header = identity.slice(0, identity.indexOf('venue-detail-actions'))
 
-    expect(heading.slice(0, heading.indexOf('</h3>'))).toContain('lucide-door-open')
-    expect(heading).toContain('lucide-building-2')
+    expect(header).toContain('lucide-door-open')
+    expect(header).toContain('lucide-building-2')
   })
 
   it('never describes the location as an entrance', () => {

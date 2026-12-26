@@ -39,7 +39,6 @@ export function MorePanelSurface({
   onClose,
   children,
 }: MorePanelSurfaceProps) {
-  const isMenu = page === 'menu'
   const contentScrollRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -47,7 +46,7 @@ export function MorePanelSurface({
   }, [page, scrollResetKey])
 
   return (
-    <div className={`more-panel-body${isMenu ? ' more-panel-body-menu' : ''}`}>
+    <div className="more-panel-body">
       {statusMessage && <p
         key={statusRevision}
         className="more-panel-status"
@@ -56,7 +55,6 @@ export function MorePanelSurface({
       >{statusMessage}</p>}
       <header className="more-panel-header">
         <BackButton
-          mode="header"
           label={backButtonLabel}
           title={backButtonLabel === 'Back to previous view' ? 'Back' : backButtonLabel}
           ref={initialFocusRef}

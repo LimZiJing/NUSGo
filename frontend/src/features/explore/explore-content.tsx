@@ -2,8 +2,8 @@ import { useMemo, type ReactNode } from 'react'
 import type { VenueMap } from '@nusgo/shared/venue/types'
 import { EMPTY_BUILDING_INDEX, type BuildingIndex } from '../../domain/venue/building-index'
 import { linkVenuesToBuildings } from '../../domain/venue/building-links'
+import type { ExploreSearchKind } from '../../domain/venue/explore-search'
 import type { TransitIndex } from '../../domain/transit'
-import { BackButton } from '../../ui/back-button.tsx'
 import { SegmentedControl } from '../../ui/segmented-control.tsx'
 import type { MobileSheetDetent } from '../../ui/mobile/mobile-sheet/mobile-sheet-detent.ts'
 import type { ExplorePanelFocusBindings } from './hooks/use-explore-panel-focus.ts'
@@ -40,6 +40,7 @@ interface ExploreContentProps {
   onRouteStopFocusHandled?: (sequence: number) => void
   onRouteSelect: (routeId: string) => void
   onQueryChange: (query: string) => void
+  onKindChange: (kind: ExploreSearchKind | null) => void
   onNavigateToVenue?: (venueCode: string) => void
   onNavigateToBuilding?: (buildingId: string, partId?: string) => void
   onSelectBuildingPart?: (buildingId: string, partId: string | null) => void
@@ -58,7 +59,7 @@ function getExplorePanelHeading(state: ExploreState, communityMode: boolean): st
   if (communityMode) return 'Community Waypoints'
   if (state.mode === 'bus-routes') return EXPLORE_LABELS.busRoutes
   if (state.mode === 'venue-detail') return 'Venue details'
-  return 'Find a venue'
+  return EXPLORE_LABELS.venue
 }
 
 function getExplorePanelAnnouncement(
@@ -73,8 +74,7 @@ function getExplorePanelAnnouncement(
     const venue = state.selectedVenue.venue
     return `Venue details opened for ${venue.kind === 'food' ? venue.name : venue.roomName}.`
   }
-  if (state.mode === 'venue-search') return 'Venue search opened.'
-  if (state.mode === 'neutral') return 'Venue search opened.'
+  if (state.mode === 'venue-search' || state.mode === 'neutral') return 'Find venue opened.'
   return 'Map context closed.'
 }
 
@@ -92,6 +92,7 @@ export function ExploreContent({
   onRouteStopFocusHandled,
   onRouteSelect,
   onQueryChange,
+  onKindChange,
   onNavigateToVenue,
   onNavigateToBuilding,
   onSelectBuildingPart,
@@ -138,55 +139,66 @@ export function ExploreContent({
         className="explore-content-focus-scope"
         onFocusCapture={onFocusCapture}
       >
-        <div className="explore-content-header">
-          {showExploreSegments && (
-            <SegmentedControl
-              className="explore-mode-selector"
-              label="Explore mode"
-              options={[
-                // Bus routes leads, matching the view Explore opens on.
-                { value: 'bus-routes', label: EXPLORE_LABELS.busRoutes, focusId: 'explore-bus-routes-segment' },
-                { value: 'venue', label: EXPLORE_LABELS.venue, focusId: 'explore-venue-segment' },
-                ...(community ? [{ value: 'community', label: 'Community', focusId: 'explore-community-segment' }] : []),
-              ]}
-              value={communityMode ? 'community' : showVenueSearch ? 'venue' : 'bus-routes'}
-              onValueChange={(mode, event) => {
-                if (mode === 'community') {
-                  community?.onModeChange(true)
-                  community?.onOpen()
-                } else {
-                  community?.onModeChange(false)
-                  if (mode === 'venue') onSelectVenueSearch()
-                  else onSelectBusRoutes(event)
-                }
-              }}
-            />
-          )}
-          {!communityMode && state.mode === 'venue-detail' && !minimized && (
-            <BackButton mode="inline" label={getVenueDetailReturnLabel(state)} onClick={onBack} />
-          )}
+        {!communityMode && state.mode === 'venue-detail' ? (
           <h2
             id="explore-content-heading"
             ref={panelHeadingRef}
             tabIndex={-1}
-            className={showExploreSegments || state.mode === 'venue-detail' ? 'visually-hidden' : undefined}
+            className="visually-hidden"
           >
             {explorePanelHeading}
           </h2>
-        </div>
+        ) : (
+          <div className="explore-content-header">
+            {showExploreSegments && (
+              <SegmentedControl
+                className="explore-mode-selector"
+                label="Explore mode"
+                options={[
+                  // Bus routes leads, matching the view Explore opens on.
+                  { value: 'bus-routes', label: EXPLORE_LABELS.busRoutes, focusId: 'explore-bus-routes-segment' },
+                  { value: 'venue', label: EXPLORE_LABELS.venue, focusId: 'explore-venue-segment' },
+                  ...(community ? [{ value: 'community', label: 'Community', focusId: 'explore-community-segment' }] : []),
+                ]}
+                value={communityMode ? 'community' : showVenueSearch ? 'venue' : 'bus-routes'}
+                onValueChange={(mode, event) => {
+                  if (mode === 'community') {
+                    community?.onModeChange(true)
+                    community?.onOpen()
+                  } else {
+                    community?.onModeChange(false)
+                    if (mode === 'venue') onSelectVenueSearch()
+                    else onSelectBusRoutes(event)
+                  }
+                }}
+              />
+            )}
+            <h2
+              id="explore-content-heading"
+              ref={panelHeadingRef}
+              tabIndex={-1}
+              className={showExploreSegments ? 'visually-hidden' : undefined}
+            >
+              {explorePanelHeading}
+            </h2>
+          </div>
+        )}
 
         {!communityMode && (state.mode === 'venue-search' || state.mode === 'neutral') && (
           <VenueSearch
             query={state.query}
+            kind={state.kind}
             venues={venues}
             buildings={buildingIndex}
             buildingLinks={buildingLinks}
             transitIndex={transitIndex}
             minimized={minimized}
+            loading={explorePanelStatus?.kind === 'loading'}
             inputRef={searchInputRef}
             onRestore={onRestore}
             onSearchFocus={onSearchFocus}
             onQueryChange={onQueryChange}
+            onKindChange={onKindChange}
             onSelect={onVenueSelect}
             onBuildingSelect={onBuildingSelect}
             onStopSelect={onStopSelect}
@@ -199,6 +211,8 @@ export function ExploreContent({
             transitIndex={transitIndex}
             buildings={buildingIndex}
             headingRef={detailHeadingRef}
+            backLabel={minimized ? undefined : getVenueDetailReturnLabel(state)}
+            onBack={onBack}
             onNavigateToVenue={onNavigateToVenue}
             onFocusStop={onFocusStop}
           />
@@ -212,6 +226,8 @@ export function ExploreContent({
             nusmodsVenueCode={buildingLinks.nusmodsVenueCodeByBuildingId.get(selectedBuilding.id)}
             transitIndex={transitIndex}
             headingRef={detailHeadingRef}
+            backLabel={minimized ? undefined : getVenueDetailReturnLabel(state)}
+            onBack={onBack}
             onNavigateToBuilding={onNavigateToBuilding}
             onSelectPart={(partId) => onSelectBuildingPart?.(selectedBuilding.id, partId)}
             onFocusStop={onFocusStop}
@@ -227,6 +243,7 @@ export function ExploreContent({
               network={transitIndex?.network ?? null}
               networkIndex={transitIndex}
               selectedRouteId={selectedRouteId}
+              loading={explorePanelStatus?.kind === 'loading'}
               onRouteSelect={onRouteSelect}
               routeStopFocusRequest={routeStopFocusRequest}
               onRouteStopFocusHandled={onRouteStopFocusHandled}
@@ -242,7 +259,9 @@ export function ExploreContent({
         )}
         {explorePanelStatus && (
           <p
-            className={`navigation-panel-content explore-content-status explore-content-status-${explorePanelStatus.kind}`}
+            className={`navigation-panel-content recipe-status-row explore-content-status explore-content-status-${explorePanelStatus.kind}${
+              explorePanelStatus.kind === 'loading' ? ' visually-hidden' : ''
+            }`}
             role="status"
             aria-live={explorePanelStatus.kind === 'failure' ? 'assertive' : 'polite'}
             aria-atomic="true"

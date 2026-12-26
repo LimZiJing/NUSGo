@@ -7,6 +7,18 @@ import { resolveViteBuildSettings } from './vite-build-settings.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
+// Public files the browser never fetches: backend providers, data generators, tests and docs.
+// They stay checked in at their canonical paths but are left out of the service-worker precache.
+const PRECACHE_IGNORED_PUBLIC_FILES = new Set([
+  'data/README.md',
+  'data/bus-routes.json',
+  'data/bus-stops.json',
+  'data/lta-public-bus-stops.json',
+  'data/shuttle-timing.json',
+  'data/transit-verification.json',
+  'data/walking-stop-graph.json',
+])
+
 // https://vite.dev/config/
 function collectPublicFiles(root: string, directory = root): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -33,7 +45,9 @@ function createPwaServiceWorkerPlugin(basePath: string, publicDirectory: string,
       }]
       const manifestSource = JSON.stringify(manifest, null, 2) + '\n'
       this.emitFile({ type: 'asset', fileName: 'manifest.webmanifest', source: manifestSource })
-      const publicFiles = collectPublicFiles(publicDirectory).sort()
+      const publicFiles = collectPublicFiles(publicDirectory)
+        .filter((fileName) => !PRECACHE_IGNORED_PUBLIC_FILES.has(fileName))
+        .sort()
       const outputFiles = Object.keys(bundle)
         .filter((fileName) => fileName !== 'sw.js' && !fileName.endsWith('.map'))
         .sort()

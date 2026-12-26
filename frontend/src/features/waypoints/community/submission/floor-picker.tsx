@@ -1,8 +1,10 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { IconButton } from '@astryxdesign/core/IconButton'
-import { Icon } from '@astryxdesign/core/Icon'
-import { NumberInput } from '@astryxdesign/core/NumberInput'
-import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList'
+import { Field } from '@base-ui/react/field'
+import { NumberField } from '@base-ui/react/number-field'
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { IconButton } from '../../../../ui/button'
+import { AlertCircleIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from '../../../../ui/icons'
 import { FLOOR_UNSET, OTHER_FLOOR } from './draft'
 
 const DEFAULT_FLOORS = [-1, 0, 1, 2, 3, 4, 5] as const
@@ -34,6 +36,7 @@ export function FloorPicker({
 }) {
   const [scrollState, setScrollState] = useState({ canScrollLeft: false, canScrollRight: false })
   const scrollAreaRef = useRef<HTMLDivElement>(null)
+  const otherFloorInputRef = useRef<HTMLInputElement>(null)
   const floorOptions = useMemo(() => {
     const floors = observedFloors?.length ? observedFloors : DEFAULT_FLOORS
     return floors.map((value) => ({ value: String(value), label: floorLabel(value) }))
@@ -68,7 +71,7 @@ export function FloorPicker({
   }, [])
 
   useLayoutEffect(() => {
-    const selectedRadio = scrollAreaRef.current?.querySelector<HTMLInputElement>('input[type="radio"]:checked')
+    const selectedRadio = scrollAreaRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
     const selectedChoice = selectedRadio?.closest<HTMLElement>('.community-waypoint-floor-option')
     selectedChoice?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
   }, [selectedValue])
@@ -100,9 +103,9 @@ export function FloorPicker({
 
   return (
     <div id="community-submission-floor" className="community-waypoint-field community-waypoint-field--floor">
-      <span className="community-waypoint-field-label" id="community-submission-floor-label">Floor</span>
+      <span className="community-waypoint-field-label" id="community-submission-floor-label">Floor (optional)</span>
       <div
-        className="route-chip-scroller"
+        className="route-chip-scroller community-waypoint-floor-scroller"
         data-can-scroll-left={scrollState.canScrollLeft ? 'true' : undefined}
         data-can-scroll-right={scrollState.canScrollRight ? 'true' : undefined}
       >
@@ -111,62 +114,85 @@ export function FloorPicker({
           className="route-chip-list community-waypoint-floor-scroll"
           onScroll={(event) => updateScrollState(event.currentTarget)}
         >
-          <RadioList
-            label="Floor"
-            isLabelHidden
-            orientation="horizontal"
+          <RadioGroup
+            aria-label="Floor (optional)"
+            name="floor"
+            className="community-waypoint-floor-options"
             value={selectedValue}
-            htmlName="floor"
-            status={error ? { type: 'error', message: error } : undefined}
-            controlClassName="community-waypoint-floor-options"
-            onChange={(value) => onFloorChange(value === FLOOR_UNSET ? '' : value)}
+            onValueChange={(value) => onFloorChange(value === FLOOR_UNSET ? '' : value)}
+            aria-describedby={error ? 'community-submission-floor-error' : undefined}
           >
             {choices.map(({ value, label }) => (
-              <RadioListItem
+              <label
                 key={value}
-                value={value}
-                label={label}
                 className="route-chip community-waypoint-floor-option"
                 data-floor-unset={value === FLOOR_UNSET ? 'true' : undefined}
-              />
+              >
+                <Radio.Root
+                  value={value}
+                  className="community-waypoint-floor-radio"
+                />
+                <span className="community-waypoint-floor-option-label">{label}</span>
+              </label>
             ))}
-          </RadioList>
+          </RadioGroup>
         </div>
         {scrollState.canScrollLeft && <IconButton
           className="route-scroll-arrow route-scroll-arrow-left"
           label="Scroll floor options left"
-          icon={<Icon icon="chevronLeft" />}
+          icon={<ChevronLeftIcon />}
           onClick={() => scroll(-1)}
         />}
         {scrollState.canScrollRight && <IconButton
           className="route-scroll-arrow route-scroll-arrow-right"
           label="Scroll floor options right"
-          icon={<Icon icon="chevronRight" />}
+          icon={<ChevronRightIcon />}
           onClick={() => scroll(1)}
         />}
       </div>
-      {selectedValue === OTHER_FLOOR && <div className="community-waypoint-floor-other-panel">
-        <span className="community-waypoint-floor-other-label">
+      {selectedValue === OTHER_FLOOR && <Field.Root
+        className="community-waypoint-floor-other-panel"
+        invalid={Boolean(error)}
+      >
+        <Field.Label
+          className="community-waypoint-floor-other-label"
+          htmlFor="community-submission-other-floor"
+        >
           Other floor number
-        </span>
-        <NumberInput
-          id="community-submission-other-floor"
-          label="Other floor number"
-          isLabelHidden
-          htmlName="otherFloor"
-          value={otherFloorValue}
-          hasClear
-          isIntegerOnly
-          step={1}
-          isWheelEnabled={false}
-          hasNumberSteppers={false}
-          placeholder="e.g. -3"
-          status={error ? { type: 'error', message: error } : undefined}
-          containerClassName="community-waypoint-floor-other-astryx-field"
-          controlClassName="community-waypoint-floor-other-control"
-          onChange={(value) => onOtherFloorChange(value === null ? '' : String(value))}
-        />
-      </div>}
+        </Field.Label>
+        <div className="community-waypoint-floor-other-input-group">
+          <NumberField.Root
+            id="community-submission-other-floor"
+            name="otherFloor"
+            className="community-waypoint-floor-other-field"
+            value={otherFloorValue}
+            step={1}
+            onValueChange={(value) => onOtherFloorChange(value === null ? '' : String(value))}
+          >
+            <NumberField.Input
+              ref={otherFloorInputRef}
+              className="community-waypoint-floor-other-input"
+              placeholder="e.g. -3"
+              inputMode="numeric"
+              aria-describedby={error ? 'community-submission-floor-error' : undefined}
+            />
+          </NumberField.Root>
+          {displayedOtherFloor && <IconButton
+            variant="plain"
+            className="community-waypoint-floor-other-clear"
+            label="Clear other floor number"
+            icon={<CloseIcon />}
+            onClick={() => {
+              onOtherFloorChange('')
+              otherFloorInputRef.current?.focus()
+            }}
+          />}
+        </div>
+      </Field.Root>}
+      {error && <p id="community-submission-floor-error" className="community-waypoint-field-error">
+        <AlertCircleIcon className="community-waypoint-field-error-icon" size={14} />
+        <span>{error}</span>
+      </p>}
     </div>
   )
 }

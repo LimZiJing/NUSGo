@@ -33,11 +33,8 @@ const waypointHomeCallbacks = {
   hiddenCategories: [],
   draftHiddenCategories: [],
   categoryPickerOpen: false,
-  selectedCategory: null,
   categoryVisibilityStatus: null,
   onSetCategoryVisible: noop,
-  onOpenCategory: noop,
-  onBackToCategories: noop,
   onToggleCategoryPicker: noop,
   onClearCategoryVisibilityChanges: noop,
   onCancelCategoryVisibilityChanges: noop,
@@ -52,7 +49,6 @@ function StatefulPersonalWaypointsHome() {
       {...waypointHomeCallbacks}
       readResult={readResult}
       status={null}
-      onAdd={() => undefined}
       editing
       onRemove={(waypointId) => setReadResult((current) => {
         if (current.kind !== 'ready') return current
@@ -80,7 +76,6 @@ describe('PersonalWaypointsHome', () => {
       ...waypointHomeCallbacks,
       readResult: readyResult,
       status: 'Waypoint order saved.',
-      onAdd: () => undefined,
       onRemove: () => undefined,
       onMove: () => true,
       onResetUnreadableData: () => undefined,
@@ -94,6 +89,7 @@ describe('PersonalWaypointsHome', () => {
 
     expect(screen.queryByText('Personal Waypoints are saved in this browser profile.')).toBeNull()
     expect(screen.queryByText('Choose which categories appear on the map.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
 
     view.rerender(<PersonalWaypointsHome {...props} editing />)
     await waitFor(() => {
@@ -113,7 +109,6 @@ describe('PersonalWaypointsHome', () => {
         {...waypointHomeCallbacks}
         readResult={{ ...readyResult, waypoints: [waypoint, secondWaypoint] }}
         status={null}
-        onAdd={() => undefined}
         editing={false}
         onRemove={() => undefined}
         onMove={() => true}
@@ -132,6 +127,7 @@ describe('PersonalWaypointsHome', () => {
       />,
     )
 
+    expect(screen.getByRole('button', { name: 'Filter categories' })).toBeTruthy()
     expect((screen.getByRole('checkbox', { name: 'Show Food & drink markers' }) as HTMLInputElement).checked).toBe(false)
     expect(screen.getByText('Cafe')).toBeTruthy()
     expect(screen.getByText('Quiet bench')).toBeTruthy()
@@ -151,7 +147,6 @@ describe('PersonalWaypointsHome', () => {
         {...waypointHomeCallbacks}
         readResult={readyResult}
         status={null}
-        onAdd={() => undefined}
         onFocusWaypoint={onFocusWaypoint}
         onDirectionsWaypoint={onDirectionsWaypoint}
         editing={false}
@@ -163,7 +158,9 @@ describe('PersonalWaypointsHome', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: /Categories.*1 of 1 shown/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Filter categories' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Rest spot (1)' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Categories.*shown/ })).toBeNull()
     expect(screen.queryByRole('heading', { name: 'All places 1' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit Quiet bench, Rest spot' })).toBeNull()
 
@@ -173,49 +170,50 @@ describe('PersonalWaypointsHome', () => {
     expect(onDirectionsWaypoint).toHaveBeenCalledWith(waypoint)
   })
 
-  it('shows only the selected category and keeps Add waypoint on the main screen', async () => {
+  it('filters saved places with category chips without a category drill-down view', async () => {
     const user = userEvent.setup()
-    const onBackToCategories = vi.fn()
-    const view = render(
+    const secondWaypoint = { ...waypoint, id: '00000000-0000-4000-8000-000000000002', name: 'Cafe', category: 'Food & drink' }
+    render(
+      <PersonalWaypointsHome
+        {...waypointHomeCallbacks}
+        readResult={{ ...readyResult, waypoints: [waypoint, secondWaypoint] }}
+        status={null}
+        editing={false}
+        onRemove={() => undefined}
+        onMove={() => true}
+        onResetUnreadableData={() => undefined}
+        onDiscardRejectedRecords={() => undefined}
+        categoryOptions={[
+          { category: 'Food & drink', waypointCount: 1 },
+          { category: 'Rest spot', waypointCount: 1 },
+        ]}
+      />,
+    )
+
+    expect(screen.getByRole('region', { name: 'Saved places' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Rest spot (1)' }))
+    expect(screen.getByText('Quiet bench')).toBeTruthy()
+    expect(screen.queryByText('Cafe')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Back to categories' })).toBeNull()
+  })
+
+  it('shows row distances when a distance reference is available', () => {
+    render(
       <PersonalWaypointsHome
         {...waypointHomeCallbacks}
         readResult={readyResult}
         status={null}
-        onAdd={() => undefined}
         editing={false}
         onRemove={() => undefined}
         onMove={() => true}
         onResetUnreadableData={() => undefined}
         onDiscardRejectedRecords={() => undefined}
         categoryOptions={[{ category: 'Rest spot', waypointCount: 1 }]}
-        selectedCategory="Rest spot"
-        onBackToCategories={onBackToCategories}
+        distanceReference={{ longitude: 103.78, latitude: 1.30 }}
       />,
     )
 
-    expect(screen.queryByRole('button', { name: 'Add waypoint' })).toBeNull()
-    expect(screen.getByRole('region', { name: 'Saved places in Rest spot' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Back to categories' })).toBeTruthy()
-
-    await user.click(screen.getByRole('button', { name: 'Back to categories' }))
-    expect(onBackToCategories).toHaveBeenCalledOnce()
-
-    view.rerender(
-      <PersonalWaypointsHome
-        {...waypointHomeCallbacks}
-        readResult={readyResult}
-        status={null}
-        onAdd={() => undefined}
-        editing={false}
-        onRemove={() => undefined}
-        onMove={() => true}
-        onResetUnreadableData={() => undefined}
-        onDiscardRejectedRecords={() => undefined}
-        categoryOptions={[{ category: 'Rest spot', waypointCount: 1 }]}
-        selectedCategory={null}
-      />,
-    )
-    expect(screen.getByRole('button', { name: 'Add waypoint' })).toBeTruthy()
+    expect(screen.getByText('1.1 km')).toBeTruthy()
   })
 
   it('restores focus to the page empty state when the last waypoint is removed', async () => {
@@ -244,7 +242,6 @@ describe('PersonalWaypointsHome', () => {
         {...waypointHomeCallbacks}
         readResult={recoveryResult}
         status={null}
-        onAdd={() => undefined}
         editing={false}
         onRemove={() => undefined}
         onMove={() => true}
@@ -277,7 +274,6 @@ describe('PersonalWaypointsHome', () => {
           rejectedRecords: { count: 2, issues: [] },
         }}
         status={null}
-        onAdd={() => undefined}
         editing={false}
         onRemove={() => undefined}
         onMove={() => true}

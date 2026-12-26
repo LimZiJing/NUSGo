@@ -5,6 +5,7 @@
   --theme-swatch-sakura: #b8798f;
   /* Map meaning stays stable across appearance palettes; themes may override these roles deliberately. */
   --map-marker-neutral: #64748b;
+  --map-stop-halo: #ffffff;
   --map-marker-surface: #fff;
   --map-location-dot: #4285f4;
   --map-stop-selected: #334155;
@@ -39,25 +40,27 @@
   --motion-duration-fast: 140ms;
   --motion-duration-standard: 180ms;
   --motion-duration-panel: 220ms;
-  --motion-ease-standard: ease-out;
+  --motion-duration-tick: 200ms;
+  --motion-duration-skeleton: 1200ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 999px;
+  /* Four radius roles: panel, control, card and pill. md is kept only as the nested
+     inner radius of a shape inside a 10px container (segmented-control indicator). */
   --radius-panel: 6px;
-  --radius-status: 5px;
-  --radius-card: 10px;
-  --radius-timeline: 14px;
   --radius-control: 10px;
-  --radius-control-lg: var(--radius-lg);
+  --radius-md: 8px;
+  --radius-card: 10px;
+  --radius-pill: 999px;
 
   /* --control-height-sm is the 36px touch-target minimum for interactive controls. */
   --control-height-sm: 36px;
   --control-height-md: 40px;
   --control-height-lg: 44px;
 
-  /* Type scale. 12px is the smallest text size; larger display sizes keep literal values. */
+  /* Type scale. 12px is the smallest text size and 24px the largest; no product
+     screen uses a display size above 24px. */
   --font-size-xs: 12px;
   --font-size-sm: 13px;
   --font-size-md: 14px;
@@ -65,6 +68,8 @@
   --font-size-xl: 18px;
   --font-size-2xl: 20px;
   --font-size-3xl: 24px;
+  /* Semantic step between 2xl and 3xl used by stop/venue detail titles. */
+  --font-size-detail-title: 22px;
 
   --font-size-control: var(--font-size-md);
   --font-size-control-lg: var(--font-size-lg);
@@ -99,5 +104,7 @@
     --motion-duration-fast: 0ms;
     --motion-duration-standard: 0ms;
     --motion-duration-panel: 0ms;
+    --motion-duration-tick: 0ms;
+    --motion-duration-skeleton: 0ms;
   }
 }

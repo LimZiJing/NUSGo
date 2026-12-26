@@ -62,6 +62,25 @@
   --border-info: #bcb0df;
   --border-focus: #963b56;
   --border-card: #e0cdd3;
+  --detail-card-border: #ead9de;
+  --detail-live-bg: #047857;
+  --detail-live-fg: #ffffff;
+  --detail-opp-bg: #ead4dc;
+  --detail-opp-border: #dcc2cb;
+  --detail-opp-fg: #5a3d48;
+  --detail-primary-bg: #963b56;
+  --detail-primary-fg: #ffffff;
+  --detail-primary-hover: #7d3048;
+  --primary-action-bg: #963b56;
+  --primary-action-fg: #ffffff;
+  --primary-action-hover: #7d3048;
+  --detail-secondary-bg: #e3c8d1;
+  --detail-secondary-border: #d4b3bf;
+  --detail-secondary-fg: #4c2f3b;
+  --detail-secondary-hover: #dbbcc8;
+  /* Coordinate readout: latitude and longitude stay distinguishable in this theme. */
+  --coordinate-latitude: #5c4c91;
+  --coordinate-longitude: #79520f;
   --border-divider: var(--border-default);
 
   --accent: #963b56;

@@ -50,26 +50,27 @@ describe('StopsContent', () => {
 
     expect(screen.getByRole('button', { name: 'Back to stops' })).toBeTruthy()
     const stopHeading = screen.getByRole('heading', { name: 'University Hall, bus stop' })
-    expect(container.querySelector('.stop-identity .location-identity-icon--stop[aria-hidden="true"]')).toBeTruthy()
     expect(screen.getByText('SR7')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Add University Hall, bus stop to favourites' }).getAttribute('aria-pressed'))
       .toBe('false')
 
     const content = screen.getByTestId('stop-detail')
-    const detailCard = content.querySelector('.recipe-card.recipe-detail-card.stop-detail-card')
-    const order = ['University Hall', 'SR7', 'Opp', 'Navigate']
+    const header = content.querySelector('.panel-header')
+    const meta = header?.querySelector('.panel-header-meta')
+    const order = ['University Hall', 'SR7', 'Opposite', 'Navigate']
     const contentText = content.textContent ?? ''
     expect(order.map((label) => contentText.indexOf(label))).toEqual(
       [...order].map((label) => contentText.indexOf(label)).sort((a, b) => a - b),
     )
-    expect(detailCard?.querySelector('.stop-detail-header > .back-button')).toBeTruthy()
-    expect(detailCard?.querySelector('.stop-detail-header .stop-identity')).toBeTruthy()
-    expect(stopHeading.closest('.stop-identity')).toBeTruthy()
-    expect(detailCard?.querySelector('.stop-identity-meta.recipe-detail-meta')?.textContent).toContain('Opp')
-    expect(detailCard?.querySelector('.stop-actions.recipe-detail-actions')?.textContent).not.toContain('Opp')
-    expect(detailCard?.contains(content.querySelector('.stop-departures'))).toBe(false)
+    expect(header?.contains(stopHeading)).toBe(true)
+    expect(header?.querySelector('.back-button')?.textContent).toBe('')
+    expect(header?.querySelector('.panel-header-side--end .stop-favorite')).toBeTruthy()
+    expect(meta?.textContent).toContain('SR7')
+    expect(meta?.textContent).toContain('Opposite')
+    expect(content.querySelector('.stop-actions.recipe-detail-actions')?.textContent).not.toContain('Opposite')
+    expect(header?.contains(content.querySelector('.stop-departures'))).toBe(false)
     expect(screen.getByRole('button', { name: /Opposite bus stop: University Hall \(Opposite\), SR8/ }).textContent)
-      .toBe('Opp')
+      .toBe('Opposite')
     expect(within(screen.getByRole('list', { name: 'Bus timings' })).getAllByRole('listitem'))
       .toHaveLength(3)
     expect(screen.getByRole('img', { name: 'No live timing' })).toBeTruthy()

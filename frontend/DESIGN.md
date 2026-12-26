@@ -30,7 +30,7 @@ The same control and status language carries across all five themes. Soft shadow
 The interface offers five named themes that share semantic accent, surface, text, border, and status roles. System preference resolves to Light or Dark. The frontmatter records the theme accent values; shared components use semantic CSS variables so the selected theme remains in control.
 
 ### Primary
-The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Accent color marks primary actions, focus, and selected generic chips.
+The Light and Dark themes use blue accents. NUS uses an orange accent with a blue-and-orange palette; Matcha uses green; Sakura uses rose. Accent color marks primary actions, focus and selected generic chips, and also where you are (current tab and segment), what you can tap (back chevron, secondary action icons) and what kind of place a row is (list icons and round icon tiles).
 
 ### Secondary
 The NUS theme’s blue and orange pair belongs to that theme. Official bus-route colors remain separate from the theme palette and appear on the selected route.
@@ -71,7 +71,7 @@ Depth is soft and structural. The desktop navigation column, bottom tab pill, fl
 
 ## Shapes
 
-The form language uses small rounded corners for search fields, rounded rectangles for buttons and cards, and capsule shapes for chips, status pills, and navigation. The [type, radius and spacing scales](../docs/ui/scales.md) are authoritative for corner roles. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
+The form language is round: buttons, search fields, chips, status pills and navigation are full capsules or circles, and cards, menus and text areas are boxes with 22px corners. The [type, radius and spacing scales](../docs/ui/scales.md) are authoritative for corner roles. Neutral control borders define unselected controls; selected states use the theme accent or a route-specific color where appropriate.
 
 ## Components
 
@@ -88,7 +88,7 @@ The form language uses small rounded corners for search fields, rounded rectangl
 - **Segmented controls:** Use a tonal container with a raised selected option.
 
 ### Cards and Containers
-Shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only. **Cards** (`.recipe-card`) use `--surface-card`, a 1px `--border-card` border and `--radius-card` corners with no extra shadow or outer padding — each feature keeps its compact padding. **List rows** (`.recipe-list-row` and `--grouped`), **section headings** (`.recipe-section-heading`), **chip rows** (`.recipe-chip-row`), **status rows** (`.recipe-status-row`) and **detail cards** (`.recipe-detail-card`, `.recipe-detail-header`, `.recipe-detail-actions`) compose those recipes. Control metrics live in [Interface controls](../docs/ui/controls.md); detail-card layout and identity rules live in [UI behaviour](../docs/ui/behaviour.md).
+Shared surface recipes live in `frontend/src/ui/styles/shared/recipes.css` and use existing tokens only. **Cards** (`.recipe-card`) use `--surface-card`, a 1px `--border-card` border and `--radius-card` corners with no extra shadow or outer padding — each feature keeps its compact padding. **List rows** (`.recipe-list-row` and `--grouped`), **section headings** (`.recipe-section-heading`), **chip rows** (`.recipe-chip-row`), **status rows** (`.recipe-status-row`) and **detail bodies** (`.recipe-detail-body`, `.recipe-detail-actions`) compose those recipes. Every page inside a panel opens with the shared `PanelHeader`: a round back control, a centred title and an optional trailing action. Control metrics live in [Interface controls](../docs/ui/controls.md); detail layout and identity rules live in [UI behaviour](../docs/ui/behaviour.md).
 
 Stop cards use the card recipe with their location name, live status, favourite action, and disclosure control aligned on one row. Keep feature stylesheets to layout and state overrides rather than inventing new card or row padding.
 
@@ -99,7 +99,7 @@ Loading placeholders live in `frontend/src/ui/skeleton.tsx` and `frontend/src/ui
 Search fields use a leading search icon, a themed surface, and a visible focus treatment. Keep the text flexible and reserve room for the clear action. Select menus float above surrounding content and follow the trigger as the page scrolls.
 
 ### Navigation
-Explore, Stops, and Plan use a three-item icon-and-label navigation. The selected tab receives a soft accent surface and stronger text. Desktop navigation sits above the persistent workflow panel; mobile navigation is a centered pill along the lower edge.
+Explore, Stops, and Plan use a three-item icon-and-label navigation. The selected tab receives a soft accent surface with accent text. Desktop navigation sits above the persistent workflow panel; mobile navigation is a centered pill along the lower edge.
 
 ### Mobile Sheet
 Mobile sheets overlay the shared map and move between collapsed, partial, and full positions. Preserve independent state per tab, keep the bottom tab bar visible at collapsed and partial detents and hidden while a sheet is full (collapse the sheet to switch tabs), and allow the sheet content to scroll independently.

@@ -84,7 +84,7 @@
 }
 
 .button.map-navigation-control-button {
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   border-color: var(--border-control);
   background: var(--surface-overlay);
   -webkit-backdrop-filter: var(--blur-overlay);
@@ -190,7 +190,7 @@
   place-items: center;
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-overlay);
   -webkit-backdrop-filter: var(--blur-overlay);
@@ -714,15 +714,14 @@ span.live-bus-popup-next {
 }
 
 .bus-stop-legend-marker-selected {
-  border-color: var(--map-stop-halo);
-  background: var(--bus-stop-selected-color, var(--accent));
+  border-color: var(--bus-stop-selected-color, var(--map-stop-selected));
+  background: var(--surface-subtle);
   box-shadow: var(--shadow-map-selected-stop-legend);
 }
 
 .bus-stop-legend-marker-other {
-  border-color: var(--map-marker-neutral);
-  background: transparent;
-  box-shadow: none;
+  border-color: var(--text-muted);
+  background: var(--surface-raised);
 }
 
 .trip-endpoint-marker {

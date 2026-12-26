@@ -1783,7 +1783,7 @@ describe('MapSession', () => {
 
     session.dispose()
     session.dispose()
-    expect(map.removedLayers).toHaveLength(14)
+    expect(map.removedLayers).toHaveLength(18)
     expect(map.removedSources).toHaveLength(4)
     expect(map.addedMarkers.every((marker) => marker.remove.mock.calls.length === 1)).toBe(true)
     expect(fakeMapState.popups).toHaveLength(2)

@@ -9,7 +9,7 @@ import type { MapJourneyOption } from '../../app/contracts/map'
 import type { Path } from '@nusgo/shared/routing/path'
 import type { TransitIndex } from '../../domain/transit'
 import { createJourneyDurationMarkers, type JourneyDurationMarkers } from './path-duration-markers'
-import { BUS_STOP_CIRCLE_LAYER_ID } from './shuttle-stops'
+import { BUS_STOP_BOTTOM_LAYER_ID } from './shuttle-stops'
 import {
   SELECTED_ROUTE_LANE_STOPS,
   DIRECTION_IMAGE_PIXEL_RATIO,
@@ -401,8 +401,8 @@ export function createPathLayers(
       })
     }
     // Keep route lines beneath the bus stop circles and labels so the lines never strike through stops.
-    const beforeId = map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)
-      ? BUS_STOP_CIRCLE_LAYER_ID
+    const beforeId = map.getLayer(BUS_STOP_BOTTOM_LAYER_ID)
+      ? BUS_STOP_BOTTOM_LAYER_ID
       : undefined
     for (const layer of createJourneyLayers(selectedCandidateKey)) {
       map.addLayer(layer, beforeId)

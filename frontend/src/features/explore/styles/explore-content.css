@@ -53,7 +53,8 @@
   overflow: hidden;
 }
 .explore-content-detail {
-  align-content: start;
+  display: flex;
+  flex-direction: column;
 }
 
 .explore-content-search-body {
@@ -92,12 +93,17 @@
   flex-basis: 14px;
 }
 
+/* The selected chip is filled with the accent, so its icon takes the text colour. */
+.chip.explore-content-shortcut[data-selected='true'] .location-identity-icon {
+  color: inherit;
+}
+
 .explore-content-search-row input {
   min-width: 0;
   flex: 1;
   padding: 8px 46px 8px 40px;
   border: 1px solid var(--border-control);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-control);
   color: var(--text-primary);
   background: var(--surface-raised);
   font: inherit;
@@ -137,13 +143,23 @@
 
 .explore-content-result-identity {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
+}
+
+/* A wrapped name keeps its icon on the first line. */
+.explore-content-result-identity .location-identity-icon {
+  margin-top: calc((1lh - 16px) / 2);
 }
 
 .explore-content-result span {
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
+}
+
+/* The second line starts under the name, not under the icon. */
+.explore-content-result > .explore-content-result-identity + span {
+  padding-left: calc(16px + var(--space-1));
 }
 
 .explore-content-status-success {
@@ -173,15 +189,11 @@
   font-weight: 700;
 }
 
-.explore-content-detail h3 {
-  margin: 0;
-}
-
 .location-identity-icon {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
-  color: var(--text-secondary);
+  color: var(--accent);
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -189,8 +201,12 @@
   stroke-width: 1.75;
 }
 
-.venue-detail-identity .venue-detail-title:focus {
-  outline: none;
+/* The neutral hover fill needs the deeper accent to keep the icon at 3:1. */
+@media (hover: hover) {
+  .chip:not(:disabled):not([aria-pressed='true']):hover .location-identity-icon,
+  .button:not(:disabled):not([aria-pressed='true']):hover .location-identity-icon {
+    color: var(--accent-hover);
+  }
 }
 
 .venue-detail-location {
@@ -213,7 +229,7 @@
   stroke-width: 1.75;
 }
 
-.recipe-detail-card .venue-detail-icon {
+.panel-header .venue-detail-icon {
   stroke-width: 2;
 }
 
@@ -342,7 +358,7 @@
 
 .nearby-stop-name {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
   min-width: 0;
 }
@@ -351,18 +367,20 @@
   width: 14px;
   height: 14px;
   flex-basis: 14px;
+  margin-top: calc((1lh - 14px) / 2);
 }
 
 .nearby-stop-identity strong {
-  overflow: hidden;
+  min-width: 0;
   color: var(--text-primary);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
+/* The code starts under the name, not under the icon. */
 .nearby-stop-identity small {
+  padding-left: calc(14px + var(--space-1));
   color: var(--text-muted);
   font-size: var(--font-size-xs);
 }

@@ -109,45 +109,42 @@ describe('stop row styles', () => {
     expect(banner).toMatch(/border:\s*1px solid color-mix/)
   })
 
-  it('styles the Opp metadata pill tonal with a 36px hit area and keeps the pressed reminder state', () => {
-    const opp = rule(styles, '.stops-content .stop-opposite-button')
-    const oppHitArea = rule(styles, '.stops-content .stop-opposite-button::after')
+  // The notice sits inside the reminder row, so a direct-child selector never matches it.
+  it('gives Navigate the full row above a blocked reminder notice and keeps the notice neutral', () => {
+    expect(styles).toMatch(/\.stop-actions:has\(\.stop-reminder--status\) > \.navigate-button\s*{[^}]*grid-column:\s*1 \/ -1;/s)
+    expect(styles).toMatch(/\.stop-reminder--status\s*{[^}]*background:\s*var\(--surface-muted\);/s)
+  })
 
-    expect(opp).toMatch(/min-height:\s*28px;/)
-    expect(opp).toMatch(/height:\s*28px;/)
+  it('makes the Opposite button a full 36px control and keeps the pressed reminder state', () => {
+    const opp = rule(styles, '.stops-content .stop-opposite-button')
+
+    expect(opp).toMatch(/min-height:\s*var\(--control-height-sm\);/)
+    expect(opp).toMatch(/[^-]height:\s*var\(--control-height-sm\);/)
     expect(opp).toMatch(/border:\s*1px solid var\(--detail-opp-border\);/)
     expect(opp).toMatch(/border-radius:\s*var\(--radius-pill\);/)
     expect(opp).toMatch(/color:\s*var\(--detail-opp-fg\);/)
     expect(opp).toMatch(/background:\s*var\(--detail-opp-bg\);/)
-    expect(oppHitArea).toMatch(/width:\s*var\(--control-height-sm\);/)
-    expect(oppHitArea).toMatch(/height:\s*var\(--control-height-sm\);/)
     expect(styles).not.toMatch(/(?:^|[;{\s])border-color:\s*color-mix\(in srgb, var\(--accent\)/s)
     expect(styles).toMatch(/\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-pressed='true'\],\s*\n\s*\.stops-content \.stop-reminder-row \.stop-reminder-action\[aria-expanded='true'\]\s*{[^}]*background:\s*var\(--accent-selected\);/s)
     expect(rule(styles, '.stop-identity-status')).toMatch(/min-height:\s*28px;/)
     expect(rule(styles, '.stop-identity-status')).not.toMatch(/margin-left:\s*auto;/)
   })
 
-  it('makes the stop code pill and LIVE badge compact solid metadata', () => {
+  it('shows the stop code as plain text beside a compact solid LIVE badge', () => {
     const code = rule(styles, '.stops-content .stop-id')
     const live = rule(styles, ".stops-content .stop-identity-status[data-tone='success']")
-    const star = rule(styles, '.stop-favorite')
-    const starIcon = rule(styles, '.stops-content .stop-detail-card .stop-favorite svg')
+    const star = rule(styles, '.panel-header .button.stop-favorite')
 
     expect(code).toMatch(/display:\s*inline-flex;/)
     expect(code).toMatch(/min-height:\s*28px;/)
-    expect(code).toMatch(/border-radius:\s*var\(--radius-pill\);/)
+    expect(code).not.toMatch(/border-radius|background/)
     expect(code).toMatch(/color:\s*var\(--text-muted\);/)
-    expect(code).toMatch(/background:\s*var\(--surface-muted\);/)
     expect(code).toMatch(/font:\s*500 var\(--font-size-sm\)\/1\.2 var\(--sans\);/)
     expect(live).toMatch(/min-height:\s*28px;/)
     expect(live).toMatch(/border:\s*0;/)
     expect(live).toMatch(/color:\s*var\(--detail-live-fg\);/)
     expect(live).toMatch(/background:\s*var\(--detail-live-bg\);/)
-    expect(star).toMatch(/margin-top:\s*calc\(\(28px - var\(--control-height-sm\)\) \/ 2\);/)
-    expect(star).toMatch(/margin-inline-end:\s*calc\(-1 \* \(\(var\(--control-height-sm\) - 22px\) \/ 2 \+ 0\.917px\)\);/)
-    expect(starIcon).toMatch(/width:\s*22px;/)
-    expect(starIcon).toMatch(/height:\s*22px;/)
-    expect(starIcon).toMatch(/stroke-width:\s*2;/)
+    expect(star).toMatch(/color:\s*var\(--text-favorite\);/)
   })
 
   it('leaves the merged detail header to the shared recipe at every viewport', () => {

@@ -40,7 +40,7 @@ export interface StopDeparture {
 export interface PublicServiceTiming {
   readonly serviceNumber: string
   readonly timings: readonly [string, string, string] | null
-  readonly status?: 'live' | 'no-estimate' | 'not-in-operation' | 'provider-error'
+  readonly status?: 'live' | 'loading' | 'no-estimate' | 'not-in-operation' | 'provider-error'
   /** Set for a `not-in-operation` service whose next first bus is known. */
   readonly startMessage?: string
 }
@@ -110,11 +110,16 @@ function getPublicServiceTimings(
   nowMs: number,
   receivedAtMs: number,
   minuteFormat: MinuteFormat,
+  pollFailing: boolean,
 ): readonly PublicServiceTiming[] {
   const serviceNumbers = stop.services
     .filter((service) => service.startsWith('PUB:'))
     .map((service) => service.slice('PUB:'.length))
-  if (!snapshot) return serviceNumbers.map((serviceNumber) => ({ serviceNumber, timings: null }))
+  if (!snapshot) {
+    // No answer yet is not a failure: only a failing poll may say the timing is unavailable.
+    const status = pollFailing ? 'provider-error' as const : 'loading' as const
+    return serviceNumbers.map((serviceNumber) => ({ serviceNumber, timings: null, status }))
+  }
 
   const stopData = snapshot.stops[stop.id]
   const stale = getPublicArrivalAgeMs(snapshot, stop.id, nowMs) > PUBLIC_BUS_ARRIVAL_MAX_AGE_MS
@@ -328,6 +333,7 @@ export function getStopTimingData(
     nowMs,
     publicArrivalSnapshotReceivedAtMs ?? nowMs,
     minuteFormat,
+    publicPollState === 'failing',
   )
   // The pill follows the rows on screen: it stays on through a refresh or a failing poll, and goes
   // only when the rows are too old to show (MAX_AGE), so it does not blink out before each 30s poll.

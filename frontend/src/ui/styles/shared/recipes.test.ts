@@ -16,41 +16,12 @@ describe('shared surface recipes', () => {
     expect(card).not.toMatch(/padding\s*:/)
   })
 
-  it('shares one detail card with a bare icon header and equal pill actions', () => {
-    const card = recipes.match(/\.recipe-detail-card\s*{([^}]*)}/s)?.[1] ?? ''
-    const header = recipes.match(/\.recipe-detail-header\s*{([^}]*)}/s)?.[1] ?? ''
-    const identity = recipes.match(/\n\.recipe-detail-identity\s*{([^}]*)}/s)?.[1] ?? ''
-    const heading = recipes.match(/\.recipe-detail-heading\s*{([^}]*)}/s)?.[1] ?? ''
-    const icon = recipes.match(/\.recipe-detail-icon\s*{([^}]*)}/s)?.[1] ?? ''
-    const title = recipes.match(/\.recipe-detail-title\s*{([^}]*)}/s)?.[1] ?? ''
-    const subname = recipes.match(/\.recipe-detail-subname\s*{([^}]*)}/s)?.[1] ?? ''
+  it('shares one detail body with equal pill actions', () => {
+    const body = recipes.match(/\.recipe-detail-body\s*{([^}]*)}/s)?.[1] ?? ''
     const actions = recipes.match(/\.recipe-detail-actions\s*{([^}]*)}/s)?.[1] ?? ''
 
-    expect(card).toMatch(/display:\s*grid;/)
-    expect(card).toMatch(/gap:\s*var\(--space-4\);/)
-    expect(card).toMatch(/padding:\s*var\(--space-4\);/)
-    expect(card).toMatch(/border-color:\s*var\(--detail-card-border\);/)
-    expect(header).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\);/)
-    expect(header).toMatch(/column-gap:\s*var\(--space-2\);/)
-    expect(header).toMatch(/row-gap:\s*var\(--space-1\);/)
-    expect(recipes).toMatch(/\.recipe-detail-header \.recipe-detail-identity\s*{[^}]*display:\s*contents;/s)
-    expect(recipes).not.toMatch(/\.recipe-detail-header \.back-button\s*{[^}]*margin-inline-start:/s)
-    expect(recipes).toMatch(/\.recipe-detail-header \.recipe-detail-heading\s*{[^}]*grid-column:\s*2;\s*grid-row:\s*1;/s)
-    expect(recipes).toMatch(/\.recipe-detail-header \.recipe-detail-meta\s*{[^}]*grid-column:\s*2;/s)
-    expect(recipes).not.toMatch(/\.recipe-detail-header \.recipe-detail-meta\s*{[^}]*grid-column:\s*1 \/ -1;/s)
-    expect(identity).toMatch(/display:\s*grid;/)
-    expect(heading).toMatch(/align-items:\s*flex-start;/)
-    expect(icon).toMatch(/width:\s*18px;/)
-    expect(icon).toMatch(/height:\s*18px;/)
-    expect(icon).toMatch(/margin-top:\s*5px;/)
-    expect(icon).toMatch(/color:\s*var\(--text-secondary\);/)
-    expect(icon).not.toMatch(/(?:^|[;{\s])border\s*:/)
-    expect(icon).not.toMatch(/(?:^|[;{\s])background\s*:/)
-    expect(recipes).toMatch(/\.recipe-detail-icon svg,\s*\n\.recipe-detail-icon \.location-identity-icon\s*{[^}]*width:\s*18px;[^}]*stroke-width:\s*2;/s)
-    expect(title).toMatch(/font:\s*700 var\(--font-size-detail-title\)\/1\.15 var\(--sans\);/)
-    expect(subname).toMatch(/font:\s*400 var\(--font-size-md\)\/1\.25 var\(--sans\);/)
-    expect(subname).toMatch(/color:\s*var\(--text-muted\);/)
-    expect(subname).not.toMatch(/(?:^|[;{\s])border\s*:/)
+    expect(body).toMatch(/display:\s*grid;/)
+    expect(body).toMatch(/gap:\s*var\(--space-3\);/)
     expect(actions).toMatch(/display:\s*grid;/)
     expect(actions).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/)
     expect(actions).toMatch(/gap:\s*var\(--space-2\);/)

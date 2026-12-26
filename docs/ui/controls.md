@@ -8,14 +8,15 @@ This is the specification for NUSGo buttons, chips, and pills. Vocabulary is def
 | --- | --- | --- |
 | `Button` | Actions with a visible label | Variants `primary`, `secondary` (default), `ghost`. Use `label` with optional leading `icon` and `trailingIcon` for a standard centered control, or `children` for a rich row whose content owns its alignment and layout. `type` defaults to `button` and supports `submit` and `reset`; a native form submit button can rely on the form `onSubmit` handler without a click callback. Native button attributes and pointer handlers are forwarded to the underlying button. Also accepts `title`, `expanded` and `controls` (`aria-expanded`, `aria-controls`) for disclosure triggers, and `busy` (`aria-busy`). |
 | `IconButton` | Actions shown as an icon only | `label` is required and becomes `aria-label`. Square at control height. Also accepts variant `plain`: no box at rest, on hover or when pressed (hover only dims the icon; focus keeps the ring), for icon toggles such as a favourite star and for dismiss icons. The caller changes the icon to show a pressed state. Variant `quiet` is neutral chrome for back-style navigation: transparent at rest, `--text-secondary` icon, `--surface-control-hover` surface with a `--text-primary` icon on hover and press. |
-| `BackButton` | Back navigation | One neutral 36px `IconButton` (`quiet` variant) with a larger 20px left arrow and a context-specific accessible name; placement is layout only. The shared `.button.back-button` optical inset pulls its visible arrow stroke (20px icon centering inset plus Lucide ArrowLeft's 4/24 glyph inset, 11.333px total) to the content edge wherever it is used, including detail cards and the mobile More header; only a back button inside its own bordered field (Plan search) opts out, and the focus ring is inset so the optically pulled box is never clipped. |
+| `BackButton` | Back navigation | One neutral 44px round `IconButton` with a 22px left chevron and a context-specific accessible name. It has no visible text; `PanelHeader` places it. |
+| `PanelHeader` | The header of every page inside a panel | A round back control, a centred 17px title and an optional trailing `action`, with an optional `subtitle` line and a centred `meta` row below. It sticks to the top while the page scrolls. Long names wrap and stay centred while the controls stay level with the first line. Pass `headingRef` when opening the page moves focus to its title, and `headingLabel` when the title needs a fuller accessible name. |
 | `MenuItem` | A row inside a menu or popover | Ghost row: full width, left-aligned, tinted on hover and focus, no border. |
-| `Chip` | An interactive, selectable choice | Toggles announce state through `aria-pressed`. Optional `leading` adds a decorative icon, hidden from assistive technology so the `label` stays the accessible name. `RouteChip` is a route-specific wrapper that supplies the official route colour as the chip tone. Explore's venue-kind shortcuts use the 10px `--radius-control` corners; other chips stay capsule-shaped with `--radius-pill`. |
-| `Pill` | A non-interactive status label | Tones `neutral` and `success`, optional leading dot. `InfoPill` is built on it. |
+| `Chip` | An interactive, selectable choice | Toggles announce state through `aria-pressed`. Optional `leading` adds a decorative icon, hidden from assistive technology so the `label` stays the accessible name. `RouteChip` is a route-specific wrapper that supplies the official route colour as the chip tone. Explore's venue-kind shortcuts use the 22px `--radius-control` corners; other chips stay capsule-shaped with `--radius-pill`. |
+| `Pill` | A non-interactive status label | Tones `neutral`, `accent` (such as the distance to a stop), `success` and `error`, optional leading dot. `InfoPill` is built on it. |
 | `StatusIcon` | A compact icon in place of a text status | Muted glyph with `role="img"`, `aria-label` and `title`; tones `muted`, `warning`, `error`. Arrival status lines pair it with a visually hidden phrase in the live region. |
 | `Select` | Choosing one value from a short list, such as a building | Labelled dropdown with a `listbox`. See [Select](#select). |
 
-`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton` with the `quiet` variant in every location: a 36px neutral icon control with a 20px left arrow, a context-specific accessible name and the same transparent surface, icon colour, hover state and focus ring everywhere. Header, inline and panel placements differ only in layout; navigation is neutral chrome, not an accent action, and it never uses a bordered tile or accent-blue icon. The shared back button carries a negative inline-start margin equal to its visible glyph inset (half the 20px icon's centering inset plus Lucide ArrowLeft's 4/24 glyph inset, 11.333px), so the arrow stroke sits on the same left edge as content below it; because the box moves into padding, its focus-visible ring is inset. A back button inside its own bordered field (Plan search) opts out and starts at the field's content edge; all other back buttons share the optical inset.
+`NavigateButton` is a primary `Button` with the navigation icon. `BackButton` composes the shared `IconButton`. Back and a trailing icon toggle such as the favourite star share the raised round look (`.panel-header-button`: `--surface-card` fill, 1px `--border-card` border, soft shadow). The back chevron takes `--accent` because it can be tapped; the button around it stays neutral. The focus ring is inset so the scroll container around the header never clips it. Do not build a separate header or place a back button in a card, a field or a row of its own; use `PanelHeader`.
 
 `SearchField` owns the shared search-input icon and optional clear control. Pass `onClear` (and optionally `clearLabel`, default `"Clear search"`) to render a plain `IconButton` with `CloseIcon` whenever the field has a value; activating it clears the value and returns focus to the input.
 
@@ -32,12 +33,22 @@ Props are platform-neutral. `className` is for layout. Shared variants and token
 
 A `leading` icon is decorative: it renders inside an `aria-hidden` span and never contributes to the chip's accessible name, so an icon cannot rename a chip for a screen reader. Selected chips render their icon in `--text-inverse` alongside the fill, so an icon never carries state on its own either. Do not use `leading` for meaning that the label does not already state.
 
+### Accent colour
+
+The theme accent marks three things: where you are, what you can tap and what kind of place a row is. Route colours, arrival times, load levels, favourite stars and the start and destination pins carry their own meaning and never take the accent.
+
+- **Where you are**: the current tab (`--accent-hover` on `--accent-soft`) and the selected segment (`--accent-hover` on `--surface-raised`).
+- **What you can tap**: the back chevron, the icons of **Opposite**, **Remind me** and the other secondary detail actions, and ghost labels.
+- **What kind of place it is**: bus stop, room, food and building icons in lists (`.location-identity-icon`), section heading icons, and `.menu-icon-tile`, a round 34px `--accent-soft` tile used by More, Settings, the waypoint categories and push notifications.
+
+Text on `--accent-soft` uses `--accent-hover`; `--accent` is only for icons there, because it falls below 4.5:1 in the NUS and Sakura themes. Map buttons keep neutral icons so they stay readable over the map.
+
 ### Sizes
 
 | Size | Height | Font | Use |
 | --- | --- | --- | --- |
-| `sm` (default) | `--control-height-sm`, 36px | 14px, weight 500 | Everyday controls, radius 10px. 36px is the app-wide touch-target minimum. |
-| `lg` | `--control-height-lg`, 44px | 16px, weight 600 | Prominent or thumb-first actions, radius 10px (`--radius-control`). |
+| `sm` (default) | `--control-height-sm`, 36px | 14px, weight 500 | Everyday controls, radius 22px (a full capsule). 36px is the app-wide touch-target minimum. |
+| `lg` | `--control-height-lg`, 44px | 16px, weight 600 | Prominent or thumb-first actions, radius 22px (`--radius-control`, a full capsule). |
 
 `--control-height-md` (40px) stays in `tokens.css` for existing styles but is not a primitive size.
 
@@ -60,7 +71,7 @@ Defined in `frontend/src/ui/styles/shared/tokens.css`; theme-dependent colours c
 | Token | Value | Purpose |
 | --- | --- | --- |
 | `--control-height-sm` / `--control-height-lg` | 36px / 44px | Control heights |
-| `--radius-control` | 10px | Button, field and menu item corners, including `lg` controls |
+| `--radius-control` | 22px | Button, field and menu item corners, including `lg` controls |
 | `--control-border` | Per theme: `color-mix` of `--text-primary` into `--surface` (Light 55%, Dark 45%, NUS 58%, Matcha 65%, Sakura 65%) | Neutral border of secondary controls and selected buttons |
 | `--accent-selected` | 26% theme accent mixed into `--surface-control` | Fill for selected buttons and open Selects |
 | `--surface-control-hover` | 11% theme primary text mixed into `--surface-control` | Neutral hover surface for secondary controls and chips |
@@ -72,7 +83,7 @@ Defined in `frontend/src/ui/styles/shared/tokens.css`; theme-dependent colours c
 
 ### Contrast checks
 
-`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--primary-action-fg` on `--primary-action-bg`, `--primary-action-bg` on `--surface`, `--accent` on `--surface`, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
+`theme-tokens.test.ts` reads themes through `THEME_CATALOG` and checks the contrast thresholds for `--control-border`, `--text-primary` on `--surface-control`, `--text-inverse` on `--accent`, `--primary-action-fg` on `--primary-action-bg`, `--primary-action-bg` on `--surface`, `--accent` on `--surface`, accent text and icons on the soft, card, control and detail fills, selected and hover fills, `--text-favorite`, `--text-success-strong`/`--status-success-strong`, and the detail-card live/opp/primary/secondary token pairs across every theme. If a theme edit breaks a ratio, adjust the token rather than the threshold. Historical tuning notes and per-theme measurements live in [theme token rationale](../qa/theme-token-rationale.md).
 
 `--focus-ring` is the existing per-theme colour used by older controls and is unchanged. The mobile sheet handle keeps its own focus tint; that is a documented exception.
 
@@ -100,7 +111,7 @@ Universal actions use an icon on their own or an icon with a short visible label
 
 | Control | Decision |
 | --- | --- |
-| `BackButton` (headers, inline rows, panels) | Icon-only `IconButton` with context label; 36px; one neutral `quiet` look everywhere (no mode-specific colours or borders) |
+| `BackButton` (every page header inside a panel) | Icon-only 44px round control with a context label, placed by `PanelHeader`; one neutral look everywhere (no mode-specific colours) |
 | Search clear (venue search, Settings search, Personal Waypoints search, category search) | Shared `SearchField` clear icon-only control with `Clear … search` name; personal list empty-state "Clear search" text button removed |
 | Plan origin/destination search clear | Existing icon-only `IconButton` with role-specific name; kept |
 | Reload (error boundary), Try again (Community Waypoints) | Icon + short label with `RefreshIcon` |

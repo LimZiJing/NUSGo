@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react'
-import { BackButton } from './back-button'
+import { PanelHeader } from './panel-header'
 
 export type MorePanelPage =
   | 'closed'
@@ -53,16 +53,16 @@ export function MorePanelSurface({
         role="status"
         aria-live="polite"
       >{statusMessage}</p>}
-      <header className="more-panel-header">
-        <BackButton
-          label={backButtonLabel}
-          title={backButtonLabel === 'Back to previous view' ? 'Back' : backButtonLabel}
-          ref={initialFocusRef}
-          onClick={onClose}
-        />
-        <h2 id="more-panel-heading">{title}</h2>
-        {headerAction}
-      </header>
+      <PanelHeader
+        className="more-panel-header"
+        headingId="more-panel-heading"
+        title={title}
+        backLabel={backButtonLabel}
+        backTitle={backButtonLabel === 'Back to previous view' ? 'Back' : backButtonLabel}
+        backRef={initialFocusRef}
+        onBack={onClose}
+        action={headerAction}
+      />
       <div className="more-panel-content-scroll" id="more-panel-scroll" ref={contentScrollRef}>
         {children}
       </div>

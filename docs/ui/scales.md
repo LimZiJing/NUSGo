@@ -21,21 +21,21 @@ Use `var(--sans)` for all text (`font: 600 14px/1.2 var(--sans)`). Do not write 
 - **12px is the minimum.** Nothing is set below 12px. This is a product decision for legibility on small screens; WCAG 2.2 has no minimum text size (it requires text to resize to 200%, SC 1.4.4).
 - **24px is the maximum.** No product screen uses a display size above `--font-size-3xl`; a future display size becomes a token first. `type-scale.test.ts` fails on any literal `font` or `font-size` outside `tokens.css`.
 - `--font-size-control`, `--font-size-control-lg` and `--font-size-label` are aliases for `md`, `lg` and `xs`, kept so the interface controls keep their names.
-- `--font-size-detail-title` (22px) is the semantic step between `2xl` and `3xl` used by stop/venue/building detail titles so long names stay on one line in the compact card.
+- `--font-size-panel-title` is the semantic size of every panel header title, so long names wrap cleanly beside the round header controls.
 - Line height stays with the rule (`font: 600 14px/1.2 ...`); there is no line-height scale.
 
 ## Radius
 
 | Token | Size | Role |
 | --- | --- | --- |
-| `--radius-panel` | 6px | Small surfaces: popovers, legend cards, compact tiles |
-| `--radius-control` | 10px | Buttons, fields and everyday controls, including `lg` controls |
-| `--radius-card` | 10px | Cards, sheets and panels |
+| `--radius-panel` | 16px | Small surfaces: popovers, legend cards, compact tiles |
+| `--radius-control` | 22px | Buttons, fields and everyday controls, including `lg` controls |
+| `--radius-card` | 22px | Cards, sheets and panels |
 | `--radius-pill` | 999px | Chips, pills and capsule actions |
 
-- There are four radius roles. `control` and `card` share the 10px role so a control inside a card stays concentric.
-- `--radius-md` (8px) is kept only as the nested inner radius of a shape inside a 10px container (the segmented control's selected indicator); do not use it for surfaces.
-- Off-scale corner radii snap to the nearest role: 4px and 5px become `panel` (6px), 8px through 14px become `control` or `card` (10px), and capsule radii become `pill`. Circular dots (`50%`), square corners (`0`) and map or marker artwork keep their literal geometry.
+- There are four radius roles. `control` and `card` are both 22px, half of the tallest control (44px): every control up to that height is a full capsule, while taller boxes such as text areas, menus and cards get round corners instead of turning into ovals.
+- `--radius-md` (19px) is kept only as the nested inner radius of a shape inside a 22px container (the segmented control's selected indicator); do not use it for surfaces.
+- Off-scale corner radii snap to the nearest role: small corners up to 6px become `panel` (16px), 8px through 14px become `control` or `card` (22px), and capsule radii become `pill`. Circular dots (`50%`), square corners (`0`) and map or marker artwork keep their literal geometry.
 - The old aliases `sm`, `status`, `lg`, `timeline` and `control-lg` were migrated to these roles and removed.
 
 ## Spacing

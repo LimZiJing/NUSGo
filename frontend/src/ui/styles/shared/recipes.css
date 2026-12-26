@@ -1,6 +1,6 @@
 /* Shared surface recipes for Explore, Stops, Plan and More. See frontend/DESIGN.md. */
 
-/* Card: card surface, 1px card border and the 10px card radius. Outer padding stays with the
+/* Card: card surface, 1px card border and the 22px card radius. Outer padding stays with the
    feature so compact cards keep their row-owned spacing and existing height. */
 .recipe-card {
   box-sizing: border-box;
@@ -29,6 +29,10 @@
   margin: 0;
   color: var(--text-primary);
   font: 600 var(--font-size-lg)/1.3 var(--sans);
+}
+
+.recipe-section-heading svg {
+  color: var(--accent);
 }
 
 /* Chip row: 8px gap between chips. Layout (scroll or wrap) stays with the feature. */
@@ -67,96 +71,10 @@
   height: 16px;
 }
 
-/* Detail card: one bordered card holds the detail header, meta rows and actions. */
-.recipe-detail-card {
+/* Detail body: actions and notes sit straight on the panel, below its header. */
+.recipe-detail-body {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border-color: var(--detail-card-border);
-}
-
-/* Detail header: back control and the bare icon + 22px title share one row on every
-   viewport; meta/subname rows start under the icon column and sit tight below it. */
-.recipe-detail-header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  align-items: start;
-  min-width: 0;
-}
-
-.recipe-detail-header .recipe-detail-identity {
-  display: contents;
-}
-
-.recipe-detail-header .back-button {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.recipe-detail-identity {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-2);
-}
-
-.recipe-detail-heading {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.recipe-detail-header .recipe-detail-heading {
-  grid-column: 2;
-  grid-row: 1;
-  margin-top: var(--space-1);
-}
-
-.recipe-detail-icon {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-top: 5px;
-  color: var(--text-secondary);
-}
-
-.recipe-detail-icon svg,
-.recipe-detail-icon .location-identity-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  color: inherit;
-  stroke-width: 2;
-}
-
-.recipe-detail-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-primary);
-  font: 700 var(--font-size-detail-title)/1.15 var(--sans);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.recipe-detail-subname {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-muted);
-  font: 400 var(--font-size-md)/1.25 var(--sans);
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-.recipe-detail-header .recipe-detail-meta {
-  grid-column: 2;
-  min-width: 0;
+  gap: var(--space-3);
 }
 
 /* Detail actions: two equal-width pill columns in a wrapping grid; a lone action fills the row. */
@@ -182,10 +100,11 @@
 
 .recipe-detail-actions .button,
 .recipe-detail-actions .recipe-detail-action {
+  min-height: var(--control-height-lg);
   border-radius: var(--radius-pill);
 }
 
-/* Detail action tones stay scoped to the detail card; other secondary controls stay neutral. */
+/* Detail action tones stay scoped to the detail body; other secondary controls stay neutral. */
 .recipe-detail-actions .button[data-variant='primary'] {
   border-color: var(--detail-primary-bg);
   color: var(--detail-primary-fg);
@@ -208,7 +127,13 @@
   background: var(--detail-secondary-bg);
 }
 
-.recipe-detail-actions .button[data-variant='secondary'] svg {
+.recipe-detail-actions .button[data-variant='secondary'] svg,
+.recipe-detail-actions .recipe-detail-action svg {
+  color: var(--accent);
+}
+
+.recipe-detail-actions .button[data-variant='secondary']:disabled svg,
+.recipe-detail-actions .recipe-detail-action[aria-disabled='true'] svg {
   color: inherit;
 }
 

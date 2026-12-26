@@ -64,6 +64,18 @@ describe('stop timing data', () => {
     expect(timingData.publicServices[0]?.startMessage).toBe('Starts tomorrow 5:30 AM')
   })
 
+  it.each([
+    ['idle', 'loading'],
+    ['refreshing', 'loading'],
+    ['failing', 'provider-error'],
+  ] as const)('reports public services before the first answer while the poll is %s as %s', (publicPollState, status) => {
+    const index = createTransitIndex(createValidTransitNetwork())
+    const stop = index.stopById.get('STOP-A')!
+    const timingData = getStopTimingData(stop, index, { nowMs: 0, publicPollState })
+
+    expect(timingData.publicServices[0]).toEqual({ serviceNumber: '95', timings: null, status })
+  })
+
   it('labels arrivals under 30 seconds as Arr and rounds 30 seconds up to 1m', () => {
     const index = createTransitIndex(createValidTransitNetwork())
     const stop = index.stopById.get('STOP-A')!

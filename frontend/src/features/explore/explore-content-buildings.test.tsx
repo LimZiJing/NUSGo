@@ -145,16 +145,14 @@ describe('ExploreContent building details', () => {
     expect(markup).toContain('3 buildings, each marked on the map.')
   })
 
-  it('uses the room icon for a selected venue and the building icon for its building line', () => {
+  it('shows the building icon beside the building line of a selected venue', () => {
     const state = exploreReducer(
       createInitialExploreState(),
       { type: 'select-venue', result: { code: 'COM1-0210', venue: venues['COM1-0210'] } },
     )
     const markup = render(state)
-    const identity = markup.slice(markup.indexOf('venue-detail-identity'))
-    const header = identity.slice(0, identity.indexOf('venue-detail-actions'))
+    const header = markup.slice(markup.indexOf('class="panel-header"'), markup.indexOf('</header>'))
 
-    expect(header).toContain('lucide-door-open')
     expect(header).toContain('lucide-building-2')
   })
 

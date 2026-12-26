@@ -1,11 +1,17 @@
 .more-menu-content {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   text-align: left;
+}
+
+.more-menu-group {
+  display: grid;
+  gap: 0;
 }
 
 /* Destination rows use the shared card and list-row recipes; this class owns layout and states. */
 .more-menu-row {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 54px;
@@ -19,13 +25,34 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.more-menu-row-icon {
+.more-menu-group > .more-menu-row:first-child {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.more-menu-group > .more-menu-row:last-child {
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+.more-menu-group > .more-menu-row:only-child {
+  border-radius: var(--radius-card);
+}
+
+.more-menu-group > .more-menu-row + .more-menu-row::before {
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  left: calc(var(--space-3) + 34px + 11px);
+  border-top: 1px solid var(--border-subtle);
+  content: '';
+  pointer-events: none;
+}
+
+.more-menu-row-icon:not(.menu-icon-tile) {
   display: grid;
   width: 34px;
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border-radius: var(--radius-control);
 }
 
 .more-menu-row-icon svg {
@@ -70,14 +97,23 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.more-menu-group > .more-menu-row:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.more-menu-group > .button.more-menu-row:active:not(:disabled) {
+  transform: none;
+  background: color-mix(in srgb, var(--text-primary) 7%, var(--surface-card));
+}
+
 @media (hover: hover) {
   /* Keep the established More row fill above Button's shared hover rule. */
   .button.more-menu-row:not(:disabled):not([aria-pressed='true']):not([aria-expanded='true']):hover {
-    background: var(--surface-raised);
+    background: color-mix(in srgb, var(--text-primary) 5%, var(--surface-card));
   }
 
   /* The native PWA install row keeps the neutral hover surface. */
   .more-menu-row:not(.button):not(:disabled):not([aria-expanded='true']):hover {
-    background-color: var(--surface-control-hover);
+    background-color: color-mix(in srgb, var(--text-primary) 5%, var(--surface-card));
   }
 }

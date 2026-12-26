@@ -63,12 +63,6 @@ describe('mobile sheet surfaces', () => {
       expect(usesSheetSurface, selector).toBe(true)
     }
   })
-
-  it('lets the shared back-button optical inset align the mobile More header arrow', () => {
-    expect(morePanelStyles).not.toMatch(
-      /\.navigation-panel \.more-panel-header \.back-button\s*{[^}]*margin-inline-start:/s,
-    )
-  })
 })
 
 describe('mobile sheet handle focus styles', () => {

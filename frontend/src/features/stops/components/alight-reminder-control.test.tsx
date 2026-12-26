@@ -63,6 +63,7 @@ describe('AlightReminderControl', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remind me: choose a route' }))
     expect(enable).not.toHaveBeenCalled()
+    expect(screen.getByText('Alert me 3 minutes before:')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Remind me for route A1' }))
 
     expect(enable).toHaveBeenCalledWith('A1', 180)
@@ -77,6 +78,7 @@ describe('AlightReminderControl', () => {
 
     await user.click(screen.getByRole('button', { name: 'Remind me: choose a route' }))
     expect(screen.getByRole('button', { name: 'Remind me: choose a route' }).getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('Alert me 2 minutes before:')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Remind me for route D1' }))
 
     expect(enable).toHaveBeenCalledExactlyOnceWith('D1', 120)
@@ -156,12 +158,16 @@ describe('AlightReminderControl', () => {
       errorMessage: 'Notifications blocked — no reminder saved.',
     }))
 
-    expect(screen.getByText('Notifications blocked')).toBeTruthy()
-    expect(screen.getByText('Allow notifications in browser settings.')).toBeTruthy()
+    expect(screen.getByText('Notifications are off')).toBeTruthy()
+    expect(screen.getByText('Turn them on in browser settings.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Remind me/ })).toBeNull()
-    // The persistent alert announces the failed change beside the blocked banner.
+    // The persistent alert announces the failed change beside the blocked notice.
     expect(screen.getByRole('alert').textContent).toBe('Notifications blocked — no reminder saved.')
-    expect(document.querySelector('.stop-reminder--status .stop-reminder-error')).toBeNull()
+    const notice = document.querySelector('.stop-reminder--status')
+    expect(notice?.querySelector('.stop-reminder-error')).toBeNull()
+    // A setting the rider chose is not an error, so the notice must not borrow the red banner.
+    expect(notice?.classList.contains('recipe-error-banner')).toBe(false)
+    expect(notice?.querySelector('.visually-hidden')).toBeNull()
   })
 
   it('keeps focus on the same bell after choosing a route chip enables the reminder', async () => {
@@ -213,7 +219,7 @@ describe('AlightReminderControl', () => {
       />,
     )
 
-    expect(screen.getByText('Notifications blocked')).toBeTruthy()
+    expect(screen.getByText('Notifications are off')).toBeTruthy()
     expect(screen.getByRole('alert')).toBe(alert)
     expect(alert.textContent).toBe('Notifications blocked — no reminder saved.')
     const banner = document.querySelector<HTMLElement>('.stop-reminder--status')

@@ -10,10 +10,10 @@ import type {
 import type { VenueMap } from '@nusgo/shared/venue/types'
 import type { BuildingIndex } from '../../../domain/venue/building-index'
 import type { PersonalWaypoint } from '../../../domain/waypoints/personal/personal-waypoint'
-import { BackButton } from '../../../ui/back-button'
 import { Button, IconButton } from '../../../ui/button'
 import { Chip } from '../../../ui/chip'
 import { CircleDotIcon, CloseIcon, LocateIcon, MapPinIcon, RefreshIcon, SearchIcon, TriangleAlertIcon } from '../../../ui/icons'
+import { PanelHeader } from '../../../ui/panel-header'
 import { EndpointKindIcon } from './plan-endpoint-display'
 import { getEndpointKindLabel } from './plan-endpoint-labels'
 import type { OriginLocationRequestState } from './plan-trip-card'
@@ -182,11 +182,13 @@ export function PlanLocationSearch({
   return (
     <section className="plan-location-search" aria-label={`${roleLabel} search`}>
       <div className="plan-search-header">
+      <PanelHeader
+        headingLevel={3}
+        title={role === 'origin' ? 'Choose start point' : 'Choose destination'}
+        backLabel={`Back from ${roleLabel.toLocaleLowerCase()} search`}
+        onBack={onBack}
+      />
       <div className="plan-search-bar">
-        <BackButton
-          label={`Back from ${roleLabel.toLocaleLowerCase()} search`}
-          onClick={onBack}
-        />
         <label className="visually-hidden" htmlFor={inputId}>{roleLabel}</label>
         <SearchIcon className="plan-search-bar-icon" />
         <input

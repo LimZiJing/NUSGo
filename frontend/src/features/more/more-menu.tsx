@@ -17,44 +17,46 @@ export function MoreMenu({ waypointCount, onOpenWaypoints, onSuggestCommunityWay
     : `${waypointCount} saved ${waypointCount === 1 ? 'place' : 'places'}`
 
   return <div className="more-menu-content">
-    <Button
-      className="recipe-card recipe-list-row more-menu-row"
-      ariaLabel="My waypoints"
-      ariaDescribedBy="more-waypoints-summary"
-      onClick={onOpenWaypoints}
-    >
-      <span className="more-menu-row-icon menu-icon-tile"><MapPinIcon /></span>
-      <span className="more-menu-row-copy">
-        <span>My waypoints</span>
-        <span className="more-menu-row-description" id="more-waypoints-summary">{waypointSummary}</span>
-      </span>
-      <ChevronRightIcon />
-    </Button>
-    <Button className="recipe-card recipe-list-row more-menu-row" ariaLabel="Suggest a waypoint" onClick={onSuggestCommunityWaypoint}>
-      <span className="more-menu-row-icon menu-icon-tile"><MapIcon /></span>
-      <span className="more-menu-row-copy">
-        <span>Suggest a waypoint</span>
-      </span>
-      <ChevronRightIcon />
-    </Button>
-    <Button
-      className="recipe-card recipe-list-row more-menu-row"
-      ariaLabel="Settings"
-      ariaDescribedBy="more-settings-summary"
-      onClick={onOpenSettings}
-    >
-      <span className="more-menu-row-icon menu-icon-tile"><SettingsIcon /></span>
-      <span className="more-menu-row-copy">
-        <span>Settings</span>
-        <span className="more-menu-row-description" id="more-settings-summary">Appearance, favourites and waypoints</span>
-      </span>
-      <ChevronRightIcon />
-    </Button>
-    <Button className="recipe-card recipe-list-row more-menu-row" ariaLabel="Release notes" onClick={onOpenReleaseNotes}>
-      <span className="more-menu-row-icon menu-icon-tile"><FileTextIcon /></span>
-      <span className="more-menu-row-copy"><span>Release notes</span></span>
-      <ChevronRightIcon />
-    </Button>
+    <div className="recipe-card more-menu-group">
+      <Button
+        className="recipe-list-row recipe-list-row--grouped more-menu-row"
+        ariaLabel="My waypoints"
+        ariaDescribedBy="more-waypoints-summary"
+        onClick={onOpenWaypoints}
+      >
+        <span className="more-menu-row-icon menu-icon-tile"><MapPinIcon /></span>
+        <span className="more-menu-row-copy">
+          <span>My waypoints</span>
+          <span className="more-menu-row-description" id="more-waypoints-summary">{waypointSummary}</span>
+        </span>
+        <ChevronRightIcon />
+      </Button>
+      <Button className="recipe-list-row recipe-list-row--grouped more-menu-row" ariaLabel="Suggest a waypoint" onClick={onSuggestCommunityWaypoint}>
+        <span className="more-menu-row-icon menu-icon-tile"><MapIcon /></span>
+        <span className="more-menu-row-copy">
+          <span>Suggest a waypoint</span>
+        </span>
+        <ChevronRightIcon />
+      </Button>
+      <Button
+        className="recipe-list-row recipe-list-row--grouped more-menu-row"
+        ariaLabel="Settings"
+        ariaDescribedBy="more-settings-summary"
+        onClick={onOpenSettings}
+      >
+        <span className="more-menu-row-icon menu-icon-tile"><SettingsIcon /></span>
+        <span className="more-menu-row-copy">
+          <span>Settings</span>
+          <span className="more-menu-row-description" id="more-settings-summary">Appearance, favourites and waypoints</span>
+        </span>
+        <ChevronRightIcon />
+      </Button>
+      <Button className="recipe-list-row recipe-list-row--grouped more-menu-row" ariaLabel="Release notes" onClick={onOpenReleaseNotes}>
+        <span className="more-menu-row-icon menu-icon-tile"><FileTextIcon /></span>
+        <span className="more-menu-row-copy"><span>Release notes</span></span>
+        <ChevronRightIcon />
+      </Button>
+    </div>
     {installSection}
   </div>
 }

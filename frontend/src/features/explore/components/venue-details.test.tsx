@@ -103,10 +103,9 @@ describe('ExploreContent venue details', () => {
     expect(markup).toContain('Nearby bus stops within 250 m')
     expect(markup).toContain('<h3 id="explore-venue-detail-heading"')
     expect(markup).toContain('aria-label="COM1-0212, room"')
-    expect(markup).toContain('location-identity-icon--venue')
     expect(markup).toMatch(/<h2 id="explore-content-heading"[^>]*class="visually-hidden">Venue details<\/h2>/)
     expect(markup).toContain('>COM1-0212</h3>')
-    expect(markup).toContain('<p class="venue-detail-name recipe-detail-subname recipe-detail-meta">Seminar Room 3</p>')
+    expect(markup).toContain('<p class="panel-header-subtitle">Seminar Room 3</p>')
     expect(markup).not.toContain('(COM1-0212)')
     expect(markup).toContain('venue-detail-building-icon')
     expect(markup).toContain('<span>Floor 2 · Computing 1</span></p>')
@@ -114,8 +113,8 @@ describe('ExploreContent venue details', () => {
     expect(markup).not.toContain('venue-detail-pin-icon')
     expect(markup).not.toContain('1.300000, 103.770000')
     expect(markup.indexOf('explore-venue-detail-heading'))
-      .toBeLessThan(markup.indexOf('venue-detail-name'))
-    expect(markup.indexOf('venue-detail-name'))
+      .toBeLessThan(markup.indexOf('panel-header-subtitle'))
+    expect(markup.indexOf('panel-header-subtitle'))
       .toBeLessThan(markup.indexOf('venue-detail-location'))
     expect(markup.indexOf('venue-detail-location'))
       .toBeLessThan(markup.indexOf('venue-detail-actions'))
@@ -185,9 +184,8 @@ describe('ExploreContent venue details', () => {
     const markup = renderVenueDetails({ code: 'yih-central-square', selectedVenue: food })
 
     expect(markup).toContain('aria-label="YIH (Central Square), Canteen"')
-    expect(markup).toContain('location-identity-icon--food')
     expect(markup).toContain('>YIH (Central Square)</h3>')
-    expect(markup).toContain('<p class="venue-detail-name recipe-detail-subname recipe-detail-meta">Canteen</p>')
+    expect(markup).toContain('<p class="panel-header-subtitle">Canteen</p>')
     expect(markup).toContain('<span>Navigate</span>')
     expect(markup).not.toContain('venue-detail-location')
     expect(markup).not.toContain('View in')
@@ -213,11 +211,11 @@ describe('ExploreContent venue details', () => {
     expect(markup).toContain('No NUS bus stops within 250 m.')
   })
 
-  it('uses the shared detail card and equal-width pill actions on desktop', () => {
+  it('uses the shared panel header and equal-width pill actions on desktop', () => {
     const markup = renderVenueDetails({ mobileSheet: false })
 
-    expect(markup).toContain('class="recipe-card recipe-detail-card venue-detail-card"')
-    expect(markup).toContain('class="recipe-detail-header venue-detail-header"')
+    expect(markup).toContain('<header class="panel-header">')
+    expect(markup).toContain('class="recipe-detail-body"')
     expect(markup).toContain('class="venue-detail-actions recipe-detail-actions"')
     expect(markup).toContain('class="venue-detail-action venue-detail-nusmods recipe-detail-action"')
     expect(markup).toContain('<span>Navigate</span>')

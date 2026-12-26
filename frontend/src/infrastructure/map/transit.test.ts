@@ -10,7 +10,7 @@ import {
   TRANSIT_ROUTE_SOURCE_ID,
 } from './transit'
 import { createDirectionChevronImage } from './route-lanes'
-import { BUS_STOP_CIRCLE_LAYER_ID } from './shuttle-stops'
+import { BUS_STOP_BOTTOM_LAYER_ID } from './shuttle-stops'
 import { createTransitIndex } from '../../domain/transit'
 import { createValidTransitNetwork } from '../../domain/transit/test-fixtures'
 import type { BusRouteGeometry } from '@nusgo/shared/transit/types'
@@ -146,14 +146,14 @@ describe('transit route layer adapter', () => {
 
   it('inserts route layers beneath the bus stop circles when stops are already installed', () => {
     const state = createFakeMap()
-    state.layerIds.add(BUS_STOP_CIRCLE_LAYER_ID)
+    state.layerIds.add(BUS_STOP_BOTTOM_LAYER_ID)
 
     createTransitRouteLayers(state.map, createValidGeometry())
 
     expect(state.addedLayerPlacements).toEqual([
-      { id: TRANSIT_ROUTE_CASING_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
-      { id: TRANSIT_ROUTE_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
-      { id: TRANSIT_ROUTE_DIRECTION_LAYER_ID, beforeId: BUS_STOP_CIRCLE_LAYER_ID },
+      { id: TRANSIT_ROUTE_CASING_LAYER_ID, beforeId: BUS_STOP_BOTTOM_LAYER_ID },
+      { id: TRANSIT_ROUTE_LAYER_ID, beforeId: BUS_STOP_BOTTOM_LAYER_ID },
+      { id: TRANSIT_ROUTE_DIRECTION_LAYER_ID, beforeId: BUS_STOP_BOTTOM_LAYER_ID },
     ])
   })
 

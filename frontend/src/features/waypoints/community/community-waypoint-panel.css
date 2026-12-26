@@ -27,20 +27,6 @@
   display: none;
 }
 
-.community-waypoint-details h3 {
-  margin: 0;
-  color: var(--text-primary);
-  font: 600 var(--font-size-xl)/1.25 var(--sans);
-}
-
-.community-waypoint-details h3:focus {
-  outline: none;
-}
-
-.community-waypoint-details > .back-button {
-  align-self: flex-start;
-}
-
 .community-waypoint-status,
 .community-waypoint-load-error p {
   margin: 0;
@@ -226,58 +212,6 @@
   padding-bottom: var(--space-2);
 }
 
-.community-waypoint-details-identity {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.community-waypoint-details-identity-icon {
-  display: grid;
-  width: var(--control-height-lg);
-  height: var(--control-height-lg);
-  flex: 0 0 var(--control-height-lg);
-  place-items: center;
-  border-radius: var(--radius-card);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.community-waypoint-details-identity-copy {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-}
-
-.community-waypoint-details h3 {
-  font-size: var(--font-size-2xl);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.community-waypoint-details-category,
-.community-waypoint-details-floor {
-  display: inline-flex;
-  width: fit-content;
-  max-width: 100%;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  background: var(--surface-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.community-waypoint-details-floor svg {
-  flex: 0 0 14px;
-}
-
 .community-waypoint-details-fields {
   display: grid;
   gap: var(--space-3);
@@ -422,10 +356,6 @@
 }
 
 @media (max-width: 768px) {
-  .community-waypoint-details h3 {
-    font-size: var(--font-size-2xl);
-  }
-
   .community-waypoint-category-row {
     grid-template-columns: 36px minmax(0, 1fr) 44px;
     min-height: 58px;

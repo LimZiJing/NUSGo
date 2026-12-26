@@ -80,7 +80,7 @@ export function StopCard({
             <BusIcon className="location-identity-icon location-identity-icon--stop" />
             <span className="stop-card-name">{stopName}</span>
             {distanceMeters !== null && (
-              <InfoPill text={formatDistance(distanceMeters)} colorScheme="neutral" />
+              <InfoPill text={formatDistance(distanceMeters)} colorScheme="accent" />
             )}
           </span>
           {expanded && (

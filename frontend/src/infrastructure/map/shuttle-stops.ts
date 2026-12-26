@@ -14,7 +14,11 @@ import { createBusStopPopupContent, type PopupContent } from './popup'
 
 export const BUS_STOP_MIN_ZOOM = 14
 export const BUS_STOP_SOURCE_ID = 'shuttle-stops'
+export const BUS_STOP_SHADOW_LAYER_ID = 'shuttle-stop-shadows'
+export const BUS_STOP_HALO_LAYER_ID = 'shuttle-stop-halos'
 export const BUS_STOP_CIRCLE_LAYER_ID = 'shuttle-stop-circles'
+/** Lowest stop layer: insert route lines before it so they never strike through a stop. */
+export const BUS_STOP_BOTTOM_LAYER_ID = BUS_STOP_SHADOW_LAYER_ID
 // Selected, Journey and focused stop names sit in their own layer above the rest so MapLibre
 // places them first; a dimmed neighbour can then never hide the label the rider is looking at.
 export const BUS_STOP_INACTIVE_LABEL_LAYER_ID = 'shuttle-stop-inactive-labels'
@@ -24,7 +28,7 @@ export const BUS_STOP_OBSTACLE_IMAGE_ID = 'shuttle-stop-obstacle'
 // Exactly the stop circle (including border) so a label never collides with its own circle;
 // any larger box, or the default 2px icon-padding, reaches the label's own box and suppresses it.
 export const BUS_STOP_OBSTACLE_SIZE = 14
-/** Every rendered stop layer a map click can hit, bottom to top. */
+/** Every stop layer a map click can hit, bottom to top. Shadows and halos are decoration. */
 export const BUS_STOP_LAYER_IDS = [
   BUS_STOP_CIRCLE_LAYER_ID,
   BUS_STOP_INACTIVE_LABEL_LAYER_ID,
@@ -34,6 +38,7 @@ export const BUS_STOP_LABEL_TEXT_SIZE = 12
 // In ems: 12px from the stop coordinate clears the 7px marker radius by 5px.
 export const BUS_STOP_LABEL_RADIAL_OFFSET = 1
 export const BUS_STOP_INACTIVE_OPACITY = 0.2
+const BUS_STOP_SHADOW_COLOUR = '#0f172a'
 
 export interface JourneyStopRoute {
   readonly routeId: string
@@ -154,12 +159,12 @@ function hasFeatureColour(flag: string, colour: string, fallback: string): Featu
   return ['case', featureFlag(flag), ['feature-state', colour], fallback]
 }
 
-function opacityExpression(): FeatureStateExpression {
+/** Fades `baseOpacity` for dimmed stops and hides stops below the minimum zoom. */
+function opacityExpression(baseOpacity: FeatureStateExpression = 1): FeatureStateExpression {
   const visibleOpacity: FeatureStateExpression = [
-    'case',
-    featureFlag('dimmed'),
-    BUS_STOP_INACTIVE_OPACITY,
-    1,
+    '*',
+    baseOpacity,
+    ['case', featureFlag('dimmed'), BUS_STOP_INACTIVE_OPACITY, 1],
   ]
   return [
     'step',
@@ -170,40 +175,60 @@ function opacityExpression(): FeatureStateExpression {
   ]
 }
 
-function circleColourExpression(palette: OverlayPalette): FeatureStateExpression {
-  return [
-    'case',
-    featureFlag('journey'),
-    palette.stopSelectedSurface,
-    featureFlag('selected'),
-    hasFeatureColour('hasSelectedColor', 'selectedColor', palette.accent),
-    'rgba(0, 0, 0, 0)',
-  ]
+/** Picks a shadow or halo value. A Journey changes only a stop's ring and centre, so it has no case here. */
+function byEmphasis(selected: unknown, nearby: unknown, other: unknown): FeatureStateExpression {
+  return ['case', featureFlag('selected'), selected, featureFlag('nearby'), nearby, other]
 }
 
-function circleStrokeColourExpression(palette: OverlayPalette): FeatureStateExpression {
+type CirclePaint = NonNullable<CircleLayerSpecification['paint']>
+
+function ringColourExpression(palette: OverlayPalette): FeatureStateExpression {
   return [
     'case',
     featureFlag('journey'),
     hasFeatureColour('hasJourneyColor', 'journeyColor', palette.stopSelected),
     featureFlag('selected'),
-    ['case', featureFlag('hasSelectedColor'), palette.stopHalo, palette.accent],
+    hasFeatureColour('hasSelectedColor', 'selectedColor', palette.stopSelected),
     featureFlag('nearby'),
     palette.accent,
     palette.stopMarker,
   ]
 }
 
-export function createBusStopCirclePaint(
-  palette: OverlayPalette = getOverlayPalette(),
-): NonNullable<CircleLayerSpecification['paint']> {
+/** A light centre inside a 2px coloured ring, 14px across. MapLibre adds the stroke outside the radius. */
+export function createBusStopCirclePaint(palette: OverlayPalette = getOverlayPalette()): CirclePaint {
   return {
-    'circle-radius': 6,
+    'circle-radius': 5,
     'circle-stroke-width': 2,
-    'circle-color': circleColourExpression(palette) as NonNullable<CircleLayerSpecification['paint']>['circle-color'],
-    'circle-stroke-color': circleStrokeColourExpression(palette) as NonNullable<CircleLayerSpecification['paint']>['circle-stroke-color'],
-    'circle-opacity': opacityExpression() as NonNullable<CircleLayerSpecification['paint']>['circle-opacity'],
-    'circle-stroke-opacity': opacityExpression() as NonNullable<CircleLayerSpecification['paint']>['circle-stroke-opacity'],
+    'circle-color': [
+      'case',
+      ['any', featureFlag('journey'), featureFlag('selected')],
+      palette.stopSelectedSurface,
+      palette.stopSurface,
+    ] as CirclePaint['circle-color'],
+    'circle-stroke-color': ringColourExpression(palette) as CirclePaint['circle-stroke-color'],
+    'circle-opacity': opacityExpression() as CirclePaint['circle-opacity'],
+    'circle-stroke-opacity': opacityExpression() as CirclePaint['circle-stroke-opacity'],
+  }
+}
+
+/** Drop shadow below each stop. A nearby stop has its glow instead. */
+function createBusStopShadowPaint(): CirclePaint {
+  return {
+    'circle-color': BUS_STOP_SHADOW_COLOUR,
+    'circle-radius': byEmphasis(9, 0, 8.5) as CirclePaint['circle-radius'],
+    'circle-blur': 0.4,
+    'circle-translate': [0, 1],
+    'circle-opacity': opacityExpression(byEmphasis(0.55, 0, 0.45)) as CirclePaint['circle-opacity'],
+  }
+}
+
+/** A 3px accent glow around nearby stops and a 1px white outline around stops on the selected route. */
+function createBusStopHaloPaint(palette: OverlayPalette = getOverlayPalette()): CirclePaint {
+  return {
+    'circle-color': byEmphasis('#ffffff', palette.accent, 'rgba(0, 0, 0, 0)') as CirclePaint['circle-color'],
+    'circle-radius': byEmphasis(8, 10, 0) as CirclePaint['circle-radius'],
+    'circle-opacity': opacityExpression(byEmphasis(0.9, 0.35, 0)) as CirclePaint['circle-opacity'],
   }
 }
 
@@ -228,13 +253,8 @@ export function createBusStopLabelPaint(
   }
 }
 
-function createBusStopCircleLayer(palette: OverlayPalette): CircleLayerSpecification {
-  return {
-    id: BUS_STOP_CIRCLE_LAYER_ID,
-    type: 'circle',
-    source: BUS_STOP_SOURCE_ID,
-    paint: createBusStopCirclePaint(palette),
-  }
+function createBusStopCircleLayer(id: string, paint: CirclePaint): CircleLayerSpecification {
+  return { id, type: 'circle', source: BUS_STOP_SOURCE_ID, paint }
 }
 
 function createBusStopLabelLayer(id: string, palette: OverlayPalette): SymbolLayerSpecification {
@@ -353,6 +373,8 @@ export function createShuttleStopMarkers(
   let disposed = false
 
   const ownsSource = !map.getSource(BUS_STOP_SOURCE_ID)
+  const ownsShadowLayer = !map.getLayer(BUS_STOP_SHADOW_LAYER_ID)
+  const ownsHaloLayer = !map.getLayer(BUS_STOP_HALO_LAYER_ID)
   const ownsCircleLayer = !map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)
   const ownsInactiveLabelLayer = !map.getLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID)
   const ownsActiveLabelLayer = !map.getLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID)
@@ -366,7 +388,15 @@ export function createShuttleStopMarkers(
       promoteId: 'stopId',
     })
   }
-  if (ownsCircleLayer) map.addLayer(createBusStopCircleLayer(palette))
+  if (ownsShadowLayer) {
+    map.addLayer(createBusStopCircleLayer(BUS_STOP_SHADOW_LAYER_ID, createBusStopShadowPaint()))
+  }
+  if (ownsHaloLayer) {
+    map.addLayer(createBusStopCircleLayer(BUS_STOP_HALO_LAYER_ID, createBusStopHaloPaint(palette)))
+  }
+  if (ownsCircleLayer) {
+    map.addLayer(createBusStopCircleLayer(BUS_STOP_CIRCLE_LAYER_ID, createBusStopCirclePaint(palette)))
+  }
   if (ownsInactiveLabelLayer) map.addLayer(createBusStopLabelLayer(BUS_STOP_INACTIVE_LABEL_LAYER_ID, palette))
   if (ownsActiveLabelLayer) map.addLayer(createBusStopLabelLayer(BUS_STOP_ACTIVE_LABEL_LAYER_ID, palette))
   if (ownsObstacleImage) map.addImage(BUS_STOP_OBSTACLE_IMAGE_ID, createTransparentObstacleImage())
@@ -587,6 +617,10 @@ export function createShuttleStopMarkers(
     refreshTheme() {
       if (disposed) return
       const nextPalette = getOverlayPalette()
+      if (map.getLayer(BUS_STOP_HALO_LAYER_ID)) {
+        const paint = createBusStopHaloPaint(nextPalette)
+        map.setPaintProperty(BUS_STOP_HALO_LAYER_ID, 'circle-color', paint['circle-color'])
+      }
       if (map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)) {
         const paint = createBusStopCirclePaint(nextPalette)
         map.setPaintProperty(BUS_STOP_CIRCLE_LAYER_ID, 'circle-color', paint['circle-color'])
@@ -632,6 +666,12 @@ export function createShuttleStopMarkers(
       }
       if (ownsCircleLayer && map.getLayer(BUS_STOP_CIRCLE_LAYER_ID)) {
         map.removeLayer(BUS_STOP_CIRCLE_LAYER_ID)
+      }
+      if (ownsHaloLayer && map.getLayer(BUS_STOP_HALO_LAYER_ID)) {
+        map.removeLayer(BUS_STOP_HALO_LAYER_ID)
+      }
+      if (ownsShadowLayer && map.getLayer(BUS_STOP_SHADOW_LAYER_ID)) {
+        map.removeLayer(BUS_STOP_SHADOW_LAYER_ID)
       }
       if (ownsSource && map.getSource(BUS_STOP_SOURCE_ID)) {
         map.removeSource(BUS_STOP_SOURCE_ID)

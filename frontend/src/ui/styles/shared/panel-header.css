@@ -1,0 +1,113 @@
+/* Panel header: round back control, centred title and an optional trailing action.
+   See PanelHeader in docs/ui/controls.md. */
+
+.panel-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 0 0 auto;
+  /* Equal side columns keep the title centred; a wide action may push it slightly off centre. */
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, auto) minmax(min-content, 1fr);
+  /* Controls stay level with the first lines when a long name wraps. */
+  align-items: start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+  /* Matches the panel so content scrolls away beneath the header. */
+  background: var(--surface);
+}
+
+.panel-header-side {
+  display: flex;
+  min-height: var(--control-height-lg);
+  align-items: center;
+  min-width: var(--control-height-lg);
+}
+
+.panel-header-side--end {
+  justify-content: flex-end;
+}
+
+.panel-header-copy {
+  display: grid;
+  min-width: 0;
+  min-height: var(--control-height-lg);
+  align-content: center;
+  text-align: center;
+}
+
+.panel-header .panel-header-title {
+  margin: 0;
+  color: var(--text-heading);
+  font: 650 var(--font-size-panel-title)/1.25 var(--sans);
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.panel-header .panel-header-title:focus {
+  outline: none;
+}
+
+.panel-header .panel-header-subtitle {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font: 400 var(--font-size-sm)/1.3 var(--sans);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.panel-header-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* Raised round controls: back and a trailing icon toggle share one look. */
+.panel-header .button.panel-header-button {
+  border-color: var(--border-card);
+  border-radius: 50%;
+  color: var(--text-primary);
+  background: var(--surface-card);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.1);
+}
+
+.panel-header .button.panel-header-button svg {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+
+/* The chevron's visual centre sits right of its box centre. */
+.panel-header .button.back-button svg {
+  color: var(--accent);
+  transform: translateX(-1px);
+}
+
+/* An inset ring cannot be clipped by the scroll container around the header. */
+.panel-header .button.panel-header-button:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+/* Accent and favourite icons keep 3:1 on the soft fill; the neutral hover fill is too dark for them. */
+.panel-header .button.panel-header-button:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+  .panel-header .button.panel-header-button:not(:disabled):hover {
+    background: var(--accent-soft);
+  }
+}
+
+/* Keep a focused control clear of the pinned header. */
+.navigation-panel-scroll-content:has(.panel-header) {
+  scroll-padding-top: 112px;
+}

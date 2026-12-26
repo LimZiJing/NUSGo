@@ -28,7 +28,7 @@
 }
 
 .segmented-control-option[aria-pressed='true'] {
-  color: var(--text-contrast);
+  color: var(--accent-hover);
 }
 
 .segmented-control-option[aria-pressed='true']::before {
@@ -36,8 +36,8 @@
   z-index: -1;
   inset: 3px;
   border-radius: var(--radius-md);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-soft);
+  background: var(--surface-segmented-control-active, var(--surface-raised));
+  box-shadow: var(--shadow-soft), inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 8%, transparent);
   content: '';
   pointer-events: none;
 }

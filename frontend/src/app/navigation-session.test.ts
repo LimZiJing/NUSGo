@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createValidTransitNetwork } from '../domain/transit/test-fixtures'
 import { createTransitIndex } from '../domain/transit'
 import type { TripEndpoint, TripEndpointRole } from '../domain/trip/types'
@@ -1160,6 +1160,103 @@ describe('navigation session', () => {
 
     expect(signal?.aborted).toBe(true)
     expect(dependencies.map.setTransitGeometry).not.toHaveBeenCalled()
+  })
+
+  describe('route geometry preload', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('adds the route lines quietly two seconds after transit data loads', async () => {
+      const { dependencies, loadTransitGeometry } = createLazyTransitDependencies()
+      const session = createNavigationSession(dependencies)
+      await session.start(new AbortController().signal)
+
+      await vi.advanceTimersByTimeAsync(1_999)
+      expect(loadTransitGeometry).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+      expect(session.getState().selectedRouteId).toBeNull()
+      session.dispose()
+    })
+
+    it('does not load again when Explore asked first', async () => {
+      const { dependencies, loadTransitGeometry } = createLazyTransitDependencies()
+      const session = createNavigationSession(dependencies)
+      await session.start(new AbortController().signal)
+
+      session.enterMobileRoutes()
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      expect(loadTransitGeometry).toHaveBeenCalledOnce()
+      session.dispose()
+    })
+
+    it('never starts after the session is disposed', async () => {
+      const { dependencies, loadTransitGeometry } = createLazyTransitDependencies()
+      const session = createNavigationSession(dependencies)
+      await session.start(new AbortController().signal)
+
+      session.dispose()
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      expect(loadTransitGeometry).not.toHaveBeenCalled()
+    })
+
+    it('stays silent when it fails and lets Explore try again', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      try {
+        const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>()
+          .mockRejectedValueOnce(new Error('offline'))
+          .mockResolvedValue(geometry)
+        const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+        const session = createNavigationSession(dependencies)
+        await session.start(new AbortController().signal)
+        const statusBefore = session.getState().resourceStatus.transit
+
+        await vi.advanceTimersByTimeAsync(2_000)
+        expect(loadTransitGeometry).toHaveBeenCalledOnce()
+        expect(session.getState().resourceStatus.transit).toEqual(statusBefore)
+        expect(consoleError).not.toHaveBeenCalled()
+
+        session.enterMobileRoutes()
+        await vi.advanceTimersByTimeAsync(0)
+        expect(loadTransitGeometry).toHaveBeenCalledTimes(2)
+        expect(dependencies.map.setTransitGeometry).toHaveBeenCalledWith(geometry)
+        expect(session.getState().selectedRouteId).toBe('A1')
+        session.dispose()
+      } finally {
+        consoleError.mockRestore()
+      }
+    })
+
+    it('reports the failure when a rider opens Explore while the preload is in flight', async () => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+      try {
+        const deferred = createDeferred<typeof geometry>()
+        const loadTransitGeometry = vi.fn<NonNullable<NavigationSessionDependencies['loadTransitGeometry']>>(() => deferred.promise)
+        const { dependencies } = createLazyTransitDependencies({ loadTransitGeometry })
+        const session = createNavigationSession(dependencies)
+        await session.start(new AbortController().signal)
+        await vi.advanceTimersByTimeAsync(2_000)
+
+        session.enterMobileRoutes()
+        deferred.reject(new Error('offline'))
+        await vi.advanceTimersByTimeAsync(0)
+
+        expect(loadTransitGeometry).toHaveBeenCalledOnce()
+        expect(session.getState().resourceStatus.transit.status).toBe('failed')
+        session.dispose()
+      } finally {
+        consoleError.mockRestore()
+      }
+    })
   })
 
   it('clears the route selection on Explore without suspending the route list', async () => {

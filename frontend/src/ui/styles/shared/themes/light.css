@@ -22,6 +22,7 @@
   --surface-control-hover: color-mix(in srgb, var(--text-primary) 11%, var(--surface-control));
   --surface-warning: #fff7ed;
   --surface-segmented-control: #dfe5ee;
+  --surface-segmented-control-active: var(--surface-raised);
   --surface-card: #fff;
   --surface-handle: #94a3b8;
   --surface-journey-step: #475569;
@@ -64,7 +65,6 @@
   --border-info: #93c5fd;
   --border-focus: #64748b;
   --border-card: #e4e8ef;
-  --detail-card-border: #e9edf3;
   --detail-live-bg: #047857;
   --detail-live-fg: #ffffff;
   --detail-opp-bg: #f1f5f9;
@@ -89,7 +89,7 @@
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
   --accent-contrast: #fff;
-  --accent-soft: #e8eef5;
+  --accent-soft: #dfe9ff;
   --focus-ring: #2563eb;
   --focus-ring-soft: rgb(37 99 235 / 45%);
   --focus-ring-strong: rgb(37 99 235 / 55%);

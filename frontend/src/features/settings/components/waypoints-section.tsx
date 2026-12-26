@@ -12,20 +12,18 @@ export function WaypointsSection({ communityWaypointDownloadUrl }: WaypointsSect
           Community waypoints
         </h3>
         <div className="settings-about-card">
-          <div className="settings-about-row settings-waypoints-download-row">
-            <a
-              className="button icon-button settings-waypoints-download-link"
-              data-variant="secondary"
-              data-size="sm"
-              data-hover-filter="none"
-              href={communityWaypointDownloadUrl}
-              download="community-waypoints.geojson"
-              aria-label="Download approved community waypoints"
-            >
-              <DownloadIcon />
-            </a>
-            <span aria-hidden="true">Download approved community waypoints</span>
-          </div>
+          <a
+            className="settings-about-row settings-waypoints-download-row settings-waypoints-download-link"
+            href={communityWaypointDownloadUrl}
+            download="community-waypoints.geojson"
+            aria-label="Download approved community waypoints"
+          >
+            <span className="menu-icon-tile settings-waypoints-download-icon" aria-hidden="true">
+              <DownloadIcon size={18} />
+            </span>
+            <span className="settings-waypoints-download-label">Download approved community waypoints</span>
+            <span className="settings-waypoints-download-format" aria-hidden="true">GeoJSON</span>
+          </a>
         </div>
       </section>
     </div>

@@ -21,12 +21,13 @@
   --surface-control-hover: color-mix(in srgb, var(--text-primary) 11%, var(--surface-control));
   --surface-warning: #fff1cf;
   --surface-segmented-control: #e5d1d8;
+  --surface-segmented-control-active: var(--surface-raised);
   --surface-card: #f4e7eb;
   --surface-handle: #bd8e9f;
   --surface-journey-step: #704050;
 
   --text-primary: #55303d;
-  --text-secondary: #775564;
+  --text-secondary: #72505f;
   --text-body: #715866;
   --text-heading: #4a2633;
   --text-muted: #76505e;
@@ -62,7 +63,6 @@
   --border-info: #bcb0df;
   --border-focus: #963b56;
   --border-card: #e0cdd3;
-  --detail-card-border: #ead9de;
   --detail-live-bg: #047857;
   --detail-live-fg: #ffffff;
   --detail-opp-bg: #ead4dc;

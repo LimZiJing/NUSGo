@@ -262,7 +262,7 @@ describe('private submission issue creation', () => {
 
     assert.equal(
       requestUrl,
-      'https://api.github.com/repos/LimZiJing/NUSGo-waypoint-submissions/issues',
+      'https://api.github.com/repos/lzjj05/NUSGo-waypoint-submissions/issues',
     )
     assert.equal(requestHeaders.get('authorization'), 'Bearer server-only-token')
     assert.equal(requestHeaders.get('x-github-api-version'), '2022-11-28')

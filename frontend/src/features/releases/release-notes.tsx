@@ -29,7 +29,7 @@ function isReleaseIndex(value: unknown): value is ReleaseIndex {
     return match !== null && date !== null && !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === match[1] &&
       item.tag === `release-${id}` && typeof item.title === 'string' && Boolean(item.title.trim()) && item.date === match[1] &&
       typeof item.commitSha === 'string' && /^[0-9a-f]{40}$/i.test(item.commitSha) &&
-      item.githubUrl === `https://github.com/LimZiJing/NUSGo/releases/tag/release-${id}` &&
+      item.githubUrl === `https://github.com/lzjj05/NUSGo/releases/tag/release-${id}` &&
       ['Added', 'Improved', 'Fixed'].every((name) => name in sectionRecord && Array.isArray(sectionRecord[name]) &&
         (sectionRecord[name] as unknown[]).every((entry) => typeof entry === 'string' && Boolean(entry.trim())))
   })

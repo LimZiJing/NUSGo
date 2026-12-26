@@ -94,7 +94,7 @@ export function validatePublishedReleases(releases) {
       deployedAt: notes.deployedAt,
       commitSha: notes.commitSha,
       sections: notes.sections,
-      githubUrl: `https://github.com/LimZiJing/NUSGo/releases/tag/${release.tag_name}`,
+      githubUrl: `https://github.com/lzjj05/NUSGo/releases/tag/${release.tag_name}`,
     }
   })
 }
@@ -115,7 +115,7 @@ export function buildReleaseHistory(currentNotes, previousReleases, currentSha) 
   const nextSequence = sameDate.length === 0 ? 1 : Math.max(...sameDate.map((release) => Number(release.id.split('.')[1]))) + 1
   if (sequence !== nextSequence) throw new Error(`Release ${current.id} is out of sequence; the next ID for ${current.date} is ${current.date}.${nextSequence}`)
   return { releases: [
-    { ...current, tag: `release-${current.id}`, commitSha: currentSha.toLowerCase(), githubUrl: `https://github.com/LimZiJing/NUSGo/releases/tag/release-${current.id}` },
+    { ...current, tag: `release-${current.id}`, commitSha: currentSha.toLowerCase(), githubUrl: `https://github.com/lzjj05/NUSGo/releases/tag/release-${current.id}` },
     ...previous,
   ].sort((a, b) => b.date.localeCompare(a.date) || Number(b.id.split('.')[1]) - Number(a.id.split('.')[1])) }
 }

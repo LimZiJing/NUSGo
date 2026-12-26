@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ArrivalPollSchedule } from '../../../domain/transit/arrival-poll-schedule'
 import {
   isOlderShuttleArrivalSnapshot,
   SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS,
@@ -10,10 +11,22 @@ export interface StopsArrivalStopRequest {
   readonly stopName: string
 }
 
+export interface StopsArrivalRequestOptions {
+  /** Ask the loader for a read that starts no earlier than this call instead of a cache hit. */
+  readonly bypassCache?: boolean
+}
+
 export type StopsArrivalLoader<TSnapshot = ShuttleArrivalSnapshot> = (
   stops: readonly StopsArrivalStopRequest[],
   signal: AbortSignal,
+  options?: StopsArrivalRequestOptions,
 ) => Promise<TSnapshot>
+
+export type StopsArrivalSchedule<TSnapshot> = (
+  snapshot: TSnapshot,
+  receivedAtMs: number,
+  nowMs: number,
+) => ArrivalPollSchedule
 
 export type StopsArrivalsStatus = 'idle' | 'loading' | 'refreshing' | 'ready' | 'error'
 
@@ -42,6 +55,16 @@ function isAbortError(error: unknown): boolean {
 const STOP_SET_DEBOUNCE_MS = 150
 // Slow clock for staleness and service windows. Displayed arrival times never use it.
 const CLOCK_INTERVAL_MS = 30_000
+// A backend refresh cycle can still be in flight just past its window; retry briefly.
+const CATCH_UP_RETRY_DELAY_MS = 2_000
+const MAX_CATCH_UP_RETRIES = 2
+// Focus frequently follows a foreground event; a just-completed foreground refresh absorbs it.
+const FOREGROUND_REFRESH_DEDUPE_MS = 1_000
+
+const DEFAULT_SCHEDULE: StopsArrivalSchedule<unknown> = () => ({
+  delayMs: SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS,
+  catchUp: false,
+})
 
 export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
   loadArrivals: StopsArrivalLoader<TSnapshot>,
@@ -51,6 +74,7 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
     candidate: TSnapshot,
     current: TSnapshot,
   ) => boolean,
+  getSchedule: StopsArrivalSchedule<TSnapshot> = DEFAULT_SCHEDULE as StopsArrivalSchedule<TSnapshot>,
 ): StopsArrivalsState<TSnapshot> {
   const [state, setState] = useState<ArrivalRequestState<TSnapshot>>(() => ({
     stopKey: null,
@@ -92,8 +116,38 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
     let loading = false
     let loadingStartedFromForeground = false
     let refreshAfterCurrentLoad = false
+    let catchUpRetries = 0
+    let lastForegroundRefreshCompletedAt: number | null = null
+    let lastScheduleSnapshot: TSnapshot | null = null
+    let lastScheduleReceivedAtMs: number | null = null
 
-    const load = async (foregroundRefresh = false): Promise<void> => {
+    const scheduleNextLoad = (delayMs: number): void => {
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null
+        // Timer-driven polls pause while the page is hidden; returning to the foreground loads immediately.
+        if (document.visibilityState === 'hidden') return
+        void load(false, true)
+      }, delayMs)
+    }
+
+    const nextPollDelayMs = (): number => {
+      if (lastScheduleSnapshot === null || lastScheduleReceivedAtMs === null) {
+        return SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS
+      }
+      const schedule = getSchedule(lastScheduleSnapshot, lastScheduleReceivedAtMs, Date.now())
+      if (!schedule.catchUp) {
+        catchUpRetries = 0
+        return schedule.delayMs
+      }
+      if (catchUpRetries < MAX_CATCH_UP_RETRIES) {
+        catchUpRetries += 1
+        return CATCH_UP_RETRY_DELAY_MS
+      }
+      catchUpRetries = 0
+      return SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS
+    }
+
+    const load = async (foregroundRefresh = false, bypassCache = false): Promise<void> => {
       if (disposed || loading) return
       loading = true
       loadingStartedFromForeground = foregroundRefresh
@@ -107,11 +161,22 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
         receivedAtMs: previous.stopKey === stopKey ? previous.receivedAtMs : null,
       }))
 
+      let failed = false
       try {
-        const snapshot = await loadArrivals(latestStopsRef.current, controller.signal)
+        const snapshot = await loadArrivals(
+          latestStopsRef.current,
+          controller.signal,
+          bypassCache ? { bypassCache: true } : undefined,
+        )
         if (disposed) return
         const receivedAtMs = Date.now()
         setNowMs(receivedAtMs)
+        const previousForSchedule = lastScheduleSnapshot
+        const keepPreviousForSchedule = previousForSchedule !== null && isOlderSnapshot(snapshot, previousForSchedule)
+        if (!keepPreviousForSchedule) {
+          lastScheduleSnapshot = snapshot
+          lastScheduleReceivedAtMs = receivedAtMs
+        }
         setState((previous) => {
           const keepPrevious = previous.stopKey === stopKey && previous.snapshot !== null &&
             isOlderSnapshot(snapshot, previous.snapshot)
@@ -125,6 +190,7 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
         })
       } catch (error: unknown) {
         if (disposed || isAbortError(error)) return
+        failed = true
         setState((previous) => ({
           stopKey,
           status: 'error',
@@ -134,21 +200,32 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
         }))
       } finally {
         loading = false
+        if (foregroundRefresh && !failed) lastForegroundRefreshCompletedAt = Date.now()
         loadingStartedFromForeground = false
         if (controller === requestController) controller = null
         if (!disposed) {
-          const delayMs = refreshAfterCurrentLoad ? 0 : SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS
-          refreshAfterCurrentLoad = false
-          refreshTimer = setTimeout(() => {
-            refreshTimer = null
-            void load()
-          }, delayMs)
+          let delayMs: number
+          if (refreshAfterCurrentLoad) {
+            refreshAfterCurrentLoad = false
+            delayMs = 0
+          } else if (failed) {
+            catchUpRetries = 0
+            delayMs = SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS
+          } else {
+            delayMs = nextPollDelayMs()
+          }
+          scheduleNextLoad(delayMs)
         }
       }
     }
 
     const refreshWhenVisible = (): void => {
       if (document.visibilityState !== 'visible') return
+      if (
+        stopSetTimer === null &&
+        lastForegroundRefreshCompletedAt !== null &&
+        Date.now() - lastForegroundRefreshCompletedAt < FOREGROUND_REFRESH_DEDUPE_MS
+      ) return
       if (stopSetTimer) {
         clearTimeout(stopSetTimer)
         stopSetTimer = null
@@ -159,7 +236,7 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
       }
       if (refreshTimer) clearTimeout(refreshTimer)
       refreshTimer = null
-      void load(true)
+      void load(true, true)
     }
 
     const shouldDebounce = previousStopKeyRef.current !== null && previousStopKeyRef.current !== stopKey
@@ -183,7 +260,7 @@ export function useStopsArrivals<TSnapshot = ShuttleArrivalSnapshot>(
       if (stopSetTimer) clearTimeout(stopSetTimer)
       if (refreshTimer) clearTimeout(refreshTimer)
     }
-  }, [hasActiveStops, isOlderSnapshot, loadArrivals, stopKey])
+  }, [getSchedule, hasActiveStops, isOlderSnapshot, loadArrivals, stopKey])
 
   useEffect(() => {
     if (!active) return

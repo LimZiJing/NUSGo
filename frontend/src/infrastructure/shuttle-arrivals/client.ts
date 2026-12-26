@@ -8,6 +8,7 @@ import type {
 } from '../../domain/transit/arrivals'
 import {
   isOlderShuttleArrivalSnapshot,
+  SHUTTLE_ARRIVAL_MAX_AGE_MS,
   SHUTTLE_ARRIVAL_REFRESH_INTERVAL_MS,
 } from '../../domain/transit/arrivals'
 import type {
@@ -237,7 +238,12 @@ function mergeSnapshot(
 }
 
 function cacheExpiryMs(snapshot: ShuttleArrivalSnapshot, now: () => number, cacheTtlMs: number): number {
-  return Math.min(Date.parse(snapshot.expiresAt), now() + cacheTtlMs)
+  const nextRefreshAt = snapshot.nextRefreshAt === undefined ? Infinity : Date.parse(snapshot.nextRefreshAt)
+  return Math.min(
+    Date.parse(snapshot.expiresAt),
+    Number.isFinite(nextRefreshAt) ? nextRefreshAt : Infinity,
+    now() + cacheTtlMs,
+  )
 }
 
 export function createShuttleArrivalClient(
@@ -249,12 +255,22 @@ export function createShuttleArrivalClient(
   const fetcher = options.fetcher ?? fetch
   let cached: CachedSnapshot | null = null
   let inFlight: Promise<void> | null = null
+  let completedReads = 0
 
   const readSnapshot = async (
     stops: readonly ShuttleArrivalStopRequest[],
     signal: AbortSignal,
+    bypassCache: boolean,
   ): Promise<void> => {
-    while (inFlight) {
+    const completedReadsBefore = completedReads
+    while (true) {
+      signal.throwIfAborted()
+      if (bypassCache) {
+        if (completedReads > completedReadsBefore && cached && hasStops(cached.snapshot, stops)) return
+      } else if (cached && cached.cacheExpiresAt > now() && hasStops(cached.snapshot, stops)) {
+        return
+      }
+      if (!inFlight) break
       const pendingRequest = inFlight
       try {
         await pendingRequest
@@ -262,8 +278,6 @@ export function createShuttleArrivalClient(
         // Retry for this active caller if the shared request fails.
         signal.throwIfAborted()
       }
-      signal.throwIfAborted()
-      if (cached && cached.cacheExpiresAt > now() && hasStops(cached.snapshot, stops)) return
     }
     signal.throwIfAborted()
 
@@ -275,8 +289,11 @@ export function createShuttleArrivalClient(
       .then(async (response) => {
         if (!response.ok) throw new Error(`bus arrival request failed: ${response.status}`)
         const snapshot = parseSnapshot(await response.json() as unknown)
-        if (Date.parse(snapshot.expiresAt) <= now()) {
-          throw new Error('bus arrival response has expired')
+        // A poll that lands between the end of one backend cycle and the publication of the next
+        // receives the previous generation, whose refresh horizon has just passed. Keep its arrivals
+        // usable (without caching them) and reject only snapshots beyond the display age limit.
+        if (now() - Date.parse(snapshot.expiresAt) > SHUTTLE_ARRIVAL_MAX_AGE_MS) {
+          throw new Error('bus arrival response is too old to use')
         }
         const current = cached?.snapshot ?? null
         const merged = mergeSnapshot(current, snapshot)
@@ -287,12 +304,13 @@ export function createShuttleArrivalClient(
               cacheExpiresAt: cacheExpiryMs(cached.snapshot, now, cacheTtlMs),
             }
           }
-          return
+        } else {
+          cached = {
+            snapshot: merged,
+            cacheExpiresAt: cacheExpiryMs(merged, now, cacheTtlMs),
+          }
         }
-        cached = {
-          snapshot: merged,
-          cacheExpiresAt: cacheExpiryMs(merged, now, cacheTtlMs),
-        }
+        completedReads += 1
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === 'AbortError') throw error
@@ -310,17 +328,18 @@ export function createShuttleArrivalClient(
   }
 
   return {
-    async getArrivals(stops, signal) {
+    async getArrivals(stops, signal, requestOptions) {
       const uniqueStops = [...new Map(stops.map((stop) => [requestKey(stop), stop])).values()]
       if (uniqueStops.length === 0) {
         throw new ShuttleArrivalFetchError('At least one bus stop is required')
       }
 
-      if (!cached || cached.cacheExpiresAt <= now() || !hasStops(cached.snapshot, uniqueStops)) {
-        await readSnapshot(uniqueStops, signal)
+      const bypassCache = requestOptions?.bypassCache === true
+      if (bypassCache || !cached || cached.cacheExpiresAt <= now() || !hasStops(cached.snapshot, uniqueStops)) {
+        await readSnapshot(uniqueStops, signal, bypassCache)
       }
 
-      if (!cached || cached.cacheExpiresAt <= now() || !hasStops(cached.snapshot, uniqueStops)) {
+      if (!cached || !hasStops(cached.snapshot, uniqueStops)) {
         throw new ShuttleArrivalFetchError('Live bus arrival data did not include the requested stops')
       }
       return selectStops(cached.snapshot, uniqueStops)

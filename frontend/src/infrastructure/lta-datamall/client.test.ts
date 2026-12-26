@@ -128,4 +128,86 @@ describe('createPublicBusArrivalClient', () => {
     expect(fetcher).toHaveBeenCalledTimes(2)
     expect(result.stops['KR-MRT']).toBeDefined()
   })
+
+  it('keeps a short per-stop expiry when merging against a longer-lived stop', async () => {
+    const t0 = Date.parse('2026-01-01T05:00:00+08:00')
+    let now = t0
+    const iso = (ms: number): string => new Date(ms).toISOString()
+    const expiringAt = (stopId: string, atMs: number): number => atMs + (stopId === 'A' ? 10_000 : 30_000)
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const requested = JSON.parse(
+        new URL(String(input), 'http://localhost').searchParams.get('stops') ?? '[]',
+      ) as { stopId: string }[]
+      const stops = Object.fromEntries(requested.map(({ stopId }) => [stopId, {
+        observedAt: iso(now),
+        expiresAt: iso(expiringAt(stopId, now)),
+        services: {},
+      }]))
+      return new Response(JSON.stringify({
+        source: 'lta-datamall',
+        observedAt: iso(now),
+        refreshedAt: iso(now),
+        expiresAt: iso(Math.min(...requested.map(({ stopId }) => expiringAt(stopId, now)))),
+        stops,
+      }), { status: 200 })
+    })
+    const client = createPublicBusArrivalClient({ fetcher, now: () => now })
+    const signal = new AbortController().signal
+    const stopA = { stopId: 'A', stopName: 'Stop A' }
+    const stopB = { stopId: 'B', stopName: 'Stop B' }
+
+    await client.getArrivals([stopA], signal)
+    now += 1_000
+    await client.getArrivals([stopB], signal)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+
+    now += 4_000
+    await client.getArrivals([stopA, stopB], signal)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+
+    now += 6_000
+    await client.getArrivals([stopB], signal)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+
+    await client.getArrivals([stopA, stopB], signal)
+    expect(fetcher).toHaveBeenCalledTimes(3)
+  })
+
+  it('derives subset snapshot timestamps from the requested stops', async () => {
+    const t0 = Date.parse('2026-01-01T05:00:00+08:00')
+    let now = t0
+    const iso = (ms: number): string => new Date(ms).toISOString()
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      const requested = JSON.parse(
+        new URL(String(input), 'http://localhost').searchParams.get('stops') ?? '[]',
+      ) as { stopId: string }[]
+      const stops = Object.fromEntries(requested.map(({ stopId }) => [stopId, {
+        observedAt: iso(now),
+        expiresAt: iso(now + 30_000),
+        services: {},
+      }]))
+      return new Response(JSON.stringify({
+        source: 'lta-datamall',
+        observedAt: iso(now),
+        refreshedAt: iso(now),
+        expiresAt: iso(now + 30_000),
+        stops,
+      }), { status: 200 })
+    })
+    const client = createPublicBusArrivalClient({ fetcher, now: () => now })
+    const signal = new AbortController().signal
+    const stopA = { stopId: 'A', stopName: 'Stop A' }
+    const stopB = { stopId: 'B', stopName: 'Stop B' }
+
+    await client.getArrivals([stopA], signal)
+    now += 1_000
+    await client.getArrivals([stopB], signal)
+    now += 1_000
+    const both = await client.getArrivals([stopA, stopB], signal)
+
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    expect(Object.keys(both.stops).sort()).toEqual(['A', 'B'])
+    expect(both.observedAt).toBe(iso(t0))
+    expect(both.expiresAt).toBe(iso(t0 + 30_000))
+  })
 })

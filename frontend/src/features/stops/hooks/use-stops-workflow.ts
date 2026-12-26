@@ -2,10 +2,14 @@ import { useCallback, useMemo, useRef, useEffect } from 'react'
 import type { DeviceLocationFix, LocationTrackingState } from '../../../domain/location/types'
 import type { TransitIndex } from '../../../domain/transit'
 import {
+  getPublicBusArrivalPollSchedule,
   isOlderPublicBusArrivalSnapshot,
   type PublicBusArrivalSnapshot,
 } from '../../../domain/transit/public-bus-arrivals'
-import type { ShuttleArrivalSnapshot } from '../../../domain/transit/arrivals'
+import {
+  getShuttleArrivalPollSchedule,
+  type ShuttleArrivalSnapshot,
+} from '../../../domain/transit/arrivals'
 import { getStopDetailsModel, type StopDetailsModel } from '../data/stop-details-model'
 import { getStopsForList, getStopsWithinNearbyRadius, type StopListEntry } from '../data/stop-list-data'
 import { LIVE_TIMES_UNAVAILABLE_MESSAGE, type StopPollState, type StopTimingDataOptions } from '../data/stop-timing-data'
@@ -120,7 +124,13 @@ export function useStopsWorkflow({
     }
     return [...requests.values()]
   }, [focusedStop, stopListData])
-  const stopArrivals = useStopsArrivals(loadArrivals, active, arrivalRequests)
+  const stopArrivals = useStopsArrivals(
+    loadArrivals,
+    active,
+    arrivalRequests,
+    undefined,
+    getShuttleArrivalPollSchedule,
+  )
   const publicArrivalRequests = useMemo(() => arrivalRequests.filter(({ stopId }) => (
     transitIndex?.stopById.get(stopId)?.services.some((service) => service.startsWith('PUB:')) ?? false
   )), [arrivalRequests, transitIndex])
@@ -129,6 +139,7 @@ export function useStopsWorkflow({
     active,
     publicArrivalRequests,
     isOlderPublicBusArrivalSnapshot,
+    getPublicBusArrivalPollSchedule,
   )
   const serviceRouteIds = useMemo(() => {
     const routeIds = new Set<string>()

@@ -268,11 +268,11 @@ function App() {
     commands.setNearbyStopHighlight(stopIds)
   }, [commands])
   const loadStopsArrivals = useCallback<StopsArrivalLoader<ShuttleArrivalSnapshot>>(
-    (stops, signal) => services.shuttleArrivalClient.getArrivals(stops, signal),
+    (stops, signal, options) => services.shuttleArrivalClient.getArrivals(stops, signal, options),
     [services],
   )
   const loadPublicBusArrivals = useCallback<StopsArrivalLoader<PublicBusArrivalSnapshot>>(
-    (stops, signal) => services.publicBusArrivalClient.getArrivals(stops, signal),
+    (stops, signal, options) => services.publicBusArrivalClient.getArrivals(stops, signal, options),
     [services],
   )
   const loadStopsServiceWindows = useCallback<StopsServiceWindowsLoader>(

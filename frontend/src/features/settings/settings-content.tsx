@@ -71,7 +71,7 @@ const SETTINGS_SECTIONS: readonly SettingsSectionConfig[] = [
   {
     id: 'about',
     label: SETTINGS_SECTION_TITLES.about,
-    searchTerms: 'data source sources version feedback attribution credits',
+    searchTerms: 'data source sources version feedback attribution credits github repo source code open source',
     icon: <InfoIcon />,
   },
   {

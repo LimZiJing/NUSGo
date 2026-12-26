@@ -15,12 +15,12 @@ const history = {
   releases: [
     {
       id: '2026-11-04.1', tag: 'release-2026-11-04.1', title: 'Release notes arrive', date: '2026-11-04',
-      commitSha: currentSha, githubUrl: 'https://github.com/LimZiJing/NUSGo/releases/tag/release-2026-11-04.1',
+      commitSha: currentSha, githubUrl: 'https://github.com/lzjj05/NUSGo/releases/tag/release-2026-11-04.1',
       sections: { Added: ['Browse release notes.'], Improved: [], Fixed: [] },
     },
     {
       id: '2026-11-03.1', tag: 'release-2026-11-03.1', title: 'Earlier improvements', date: '2026-11-03',
-      commitSha: 'b'.repeat(40), githubUrl: 'https://github.com/LimZiJing/NUSGo/releases/tag/release-2026-11-03.1',
+      commitSha: 'b'.repeat(40), githubUrl: 'https://github.com/lzjj05/NUSGo/releases/tag/release-2026-11-03.1',
       sections: { Added: [], Improved: ['Example improvement.'], Fixed: [] },
     },
   ],

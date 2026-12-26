@@ -11,7 +11,7 @@ import { sendApiError } from '../error-response.ts'
 import { createClientRateLimiter } from '../rate-limiter.ts'
 
 const SUBMISSION_PATH = '/api/community-waypoint-submissions'
-const PRIVATE_SUBMISSIONS_ISSUES_URL = 'https://api.github.com/repos/LimZiJing/NUSGo-waypoint-submissions/issues'
+const PRIVATE_SUBMISSIONS_ISSUES_URL = 'https://api.github.com/repos/lzjj05/NUSGo-waypoint-submissions/issues'
 const SUBMISSION_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1_000
 const SUBMISSION_RATE_LIMIT_MAX_REQUESTS = 3
 const SUBMISSION_TIMEOUT_MS = 8_000

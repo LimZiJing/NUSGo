@@ -15,6 +15,9 @@ interface SourceLinkProps {
   readonly children: string
 }
 
+const FEEDBACK_FORM_URL = 'https://forms.gle/CjWuEMKbY9GtQEYX9'
+const REPOSITORY_URL = 'https://github.com/lzjj05/NUSGo'
+
 function isSecureExternalUrl(value: string): boolean {
   try {
     return new URL(value).protocol === 'https:'
@@ -145,13 +148,19 @@ export function AboutSection({
             <h4>Feedback</h4>
             <a
               className="settings-about-action"
-              href="https://github.com/LimZiJing/NUSGo/issues/new"
+              href={FEEDBACK_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
               Send feedback
               <ArrowRightIcon size={16} />
             </a>
+          </AboutCardRow>
+          <AboutCardRow>
+            <h4>Source code</h4>
+            <p className="settings-about-link-line">
+              <SourceLink href={REPOSITORY_URL}>NUSGo on GitHub</SourceLink>
+            </p>
           </AboutCardRow>
         </div>
       </section>
